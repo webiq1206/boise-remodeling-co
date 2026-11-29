@@ -4,9 +4,9 @@
  * The assistant's pricing accuracy rests on three structural claims, and each
  * is checked here rather than trusted to a prompt:
  *
- * 1. Its tools return EXACTLY what the estimator engines compute - the same
- *    numbers the calculator page and the RE-10 wizard show - and never a
- *    field the customer must not see (cost, margin, line items).
+ * 1. It has NO pricing tool (owner, 29 November 2026: nothing uses the old
+ *    estimators). Its knowledge sheet is the instant estimator's project
+ *    list with links, and no file it loads imports a local pricing engine.
  * 2. The grounding guard actually catches an invented dollar figure, in
  *    every format the assistant could plausibly write one.
  * 3. The transcript signature actually rejects a tampered history.
@@ -71,22 +71,12 @@ async function main(): Promise<void> {
     executeAssistantTool,
     emptySessionState,
     ASSISTANT_TOOL_DEFINITIONS,
-    assistantRepairKinds,
   } = await import("../server/services/assistantTools");
+  const assistantToolsModule = await import("../server/services/assistantTools");
   const { buildAssistantSystemPrompt } = await import("../server/services/assistantPrompt");
-  const { getAssistantProjectOptions, PARTIAL_SCOPE_CHIPS, buildAssistantFactSheet } = await import(
-    "../shared/assistant/knowledge"
-  );
-  const {
-    EMPTY_REFINEMENTS,
-    calculateEstimate,
-    countVisibleUserRefinements,
-    getAvailableFinishLevels,
-    getProjectSizeConfig,
-    getSetRefinementKeys,
-  } = await import("../shared/estimateEngine");
-  const { resolveQuotedRange } = await import("../shared/costs/resolve");
-  const { estimateRe10, RECIPES } = await import("../shared/costs/re10Repairs");
+  const { getAssistantProjectOptions, buildAssistantFactSheet } = await import("../shared/assistant/knowledge");
+  const { HOME_ESTIMATOR_PROJECTS } = await import("../shared/ctaCopy");
+  const { readFileSync } = await import("node:fs");
   const { SITE_CONFIG } = await import("../shared/siteConfig");
 
   console.log("verify-assistant: grounding guard");
@@ -113,6 +103,15 @@ async function main(): Promise<void> {
       "a NEARBY number is still not the number - no rounding tolerance",
     );
     check(findUngroundedPrices("No numbers here at all.", []).length === 0, "a price-free reply always passes");
+    // No tool returns a price any more, so the route allows only what the customer typed.
+    check(findUngroundedPrices("A kitchen like that runs $48,000 to $62,000.", []).length === 2, "with nothing typed by the customer, every figure is caught");
+    const typed = extractDollarAmounts("My budget is $40,000.");
+    check(findUngroundedPrices("With a $40,000 budget, the instant estimate is the place to start.", typed).length === 0, "the customer's own budget may be repeated");
+    check(findUngroundedPrices("With a $40,000 budget you could expect about $45,000.", typed).length === 1, "a figure beside the customer's budget is still caught");
+    const route = readFileSync(new URL("../app/api/assistant/chat/route.ts", import.meta.url), "utf8");
+    const gate = route.slice(route.indexOf("THE GROUNDING GATE"), route.indexOf("let ungrounded"));
+    check(gate.includes("extractDollarAmounts(") && !gate.includes("groundedPrices"), "the route's allowlist is what the customer typed and nothing else");
+    check(route.includes("/instant-estimate") && !/run the (actual )?(estimate|tool)/i.test(route), "the route points to the instant estimate and offers to run no tool");
 
     const payload = JSON.stringify({ messages: [], state: { groundedPrices: [], lastEstimate: null, leadCaptured: false } });
     const sig = signTranscript(payload);
@@ -121,34 +120,18 @@ async function main(): Promise<void> {
     check(!verifyTranscript(payload, sig.slice(0, -2) + "xx"), "a tampered signature must fail verification");
   }
 
-  console.log("verify-assistant: knowledge pack derives from the engines");
+  console.log("verify-assistant: knowledge pack is the instant estimator's project list, and no engine");
   {
     const options = getAssistantProjectOptions();
-    check(options.length === 6, `all six projects offered, got ${options.length}`);
-    for (const option of options) {
-      const size = getProjectSizeConfig(option.project);
-      check(option.sizeMin === size.min && option.sizeMax === size.max, `${option.project}: size bounds must match the engine`);
-      check(
-        JSON.stringify(option.finishes.map((f) => f.id)) === JSON.stringify(getAvailableFinishLevels(option.project)),
-        `${option.project}: finishes must match the engine`,
-      );
+    check(options.length === HOME_ESTIMATOR_PROJECTS.length && options.length > 0, `one option per instant estimate project, got ${options.length}`);
+    for (const [index, option] of options.entries()) {
+      check(option.id === HOME_ESTIMATOR_PROJECTS[index].id && option.label === HOME_ESTIMATOR_PROJECTS[index].label, `${option.id}: the instant estimator's own id and label`);
+      check(option.href === `/instant-estimate?project=${option.id}`, `${option.id}: links to the instant estimate on that project`);
+      check(!("sizeMin" in option) && !("finishes" in option) && !("refinements" in option), `${option.id}: carries none of the old engine's inputs`);
     }
-    // Every partial-scope chip must actually change the priced result; a chip
-    // the scope rules ignore would collect an answer and silently discard it.
-    for (const [project, chips] of Object.entries(PARTIAL_SCOPE_CHIPS) as ["kitchen" | "bathroom", string[]][]) {
-      const size = getProjectSizeConfig(project);
-      const finish = getAvailableFinishLevels(project)[1] ?? getAvailableFinishLevels(project)[0];
-      const full = resolveQuotedRange(project, finish, size.baselineSqft, { ...EMPTY_REFINEMENTS });
-      for (const chip of chips) {
-        const partial = resolveQuotedRange(project, finish, size.baselineSqft, {
-          ...EMPTY_REFINEMENTS,
-          upgradeScope: [chip],
-        });
-        check(
-          Boolean(full && partial) && (partial!.priceLow !== full!.priceLow || partial!.priceHigh !== full!.priceHigh),
-          `${project}/${chip}: chip must change the priced result or it is dead vocabulary`,
-        );
-      }
+    for (const file of ["shared/assistant/knowledge.ts", "server/services/assistantTools.ts", "server/services/assistantPrompt.ts", "app/api/assistant/chat/route.ts"]) {
+      const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+      check(!/estimateEngine|shared\/costs|costCatalog|re10Repairs|shared\/re10/.test(source.replace(/\/\*[\s\S]*?\*\//g, "")), `${file} imports no local pricing engine`);
     }
     const facts = buildAssistantFactSheet();
     check(facts.includes(SITE_CONFIG.phone), "fact sheet must carry the phone number");
@@ -156,26 +139,32 @@ async function main(): Promise<void> {
     const prompt = buildAssistantSystemPrompt();
     check(prompt.includes("Never state, estimate, adjust, round, or imply a dollar amount"), "prompt must carry the one rule");
     check(prompt.includes("only after they agreed to be contacted"), "prompt must gate lead capture on consent");
+    check(prompt.includes("/instant-estimate") && prompt.includes("There is no pricing tool"), "prompt points to the instant estimate and says the chat cannot price");
+    check(/never a quote or a final price/.test(prompt), "prompt keeps the instant estimate wording accurate");
+    check(facts.includes("/instant-estimate?project="), "fact sheet lists the instant estimate projects with their links");
   }
 
-  console.log("verify-assistant: retired tools continue without issuing prices or leads");
-  for(const tool of ['price_remodel_estimate','price_repair_list','capture_lead']) {
-    const state=emptySessionState(); state.groundedPrices=[1234];
-    const result=await executeAssistantTool(tool,{project:'kitchen',sqft:250,repairs:[]},state);
-    const data=JSON.parse(result.resultJson);
-    check(!result.isError&&data.nextStep==='/estimate'&&data.priceable===false,`${tool}: explicit continuation`);
-    check(!('priceLow' in data)&&!('firmPrice' in data)&&!('saved' in data),`${tool}: no retired price or false delivery`);
-    check(state.groundedPrices.length===0&&state.lastEstimate===null,`${tool}: no old pricing state survives`);
+  console.log("verify-assistant: no pricing tool exists; capture_lead continues without a price or a lead");
+  {
+    const state = emptySessionState(); state.groundedPrices = [1234];
+    const result = await executeAssistantTool("capture_lead", { name: "Ada Example" }, state);
+    const data = JSON.parse(result.resultJson);
+    check(!result.isError && data.nextStep === "/estimate" && data.priceable === false, "capture_lead: explicit continuation");
+    check(!("priceLow" in data) && !("firmPrice" in data) && !("saved" in data), "capture_lead: no price and no false delivery");
+    check(state.groundedPrices.length === 0 && state.lastEstimate === null, "capture_lead: no old pricing state survives");
   }
-  check((await executeAssistantTool('not_a_tool',{},emptySessionState())).isError,'unknown tools fail closed');
+  for (const tool of ["price_remodel_estimate", "price_repair_list", "not_a_tool"]) {
+    const state = emptySessionState(); state.groundedPrices = [1234];
+    const result = await executeAssistantTool(tool, { project: "kitchen", sqft: 250, repairs: [] }, state);
+    check(result.isError && !/[$][0-9]|priceLow|firmPrice/.test(result.resultJson), `${tool}: fails closed with no figure`);
+    check(state.groundedPrices.length === 0 && state.lastEstimate === null, `${tool}: leaves no pricing state`);
+  }
+  check(!("assistantRepairKinds" in assistantToolsModule), "the repair-kind export of the retired RE-10 tool is gone");
 
   console.log("verify-assistant: tool definitions stay in lockstep with executors");
   {
     const names = ASSISTANT_TOOL_DEFINITIONS.map((t) => t.name).sort();
-    check(
-      JSON.stringify(names) === JSON.stringify(["capture_lead", "price_remodel_estimate", "price_repair_list"]),
-      `tool definitions must match the executor switch, got ${names.join(", ")}`,
-    );
+    check(JSON.stringify(names) === JSON.stringify(["capture_lead"]), `capture_lead is the only tool, got ${names.join(", ")}`);
   }
 
   console.log("verify-assistant: route rejects what it must, without a model");

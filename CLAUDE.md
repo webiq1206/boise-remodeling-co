@@ -3,6 +3,86 @@
 Next.js 14 App Router, TypeScript, Tailwind, Drizzle/Postgres. Deployed on
 Replit autoscale. Marketing site plus two pricing tools and an admin CRM.
 
+## Local estimators retired (owner, 29 November 2026)
+
+Owner: "Absolutely nothing can use the old original estimators." The only
+prices this site can produce come from (a) the instant estimator framed at
+`/instant-estimate`, priced on p5homeco.com from the published cost book, and
+(b) the shared document estimator in `lib/p5` (the same released cost book).
+This site's own engines are kept in the repository and nothing that runs can
+reach them. Read this section before any other pricing section below: it makes
+several of them history.
+
+- **The engines, kept and unreachable:** `shared/estimateEngine.ts`,
+  `shared/costCatalog.ts`, `shared/costs/*` (the remodel engine, the RE-10
+  repair engine), `shared/takeoff/*` (the takeoff bid and rate book),
+  `shared/estimate/*`, `shared/p5PlanningSellRates.ts`,
+  `shared/plans/estimateInput.ts`, `shared/re10/extraction.ts` and
+  `duplicates.ts`. Their own verify suites (`verify:estimate`,
+  `verify:cost-pricing`, `verify:re10`, `verify:plans`, `verify:budget` and the
+  rest) still run, so the code does not rot, but they prove nothing about what
+  a customer sees.
+- **The guard:** `npm run verify:local-estimators-retired`
+  (`scripts/verify-local-estimators-retired.ts`, in prebuild). Two rules.
+  DIRECT: no file under `app/`, `components/`, `server/`, `lib/` or `hooks/`
+  imports a value from an engine module (type-only imports are erased and
+  allowed). REACHABLE: starting from every file under `app/` and following
+  every static and dynamic import, no engine module is ever reached. The old
+  screens and delivery code that still import an engine are named in its
+  `RETIRED` list (the planning range explorer, the estimate result panel and
+  sticky bar, the takeoff interview, the RE-10 wizard, the RE-10 and plans lead
+  and email builders and extractors, the rate book store, the scope classifier,
+  `lib/unitCostOverrides.ts`): kept unmounted, and the guard fails if anything
+  imports or reaches one. Never add a file to `RETIRED` to get a new caller
+  past the check, and never mount one again.
+- **Request forms carry no planning range.** `/api/consultation` accepts an
+  `estimate` field only so a page loaded before this date is not refused; it
+  never reads it. Nothing is recomputed, stored (`estimateLow` and the like
+  stay null), emailed or forwarded. `HeroConversion` posts the multipart short
+  request and nothing else; the consult dialog and the long consultation form
+  read no stored range (the dialog only clears a leftover `brc_estimate`).
+- **Emails and the lead dashboard** (`consultationEmail.ts`, `leadRecord.ts`):
+  the customer email is the request acknowledgement, the team email is the
+  contact, the note and the county record. No range, no selections, no trade
+  split, no "Internal breakdown". The builders take no estimate argument.
+- **The p5 bridge** (`p5IntakeBridge.ts`) sends `team_alert: "confirm"` and
+  `team_notes` (lead dashboard link, request id, county record, marketing
+  source). It has no `estimate` and no `team_internal_notes` field any more
+  and cannot send either, so a request form never books a QuickBooks estimate.
+  The one-team-email rule (p5's email, this site's as the fallback) is
+  unchanged.
+- **The assistant prices nothing.** `price_remodel_estimate` and
+  `price_repair_list` are gone (definitions and code). `capture_lead` stays as
+  it was: the continuation into the project estimator, no price, no lead. Its
+  knowledge sheet is the instant estimator's project list with links
+  (`HOME_ESTIMATOR_PROJECTS`). The chat route's grounding gate allows only a
+  dollar figure the customer typed themselves; any other figure is rewritten
+  once and then dropped for a fallback that points to `/instant-estimate`.
+- **Admin:** `/admin/takeoff` and `/admin/pricing` are notices linking to
+  P5 Scopes and P5 pricing. `/api/takeoff/classify`, `/api/takeoff/rates`,
+  `/api/admin/pricing`, `/api/pricing/unit-costs` and `/api/quotes/calculate`
+  answer 410 ("This calculator has moved to ..."). `/api/re10/*`,
+  `/api/plans/*` and `/api/estimate-lead` were already 410.
+  `/api/admin/estimate-accuracy` still reports on history (what old requests
+  were told against what jobs cost) and imports no engine.
+- **RE-10** stays what it already was: `/re-10-repairs-boise` is a referral to
+  Boise Handyman Co with no price.
+- **Suites that pin the retirement:** `verify:estimate-routes` (the real
+  handlers: an old page's posted range goes nowhere, the retired routes answer
+  410), `verify:estimator-e2e` (emails and lead notes carry no figure),
+  `verify:assistant`, `tests/team-email-fallback.test.ts`,
+  `tests/fold-conversion.test.ts`, `tests/lead-confirmation-email.test.ts`.
+- **History below, no longer how the site works:** "Pricing rules, learned the
+  hard way" (the rules of engines nothing runs), "RE-10 estimator - DONE,
+  live", "Bidding anything", "Understanding the work", "Where the interview
+  actually happens", "Estimating assistant - BUILT" (its pricing tools), and in
+  "One team email per request" the bullets on team notes with a range,
+  internal pricing notes and the planning range as `estimate`.
+- **Not done, on purpose:** static cost copy on service pages and articles
+  (`costTiers`, `planningFrom`, GBP starting prices) is written copy, not a
+  computed figure, and moving it to engine-sourced ranges is the owner's open
+  call (SW-2).
+
 ## How work is done here
 
 **Verify against reality, not fixtures.** The pattern that keeps paying off:
@@ -86,7 +166,7 @@ optional intake was unmounted.
 **Never run `db:push` against the live database.** Add the schema, then tell
 the owner to run it.
 
-## Pricing rules, learned the hard way
+## Pricing rules, learned the hard way (the local engines; nothing runs them since 29 November 2026)
 
 - **True gross margin**, never markup: `price = cost / (1 - margin)`. The two
   engines run DIFFERENT margin policies on purpose: RE-10 repairs floor at 50%
@@ -124,7 +204,7 @@ the owner to run it.
   estimator carries no waste factors because the back-test calibration was fit
   without them - adding waste on top would double-count it.
 
-## RE-10 estimator - DONE, live
+## RE-10 estimator - RETIRED (history; see "Local estimators retired")
 
 `/re-10-repairs-boise`. Upload RE-10 -> Claude reads it -> customer confirms ->
 firm price -> email + CRM. Verified live end to end on real documents.
@@ -410,7 +490,7 @@ moves with a selection nobody has made; an alternate is explicitly NOT in the
 base bid. Pricing either as ordinary work overstates the job, and dropping
 them loses a request the customer made.
 
-### Bidding anything: takeoff engine + open rate book
+### Bidding anything: takeoff engine + open rate book (RETIRED 29 November 2026, history)
 
 `shared/takeoff/{units,costBook,bid}.ts`. The goal is to bid commercial as
 well as residential, and the split that makes it possible is: **takeoff is
@@ -526,7 +606,7 @@ rather than absorbed. Also flagged: `RE10_CONTINGENCY_RATE` is 0.08 while its
 comment claimed "above the 10% used on remodels" - comment corrected to match
 the running value, owner to decide which was intended.
 
-## Estimating assistant - BUILT, needs the redeploy
+## Estimating assistant - pricing tools RETIRED 29 November 2026 (history below)
 
 A chat assistant mounted site-wide (`components/assistant/AssistantWidget.tsx`,
 launcher bottom-right) that prices conversationally. `/api/assistant/chat` runs

@@ -296,14 +296,14 @@ async function processLead(leadgenId: string, formId: string | undefined, config
       projectType: `Facebook Lead Ad${customAnswers.length ? ` - ${customAnswers.join("; ")}` : ""}`,
       budget: undefined,
     };
-    const adminHtml = buildAdminEmailHtml(adminLead, null, null);
+    const adminHtml = buildAdminEmailHtml(adminLead, null);
     const adminEmails = await getAdminRecipientEmails(SITE_CONFIG.email);
     for (const adminEmail of adminEmails) {
       const result = await client.emails.send({
         from,
         ...(email ? { replyTo: formatLeadReplyTo(fullName, email) } : {}),
         to: adminEmail,
-        subject: buildAdminSubject(adminLead, null),
+        subject: buildAdminSubject(adminLead),
         html: adminHtml,
         text: htmlToPlainText(adminHtml),
       });

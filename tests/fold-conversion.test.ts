@@ -120,7 +120,6 @@ test("the short request is one native step with call, text and a callback beside
   assert.match(convert, /<label htmlFor=\{ids\("address"\)\}>Project address<\/label>[\s\S]{0,260}autoComplete="street-address"/);
   assert.doesNotMatch(convert, /errors\.address/);
   assert.match(convert, /body\.set\("address", address\.trim\(\)\);/);
-  assert.match(convert, /\.\.\.\(!callback && address\.trim\(\) \? \{ address: address\.trim\(\) \} : \{\}\),/);
   assert.match(convert, /askAddress=\{!done\.hadAddress\}/);
   assert.match(detailsPanel, /\{askAddress && \(\s*<div className="fold-field">\s*<label htmlFor=\{ids\("address"\)\}>Address or ZIP code<\/label>/);
   assert.match(route, /const address = callback \? "" : String\(form\.get\("address"\) \?\? ""\)\.trim\(\)\.slice\(0, 300\);/);
@@ -161,7 +160,7 @@ test("the short request is one native step with call, text and a callback beside
   assert.equal(/autoFocus/.test(convert), false, "no field is focused on arrival");
   // Same pipeline, same tracking.
   assert.match(convert, /fetch\("\/api\/consultation"/);
-  assert.match(convert, /trackAcceptedInquiry\(data, estimate\?\.project \|\| PROJECT_TYPE\)/);
+  assert.match(convert, /trackAcceptedInquiry\(data, PROJECT_TYPE\)/);
   assert.match(convert, /body\.set\("callback", "1"\)/);
   // Files never ride the lead: they are chosen and uploaded on step 2, after it is saved.
   assert.equal(/body\.append\("files"|pendingFiles/.test(convert), false);
@@ -242,7 +241,9 @@ test("step 2 is optional, on the success screen, and never a second conversion",
 // Owner request (11 November 2026): the consult dialog was the long form (project type, name,
 // phone, required email, required property address, optional note). It now shows the same short
 // request, through the same route and tracking, and still carries a planning range.
-test("the consult dialog is the short request and still carries a planning range", () => {
+// Owner, 29 November 2026: nothing uses the old estimators. The dialog used to read a planning
+// range this site's own engine left in the tab and send it with the request.
+test("the consult dialog is the short request and carries no planning range", () => {
   assert.match(consultDialog, /<HeroConversion\s+blockId="consult-dialog-form"\s+recovery\s+showTitle=\{false\}/);
   assert.doesNotMatch(consultDialog, /<ConsultationForm|from "@\/components\/ConsultationForm"/);
   // One heading, and the form sits directly on the dialog surface: the dialog content carries
@@ -250,19 +251,17 @@ test("the consult dialog is the short request and still carries a planning range
   assert.match(consultDialog, /<DialogContent\s+className="approved-shell site-remodeling consult-dialog /);
   assert.doesNotMatch(consultDialog, /DialogDescription|DialogHeader|className="[^"]*consult-dialog-form|fold-estimate/);
   assert.equal(consultDialog.match(/<DialogTitle/g)?.length, 1);
-  assert.match(consultDialog, /sessionStorage\.getItem\("brc_estimate"\)/);
-  assert.match(consultDialog, /estimate=\{estimate && attached \? estimatePayload\(estimate\) : null\}/);
-  assert.match(consultDialog, /onAccepted=\{clear\}/);
-  // The attached range is one muted line with its Remove link, not a card.
-  assert.match(consultDialog, /<p className="fold-quiet" data-testid="estimate-attached">\s*Planning range attached:/);
-  for (const marker of ['data-testid="text-estimate-range"', 'data-testid="button-drop-estimate"', 'data-testid="button-reattach-estimate"']) assert.ok(consultDialog.includes(marker), marker);
-  // A carried range rides the JSON side of the same route as a short request, so email and
-  // address stay optional and the server recomputes the range (route: verifyEstimate).
-  assert.match(convert, /if \(estimate\) \{[\s\S]{0,900}requestKind: "short",[\s\S]{0,500}projectType: estimate\.project,[\s\S]{0,300}estimate,/);
-  assert.match(convert, /`CALLBACK REQUEST: call \$\{name\.trim\(\)\} at \$\{phone\.trim\(\)\}\. Best time: \$\{bestTime \|\| "Any time"\}\.`/);
-  assert.match(convert, /`Preferred contact: \$\{reachLabel\}`/);
+  // It reads, shows and sends no range; a leftover one from an old tab is only cleared.
+  assert.doesNotMatch(consultDialog, /sessionStorage\.getItem|estimate=\{|estimatePayload|Planning range attached|estimateEngine/);
+  assert.match(consultDialog, /sessionStorage\.removeItem\("brc_estimate"\)/);
+  for (const marker of ['data-testid="text-estimate-range"', 'data-testid="button-drop-estimate"', 'data-testid="button-reattach-estimate"']) assert.equal(consultDialog.includes(marker), false, marker);
+  // The form has one way to post: the multipart short request. No JSON side, no estimate.
+  assert.doesNotMatch(convert, /if \(estimate\)|estimate,|JSON\.stringify\(\{\s*requestKind/);
+  assert.match(convert, /const res = await fetch\("\/api\/consultation", \{ method: "POST", body \}\);/);
   assert.match(route, /if \(data\.requestKind === "short"\) \{/);
-  assert.match(route, /const estimate = data\.estimate \? verifyEstimate\(data\.estimate, pricingAlertKinds\) : null;/);
+  // An old page may still post a range: the route accepts the field and never reads it.
+  assert.match(route, /estimate: z\.unknown\(\)\.optional\(\)/);
+  assert.doesNotMatch(route, /data\.estimate|verifyEstimate|estimateEngine|shared\/costs/);
   assert.match(css, /\.approved-shell\.site-remodeling\.consult-dialog \{\s*min-height: 0;/);
   // The homepage form never imports the estimate engine at runtime (bundle weight).
   assert.doesNotMatch(convert, /estimateEngine/);

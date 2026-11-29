@@ -25,16 +25,12 @@ import {
 } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Check, CheckCircle2, ArrowRight, Phone, Plus, X, ChevronDown } from "lucide-react";
-import type { StoredEstimate } from "@/shared/estimateEngine";
-import { FINISH_LABELS, PROJECT_LABELS, formatPlanningCurrency } from "@/shared/estimateEngine";
+import { Check, ArrowRight, Phone, Plus, ChevronDown } from "lucide-react";
 // Direct path, not the components/marketing barrel: the barrel re-exports
 // BlogPostLayout, which pulls every blog post (about 850KB of source) into any
 // client bundle that imports it. This form is in the root layout via the
 // consult modal, so the barrel put all of it on every page.
-import { DisplayNum } from "@/components/marketing/DisplayNum";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
-import { EstimateCTA } from "@/components/modals/EstimateCTA";
 import { CTA_FORM_MICROCOPY,CTA_FORM_SEND } from "@/shared/ctaCopy";
 import { TextReplyLine } from "@/components/TextReplyLine";
 import { CONSULT_BULLETS } from "@/shared/siteContent";
@@ -108,12 +104,7 @@ export function ConsultationForm({ variant = "full", ...props }: ConsultationFor
   return <FullConsultationForm {...props} />;
 }
 
-function FullConsultationForm({ onRevise, showTrust = false }: Omit<ConsultationFormProps, "variant">) {
-  const [estimate, setEstimate] = useState<StoredEstimate | null>(null);
-  const [estimateChecked, setEstimateChecked] = useState(false);
-  // The carried-over range is attached by default (no yes/no gate); the user
-  // can detach it with one tap and re-attach just as easily.
-  const [attached, setAttached] = useState(true);
+function FullConsultationForm({ showTrust = false }: Omit<ConsultationFormProps, "variant">) {
   const [success, setSuccess] = useState(false);
   const [deliveryDelayed, setDeliveryDelayed] = useState(false);
   const [submitted, setSubmitted] = useState<FormData | null>(null);
@@ -124,7 +115,6 @@ function FullConsultationForm({ onRevise, showTrust = false }: Omit<Consultation
   const [inquiryId, setInquiryId] = useState(() => getOrCreateInquiryId());
   const [formStartedAt] = useState(() => Date.now());
   const [website, setWebsite] = useState("");
-  const lastKeyRef = useRef<string | null>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -211,32 +201,6 @@ function FullConsultationForm({ onRevise, showTrust = false }: Omit<Consultation
   }, [form]);
 
   useEffect(() => {
-    function loadEstimate() {
-      setEstimateChecked(true);
-      try {
-        const raw = sessionStorage.getItem("brc_estimate");
-        if (!raw) {
-          lastKeyRef.current = null;
-          setEstimate(null);
-          return;
-        }
-        const parsed: StoredEstimate = JSON.parse(raw);
-        // Defensive: never surface a range the user did not finish building.
-        if (!parsed.project || !parsed.finish || !parsed.sqft || !parsed.priceLow) return;
-        const key = `${parsed.project}|${parsed.finish}|${parsed.sqft}|${parsed.priceLow}|${parsed.priceHigh}|${parsed.confidenceLabel}`;
-        if (key === lastKeyRef.current) return;
-        lastKeyRef.current = key;
-        setEstimate(parsed);
-        setAttached(true);
-        form.setValue("projectType", parsed.project, { shouldValidate: false });
-      } catch {}
-    }
-    loadEstimate();
-    window.addEventListener("brc_estimate_updated", loadEstimate);
-    return () => window.removeEventListener("brc_estimate_updated", loadEstimate);
-  }, [form]);
-
-  useEffect(() => {
     if (!success) return;
     // Open the confirmation at the top, whether the form lives in the scrolling
     // dialog body (modal) or inline on the page.
@@ -264,14 +228,6 @@ function FullConsultationForm({ onRevise, showTrust = false }: Omit<Consultation
     el?.focus({ preventScroll: true });
   }, [success]);
 
-  function handleRevise() {
-    if (onRevise) {
-      onRevise();
-    } else {
-      document.getElementById("calculator")?.scrollIntoView({ behavior: "smooth" });
-    }
-  }
-
   const mutation = useMutation({
     mutationFn: async (data: FormData) => {
       const activeInquiryId = getOrCreateInquiryId();
@@ -288,23 +244,6 @@ function FullConsultationForm({ onRevise, showTrust = false }: Omit<Consultation
            and customer confirmation emails were already sent by /api/estimate-lead.
            Sending them again from /api/consultation would be a duplicate. */
         skipEmail: hasPassedGate() ? true : undefined,
-        estimate: estimate && attached
-          ? {
-              project: estimate.project,
-              finish: estimate.finish,
-              priceLow: estimate.priceLow,
-              priceHigh: estimate.priceHigh,
-              roi: estimate.roi,
-              confidence: estimate.confidenceLabel,
-              sqft: estimate.sqft,
-              refinements: estimate.refinements,
-              // Forwarded verbatim from the estimator so the emails can restate
-              // the layout card and upgrade chips the visitor actually chose,
-              // not just the derived refinements.
-              layoutLabel: estimate.layoutLabel,
-              upgradeLabels: estimate.upgradeLabels,
-            }
-          : null,
       };
       const res = await fetch("/api/consultation", {
         method: "POST",
@@ -409,9 +348,8 @@ function FullConsultationForm({ onRevise, showTrust = false }: Omit<Consultation
     );
   }
 
-  const projectLabel = estimate?.project ? PROJECT_LABELS[estimate.project]?.label : null;
-  const finishLabel = estimate?.finish ? FINISH_LABELS[estimate.finish]?.label : null;
-  const showProjectSelect = !estimate || !attached;
+  // The carried planning range was retired on 29 November 2026: the project is always chosen here.
+  const showProjectSelect = true;
 
   return (
     <Form {...form}>
@@ -460,99 +398,6 @@ function FullConsultationForm({ onRevise, showTrust = false }: Omit<Consultation
               </li>
             ))}
           </ul>
-        )}
-
-        {/* No estimate yet: a soft nudge to build one (it auto-carries over). */}
-        {estimateChecked && !estimate && (
-          <div
-            className="rounded-sm p-3 text-sm bg-accent/5 border border-accent/20 flex flex-wrap items-center justify-between gap-2"
-            data-testid="estimate-cta-card"
-          >
-            <span className="text-muted-foreground">
-              Want a ballpark range first? We&apos;ll carry it over automatically.
-            </span>
-            {onRevise ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="brandOutline"
-                className="w-full whitespace-normal px-4 py-3 text-center sm:w-auto sm:whitespace-nowrap sm:px-8"
-                onClick={onRevise}
-                data-testid="button-start-estimate"
-              >
-                Estimate cost <ArrowRight className="h-4 w-4" />
-              </Button>
-            ) : (
-              <EstimateCTA size="sm" variant="brandOutline" destination="request" className="w-full whitespace-normal px-4 py-3 text-center sm:w-auto sm:whitespace-nowrap sm:px-8" data-testid="button-start-estimate">
-                Estimate cost <ArrowRight className="h-4 w-4" />
-              </EstimateCTA>
-            )}
-          </div>
-        )}
-
-        {/* Estimate attached: a compact, removable chip (no yes/no gate). */}
-        {estimate && attached && (
-          <div className="rounded-sm p-3 text-sm bg-accent/5 border border-accent/20">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 mb-1">
-                  <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-accent-legible" />
-                  <span className="font-normal text-foreground">Planning range attached</span>
-                </div>
-                <p className="text-muted-foreground text-xs" data-testid="text-estimate-summary">
-                  {projectLabel}
-                  {finishLabel ? ` · ${finishLabel}` : ""}
-                  {estimate.sqft ? (
-                    <>
-                      {" · "}
-                      <DisplayNum>{estimate.sqft.toLocaleString()}</DisplayNum> sqft
-                    </>
-                  ) : null}
-                </p>
-                <p className="mt-0.5 text-foreground" data-testid="text-estimate-range">
-                  <DisplayNum className="font-normal">
-                    {formatPlanningCurrency(estimate.priceLow)} to {formatPlanningCurrency(estimate.priceHigh)}
-                  </DisplayNum>
-                </p>
-              </div>
-              <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setAttached(false)}
-                  className="inline-flex items-center gap-1 min-h-11 lg:min-h-0 text-xs text-muted-foreground hover:text-foreground"
-                  data-testid="button-drop-estimate"
-                >
-                  <X className="h-3.5 w-3.5" />
-                  Remove
-                </button>
-                <button
-                  type="button"
-                  onClick={handleRevise}
-                  className="inline-flex items-center min-h-11 lg:min-h-0 text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
-                  data-testid="button-revise-estimate"
-                >
-                  Revise
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {estimate && !attached && (
-          <div className="rounded-sm p-3 text-sm bg-muted/40 border border-border flex flex-wrap items-center justify-between gap-2">
-            <span className="text-muted-foreground" data-testid="status-estimate-dropped">
-              Submitting without a planning range.
-            </span>
-            <button
-              type="button"
-              onClick={() => setAttached(true)}
-              className="inline-flex items-center gap-1 text-xs font-normal text-foreground hover:underline underline-offset-2"
-              data-testid="button-reattach-estimate"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Attach it
-            </button>
-          </div>
         )}
 
         {mutation.isError && (

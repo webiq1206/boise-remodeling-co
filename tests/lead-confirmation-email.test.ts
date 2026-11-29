@@ -30,15 +30,6 @@ import { htmlToPlainText, wrapEmailHtml } from "../server/services/emailLayout.t
 import { buildLeadConfirmation } from "../server/services/leadConfirmation.ts";
 import { buildPlanCustomerEmail } from "../server/services/planEmail.ts";
 import { buildRe10CustomerEmail } from "../server/services/re10Email.ts";
-import { BASELINE_SQFT } from "../shared/costs/scopeRules.ts";
-import { resolveQuotedRange } from "../shared/costs/resolve.ts";
-import {
-  EMPTY_REFINEMENTS,
-  calculateEstimate,
-  countVisibleUserRefinements,
-  getAvailableFinishLevels,
-  getSetRefinementKeys,
-} from "../shared/estimateEngine.ts";
 
 const EM_DASH = String.fromCharCode(8212);
 function banned(value: string): boolean {
@@ -106,29 +97,6 @@ function assertNoEstimateWording(label: string, value: string): void {
 }
 
 /** A planning range from the real engine, the way the consultation route verifies one. */
-function planningRange() {
-  const project = "kitchen" as const;
-  const finish = getAvailableFinishLevels(project)[0];
-  const sqft = BASELINE_SQFT[project];
-  const refinements = { ...EMPTY_REFINEMENTS };
-  const quoted = resolveQuotedRange(project, finish as never, sqft, refinements)!;
-  const guide = calculateEstimate(
-    { project, finish: finish as never, sqft, refinements },
-    countVisibleUserRefinements(project, getSetRefinementKeys(refinements)),
-  );
-  return {
-    project,
-    finish: finish as never,
-    sqft,
-    priceLow: quoted.priceLow,
-    priceHigh: quoted.priceHigh,
-    roi: guide.roi,
-    confidence: guide.confidenceLabel,
-    refinements,
-    included: guide.included,
-  };
-}
-
 test("the approved after-estimate wording is exact and lives in one module", () => {
   assert.equal(
     ESTIMATE_ADJUST_NOTE,
@@ -170,18 +138,21 @@ test("the approved after-estimate wording is exact and lives in one module", () 
 });
 
 test("customer emails about an estimate say Hey, invite changes, keep Schedule now and end with the P.S.", () => {
-  // 1. Consultation request that carries a planning range (live: /api/consultation).
-  const range = planningRange();
-  const consultation = buildCustomerEmailHtml(lead, range);
-  assertEstimateLetterHtml("consultation with a range", consultation, SHELL_FOOTER, "Hey Ada,");
-  assert.ok(!visible(consultation).includes("Hi Ada,"));
-  assert.ok(visible(consultation).indexOf(SIGNOFF) < visible(consultation).indexOf(ESTIMATE_FAMILY_PS), "P.S. follows the sign-off");
-  // That route sends the plain-text part from the HTML.
-  const consultationText = htmlToPlainText(consultation);
-  assert.ok(consultationText.includes(ESTIMATE_ADJUST_NOTE));
-  assert.ok(consultationText.includes(ESTIMATE_FAMILY_PS));
-  assert.ok(consultationText.includes(SCHEDULE_URL));
-  assert.ok(consultationText.indexOf(SIGNOFF) < consultationText.indexOf(ESTIMATE_FAMILY_PS));
+  // 1. A consultation request no longer carries a planning range (owner, 29 November 2026:
+  //    nothing uses the old estimators), so its customer email is the request acknowledgement
+  //    and never the estimate letter. Handed a range anyway, it is the same email.
+  const consultation = buildCustomerEmailHtml(lead);
+  assert.ok(visible(consultation).includes("Hi Ada,"));
+  assert.ok(!visible(consultation).includes("Hey Ada,"));
+  assert.ok(!visible(consultation).includes(ESTIMATE_ADJUST_NOTE));
+  assert.ok(!visible(consultation).includes(ESTIMATE_FAMILY_PS));
+  assert.ok(consultation.includes(SCHEDULE_URL));
+  assert.doesNotMatch(visible(consultation), /planning range|[$][0-9]/i);
+  assert.equal(
+    (buildCustomerEmailHtml as unknown as (...args: unknown[]) => string)(lead, { project: "kitchen", priceLow: 48000, priceHigh: 62000 }),
+    consultation,
+    "a planning range handed to the builder changes nothing",
+  );
 
   // 2. The short confirmation after the chat assistant priced something (live: assistantLead).
   const saved = buildLeadConfirmation({ name: "Ada Lovelace", intent: "walkthrough", kind: "estimate" });
@@ -265,7 +236,7 @@ test("customer emails about an estimate say Hey, invite changes, keep Schedule n
 
 test("request confirmations and team emails carry no P.S., no adjust note and keep their greeting", () => {
   // Request confirmations: "we have your request", nothing about an estimate.
-  const request = buildCustomerEmailHtml(lead, null);
+  const request = buildCustomerEmailHtml(lead);
   assertNoEstimateWording("consultation request", request);
   assert.ok(visible(request).includes("Hi Ada,"));
   assert.ok(!visible(request).includes("Hey Ada,"));
@@ -302,10 +273,9 @@ test("request confirmations and team emails carry no P.S., no adjust note and ke
   }
 
   // Team emails, with and without an estimate behind them.
-  const range = planningRange();
   for (const [label, admin] of [
-    ["consultation team, with a range", buildAdminEmailHtml(lead, range)],
-    ["consultation team, no range", buildAdminEmailHtml(lead, null)],
+    ["consultation team", buildAdminEmailHtml(lead)],
+    ["consultation team, with a county record", buildAdminEmailHtml(lead, { parcelId: "R1234567890" })],
   ] as const) {
     assertNoEstimateWording(label, admin);
     assert.doesNotMatch(admin, /Schedule now/);
@@ -337,22 +307,22 @@ test("a callback names the 15 minute phone consult and a project names the walkt
   assert.equal(scheduleIntentFor({ requestKind: "quote" }), "walkthrough");
   assert.equal(scheduleIntentFor({ form: "Site Chat" }), "consult");
   const consult = buildLeadConfirmation({ name: "Ada Lovelace", intent: "consult" });
-  const project = buildCustomerEmailHtml(lead, null, undefined, "walkthrough");
+  const project = buildCustomerEmailHtml(lead, "walkthrough");
   assert.match(consult.text, /choose the 15 minute option for a phone consult/);
   assert.match(htmlToPlainText(project), /choose the 1 hour option for a home walkthrough/);
   assert.equal(consult.subject, "We have your request, Ada");
-  assert.equal(buildCustomerSubject({ ...lead, name: "  " }, null), "We have your request, there");
+  assert.equal(buildCustomerSubject({ ...lead, name: "  " }), "We have your request, there");
   assert.match(consult.text, new RegExp(SHARED_DISCLAIMER.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.equal(banned(`${consult.subject}\n${consult.text}\n${visible(consult.html)}`), false);
 });
 
 test("a consultation with a planning range leads with Schedule now and the estimate disclaimer", () => {
-  const html = buildCustomerEmailHtml(lead, null);
+  const html = buildCustomerEmailHtml(lead);
   assert.ok(html.includes(SCHEDULE_URL));
   assert.match(visible(html), /Schedule now/);
   assert.match(visible(html), /as realistic as we can/);
   assert.match(visible(html), /within your budget/);
-  const admin = buildAdminEmailHtml(lead, null);
+  const admin = buildAdminEmailHtml(lead);
   assert.doesNotMatch(admin, /Schedule now/);
   assert.doesNotMatch(visible(admin), /as realistic as we can/);
 });
