@@ -32,7 +32,6 @@ import {
 import {
   buildCustomerEmailHtml,
   buildAdminEmailHtml,
-  buildEstimateSectionsHtml,
 } from "../server/services/consultationEmail";
 
 function assert(condition: boolean, message: string) {
@@ -763,114 +762,51 @@ for (const project of projects) {
     budget: "$50,000",
   };
 
-  // Refinement combinations that change which lines render, so the guard is
-  // not just checking one happy path.
-  const refinementCombos: EstimateRefinements[] = [
-    EMPTY_REFINEMENTS,
-    { ...EMPTY_REFINEMENTS, cabinetTier: "custom", layoutChanges: "major", plumbingElectrical: "full" },
-    { ...EMPTY_REFINEMENTS, upgradeScope: ["cabinets"] },
-  ];
-
-  let renderedEmails = 0;
-
+  // Owner, 29 November 2026: nothing uses the old estimators. The customer and
+  // team emails no longer carry a planning range, its trades or its internal
+  // rollup, so there is no estimate section left to leak from. What is checked
+  // now: the emails a request really sends contain none of the forbidden
+  // vocabulary, no figure from the engine and no rollup, whatever the engine
+  // would have computed for that request.
+  const customerHtml = buildCustomerEmailHtml(sampleLead);
+  const adminHtml = buildAdminEmailHtml(sampleLead);
+  let comparedRanges = 0;
+  check(
+    findForbiddenPhrase(customerHtml) === null,
+    `customer email leaks forbidden vocabulary ("${findForbiddenPhrase(customerHtml)}"). See CLIENT_FORBIDDEN_PHRASES.`,
+  );
+  for (const [who, html] of [["customer", customerHtml], ["admin", adminHtml]] as const) {
+    check(
+      !/Internal breakdown|Our cost|Gross profit|Planning range|Where the money typically goes|Midpoint of your planning range/i.test(html),
+      `${who} email must carry no planning range and no internal rollup`,
+    );
+  }
   for (const project of projects) {
     const cfg = getProjectSizeConfig(project);
     for (const finish of getAvailableFinishLevels(project)) {
       for (const sqft of [cfg.min, cfg.baselineSqft, cfg.max]) {
-        for (const refinements of refinementCombos) {
-          const result = calculateEstimate({ project, finish, sqft, refinements });
-          const estimate = {
-            project,
-            finish,
-            sqft,
-            priceLow: result.priceLow,
-            priceHigh: result.priceHigh,
-            roi: result.roi,
-            confidence: result.confidenceLabel,
-            refinements,
-            included: result.included,
-          };
-
-          const customerHtml = buildCustomerEmailHtml(sampleLead, estimate);
-          const leaked = findForbiddenPhrase(customerHtml);
+        const result = calculateEstimate({ project, finish, sqft, refinements: EMPTY_REFINEMENTS });
+        for (const figure of [result.priceLow, result.priceHigh]) {
+          const shown = "$" + Math.round(figure).toLocaleString("en-US");
           check(
-            leaked === null,
-            `${project}/${finish} @${sqft}sf: customer email leaks forbidden vocabulary ("${leaked}"). ` +
-              `These costs must be folded into the visible line items, never named. See CLIENT_FORBIDDEN_PHRASES.`,
+            !customerHtml.includes(shown) && !adminHtml.includes(shown),
+            `${project}/${finish} @${sqft}sf: an email contains the engine's figure ${shown}`,
           );
-
-          // The plain-text alternative is derived from this HTML by the send
-          // path, so a clean HTML body is a clean text body.
-          const clientSections = buildEstimateSectionsHtml(estimate, undefined, "client");
-          const sectionLeak = findForbiddenPhrase(clientSections);
-          check(
-            sectionLeak === null,
-            `${project}/${finish} @${sqft}sf: client estimate sections leak forbidden vocabulary ("${sectionLeak}")`,
-          );
-
-          // NO PER-LINE DOLLARS. The client sees trades and quantities; the
-          // dollar figures are proportional allocations, not priced work.
-          // The scope notice renders in place of the basis notice, and the
-          // priced midpoint subtotal must not appear at all.
-          check(
-            clientSections.includes(TAKEOFF_SCOPE_NOTICE) &&
-              !clientSections.includes(TAKEOFF_BASIS_NOTICE),
-            `${project}/${finish} @${sqft}sf: client sections must carry the scope notice, not the priced-basis notice`,
-          );
-          check(
-            !clientSections.includes("Midpoint of your planning range"),
-            `${project}/${finish} @${sqft}sf: client sections must not render the priced takeoff subtotal`,
-          );
-
-          renderedEmails++;
         }
+        comparedRanges++;
       }
     }
   }
 
-  // MUTATION CHECK. A guard that cannot fail proves nothing. The admin email
-  // renders internal figures on purpose, so it MUST trip the same detector.
-  // If this ever passes as "clean", the detector has stopped working and every
-  // assertion above became worthless.
-  //
-  // This used to prove itself against the old allocation takeoff, which itemized
-  // "Project management and supervision" and "Overhead and profit". That format
-  // has been removed - the admin email carried it AND the line-item engine
-  // rollup, two sets of numbers for one job - so the proof now rests on the
-  // rollup's own internal columns, which are just as forbidden lead-side.
-  const adminHtml = buildAdminEmailHtml(sampleLead, {
-    project: "kitchen",
-    finish: "mid-range",
-    sqft: 250,
-    priceLow: 44000,
-    priceHigh: 55000,
-    roi: 74,
-    confidence: "Starting range",
-    refinements: EMPTY_REFINEMENTS,
-    included: ["Semi-custom cabinetry"],
-  });
+  // MUTATION CHECK. A guard that cannot fail proves nothing: the detector must
+  // still trip on the vocabulary it exists to catch.
   check(
-    findForbiddenPhrase(adminHtml) !== null,
-    "admin email no longer contains the hidden lines: the forbidden-phrase detector is broken, " +
-      "so the customer-email assertions above are vacuous",
-  );
-  check(
-    adminHtml.includes("Internal breakdown") &&
-      adminHtml.includes("Our cost") &&
-      adminHtml.includes("Gross profit"),
-    "admin email must keep the line-item engine rollup, with our cost and gross profit, for the team",
-  );
-  // Exactly one pricing format. The allocation takeoff and the engine rollup
-  // disagreeing by a few hundred dollars on the same job is worse than either
-  // alone, because the reader has to decide which to trust.
-  check(
-    !adminHtml.includes("Where the money typically goes") &&
-      !adminHtml.includes("Midpoint of your planning range"),
-    "admin email must not carry the retired allocation takeoff alongside the engine rollup",
+    findForbiddenPhrase("<td>Overhead and profit</td>") !== null || findForbiddenPhrase("<td>Contractor OH&P</td>") !== null,
+    "the forbidden-phrase detector no longer trips on its own vocabulary, so the assertions above are vacuous",
   );
 
   console.log(
-    `  lead-facing vocabulary: ${renderedEmails} rendered customer emails clean, detector proven live against the admin email.`,
+    `  lead-facing vocabulary: request emails clean, and free of every figure across ${comparedRanges} engine ranges.`,
   );
 }
 

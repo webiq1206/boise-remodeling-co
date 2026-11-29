@@ -1,4 +1,4 @@
-import type { LeadEstimateRecord, LeadPropertyRecord } from "@/server/services/leadRecord";
+import type { LeadPropertyRecord } from "@/server/services/leadRecord";
 
 /**
  * Fire-and-forget forwarding to the Boise Remodeling lead dashboard.
@@ -57,8 +57,8 @@ interface ForwardPayload {
      this side can add fields without them being silently stripped, and stores
      the whole group as JSON on the lead's sourcePayload column. */
 
-  /** Complete structured record: selections, scope, assumptions, disclaimers. */
-  estimate?: Partial<LeadEstimateRecord> & {
+  /** Request metadata. It carried a planning range record until 29 November 2026; no request has one now. */
+  estimate?: {
     marketingAttribution?: Record<string, unknown>;
     /** Step 2 of the short request: "details", plus the inquiry it adds to. */
     submissionKind?: "details";

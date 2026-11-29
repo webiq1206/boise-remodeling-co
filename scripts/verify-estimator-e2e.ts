@@ -30,7 +30,7 @@ import { RULES_BY_PROJECT, BASELINE_SQFT } from "../shared/costs/scopeRules";
 import { resolveQuotedRange, resolveInternalEstimate } from "../shared/costs/resolve";
 import { assessBudget } from "../shared/costs/budget";
 import { buildCustomerEmailHtml, buildAdminEmailHtml } from "../server/services/consultationEmail";
-import { buildLeadEstimateRecord } from "../server/services/leadRecord";
+import * as leadRecord from "../server/services/leadRecord";
 import {
   ESTIMATE_ADJUST_NOTE,
   ESTIMATE_DISCLAIMER,
@@ -357,54 +357,23 @@ for (const project of PROJECTS) {
   const server = resolveQuotedRange(project, quality, base, refinements)!;
   t(`consistency/${project}/display-equals-server`, displayed.priceLow === server.priceLow && displayed.priceHigh === server.priceHigh);
 
-  const guide = calculateEstimate({ project, finish: quality as never, sqft: base, refinements }, detailCount);
-  const verified = {
-    project,
-    finish: quality as never,
-    sqft: base,
-    priceLow: displayed.priceLow,
-    priceHigh: displayed.priceHigh,
-    roi: guide.roi,
-    confidence: guide.confidenceLabel,
-    refinements,
-    included: guide.included,
-  };
-
+  // Owner, 29 November 2026: nothing uses the old estimators. The engine above still
+  // computes (it is kept, unmounted), but no email and no CRM record can carry what it
+  // computes: the builders take no estimate, and the figures appear nowhere in them.
   const lead = { name: "QA Test", phone: "2085550000", email: "qa@example.com", address: "1 Main St", zip: "83702", projectType: project };
-  const custHtml = buildCustomerEmailHtml(lead, verified);
-  const adminHtml = buildAdminEmailHtml(lead, verified);
-  const crm = buildLeadEstimateRecord(verified);
-
-  const fmt = (n: number) => `$${n.toLocaleString("en-US")}`;
-  t(`consistency/${project}/customer-email-has-range`, custHtml.includes(fmt(displayed.priceLow)) && custHtml.includes(fmt(displayed.priceHigh)));
-  t(`consistency/${project}/admin-email-has-range`, adminHtml.includes(fmt(displayed.priceLow)) && adminHtml.includes(fmt(displayed.priceHigh)));
-  t(`consistency/${project}/crm-low`, crm.priceLow === displayed.priceLow, `${crm.priceLow}`);
-  t(`consistency/${project}/crm-high`, crm.priceHigh === displayed.priceHigh, `${crm.priceHigh}`);
-  t(`consistency/${project}/crm-formatted`, crm.formattedRange.includes(fmt(displayed.priceLow)));
-
-  // Admin gets the internal breakdown; the customer must not.
-  t(`consistency/${project}/admin-has-breakdown`, adminHtml.includes("Internal breakdown"));
-  t(`consistency/${project}/customer-lacks-breakdown`, !custHtml.includes("Internal breakdown"));
-
-  // After an estimate (owner request, 16 November 2026): the customer letter opens
-  // with "Hey", invites changes before the disclaimer, keeps Schedule now and closes
-  // with the family P.S. after the sign-off. The team's copy carries none of it.
-  t(`consistency/${project}/customer-email-greeting`, custHtml.includes(">Hey QA,<") && !custHtml.includes(">Hi QA,<"));
-  t(`consistency/${project}/customer-email-schedule-link`, custHtml.includes(`href="${SCHEDULE_URL}"`));
-  t(
-    `consistency/${project}/customer-email-adjust-before-disclaimer`,
-    custHtml.includes(ESTIMATE_ADJUST_NOTE) && custHtml.indexOf(ESTIMATE_ADJUST_NOTE) < custHtml.indexOf(ESTIMATE_DISCLAIMER),
-  );
-  t(
-    `consistency/${project}/customer-email-ps-after-signoff`,
-    custHtml.split(ESTIMATE_FAMILY_PS).length === 2 &&
-      custHtml.indexOf(ESTIMATE_FAMILY_PS) > custHtml.indexOf("The Boise Remodeling Co team") &&
-      /^<\/p>\s*<\/div>\s*<div class="footer"/.test(custHtml.slice(custHtml.indexOf(ESTIMATE_FAMILY_PS) + ESTIMATE_FAMILY_PS.length)),
-  );
-  t(
-    `consistency/${project}/admin-email-no-customer-wording`,
-    !adminHtml.includes("P.S.") && !adminHtml.includes(ESTIMATE_ADJUST_NOTE) && !adminHtml.includes("Schedule now"),
-  );
+  const custHtml = buildCustomerEmailHtml(lead);
+  const adminHtml = buildAdminEmailHtml(lead);
+  const fmt = (n: number) => "$" + n.toLocaleString("en-US");
+  for (const [who, html] of [["customer", custHtml], ["admin", adminHtml]] as const) {
+    t(`retired/${project}/${who}-email-has-no-range`, !html.includes(fmt(displayed.priceLow)) && !html.includes(fmt(displayed.priceHigh)));
+    t(`retired/${project}/${who}-email-has-no-breakdown`, !/Internal breakdown|Planning range|Your selections|What this range covers/i.test(html));
+  }
+  t(`retired/${project}/customer-email-acknowledges`, custHtml.includes(">Hi QA,<") && custHtml.includes("We have your request"));
+  t(`retired/${project}/customer-email-schedule-link`, custHtml.includes(`href="${SCHEDULE_URL}"`));
+  t(`retired/${project}/customer-email-names-no-figure`, !/[$][0-9]/.test(custHtml));
+  t(`retired/${project}/no-estimate-record-builder`, !("buildLeadEstimateRecord" in leadRecord) && !("resolveBudgetRange" in leadRecord));
+  t(`retired/${project}/lead-notes-name-no-range`, !/planning range|[$][0-9]/i.test(leadRecord.buildLeadNotes(lead)));
+  void detailRatio;
 
   // The admin rollup must reconcile to the quoted centre.
   const resolved = resolveInternalEstimate(project, quality, base, refinements)!;

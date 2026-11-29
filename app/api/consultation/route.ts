@@ -16,26 +16,11 @@ import {
   buildAdminSubject,
   buildCustomerSubject,
   buildConsultationTeamNotes,
-  buildConsultationTeamInternalNotes,
-  buildConsultationP5Estimate,
   formatLeadReplyTo,
-  type VerifiedEstimate,
   type PropertyEnrichment,
-  formatUsd,
 } from "@/server/services/consultationEmail";
 import type { PropertyProfile } from "@/shared/propertyProfile";
 import { HOUSE_NUMBER_REGEX, extractZip } from "@/shared/addressValidation";
-import {
-  EMPTY_REFINEMENTS,
-  calculateEstimate,
-  countVisibleUserRefinements,
-  getProjectSizeConfig,
-  getSetRefinementKeys,
-  PROJECT_LABELS,
-  type EstimateRefinements,
-} from "@/shared/estimateEngine";
-import { resolveQuotedRange } from "@/shared/costs/resolve";
-import { IMPLAUSIBLE_QUOTE_CEILING, logPricingAlert } from "@/server/services/pricingAlerts";
 import { dashboardEmail, forwardToLeadDashboardAsync } from "@/server/services/leadDashboardForward";
 import { forwardConsultationToP5Intake, type P5BridgeResult } from "@/server/services/p5IntakeBridge";
 import { sendSiteTeamEmail } from "@/server/services/teamEmailFallback";
@@ -48,15 +33,10 @@ import {
   InquiryRejectedError,
   recordDeliveryStatus,
 } from "@/server/services/inquiryAcceptance";
-import { readUnitCostOverrides } from "@/lib/unitCostOverrides";
 import {attributionSchema,submissionAttribution,attributionCrmMetadata} from '@/lib/p5/marketingAttribution';
 import {
-  buildCrmIntakeFields,
   buildLeadPropertyRecord,
-  buildLeadEstimateRecord,
   buildLeadNotes,
-  resolveBudgetRange,
-  buildProjectGoals,
 } from "@/server/services/leadRecord";
 
 const propertyProfileSchema = z
@@ -67,48 +47,6 @@ const propertyProfileSchema = z
     zip: z.string(),
   })
   .passthrough()
-  .optional()
-  .nullable();
-
-const refinementsSchema = z
-  .object({
-    layoutChanges: z.enum(["none", "moderate", "major"]).nullable().optional(),
-    plumbingElectrical: z.enum(["cosmetic", "partial", "full"]).nullable().optional(),
-    cabinetTier: z.enum(["standard", "semi-custom", "custom"]).nullable().optional(),
-    fixtureCount: z.number().int().min(1).max(8).nullable().optional(),
-    stories: z.number().int().min(1).max(2).nullable().optional(),
-    roomCount: z.number().int().min(1).max(12).nullable().optional(),
-    bathroomCount: z.number().int().min(0).max(12).nullable().optional(),
-    kitchenIncluded: z.boolean().nullable().optional(),
-    aduConfig: z.enum(["detached", "attached"]).nullable().optional(),
-    // Partial-scope chips (kitchen/bathroom). Omitting this from the schema
-    // meant zod STRIPPED it from the client payload, so the server recomputed
-    // a full-scope price while the page showed a partial-scope one - the
-    // email and CRM disagreed with the screen by up to 180%. Unknown ids are
-    // harmless (scope rules ignore them); null/absent means full scope.
-    upgradeScope: z.array(z.string().max(24)).max(8).nullable().optional(),
-  })
-  .optional()
-  .nullable();
-
-const estimateSchema = z
-  .object({
-    project: z.enum(["kitchen", "bathroom", "whole-home", "addition", "adu", "basement"]),
-    finish: z.enum(["refresh", "mid-range", "high-end", "luxury"]),
-    sqft: z.number().int().positive(),
-    priceLow: z.number().nonnegative(),
-    priceHigh: z.number().nonnegative(),
-    roi: z.number(),
-    // Optional: the homeowner's own budget, typed after they saw the range.
-    statedBudget: z.number().positive().max(50_000_000).nullable().optional(),
-    confidence: z.string().max(80).optional(),
-    refinements: refinementsSchema,
-    // The visitor-facing labels for the layout card and upgrade chips they
-    // chose. Length-capped here and escaped at render, so the emails can
-    // restate every selection verbatim without trusting the client.
-    layoutLabel: z.string().max(60).optional(),
-    upgradeLabels: z.array(z.string().max(40)).max(12).optional(),
-  })
   .optional()
   .nullable();
 
@@ -141,7 +79,9 @@ const bodySchema = z.object({
   /* Short request: names of the files the browser uploads right after this lead is saved. */
   pendingFiles: z.array(z.string().max(120)).max(MAX_REQUEST_FILES).optional(),
   propertyProfile: propertyProfileSchema,
-  estimate: estimateSchema,
+  /* Retired 29 November 2026: a page loaded before then may still post a planning range from
+     this site's old engine. It is accepted so that request is not refused, and never read. */
+  estimate: z.unknown().optional(),
   /* Set by the client when the visitor already submitted the estimate gate,
      which already sent admin + customer emails via /api/estimate-lead.
      Prevents duplicate email sends when the same person submits both forms. */
@@ -187,117 +127,6 @@ const bodySchema = z.object({
     });
   }
 });
-
-/**
- * Recomputes the planning range server-side from the submitted inputs so a
- * stored lead never carries client-tampered or stale numbers. Returns null
- * (estimate rejected) if the inputs themselves are out of bounds.
- */
-function verifyEstimate(
-  estimate: NonNullable<z.infer<typeof estimateSchema>>
-, alertKinds: string[]): VerifiedEstimate | null {
-  const sizeConfig = getProjectSizeConfig(estimate.project);
-  // CLAMP rather than bail. Returning null here made the route insert a lead
-  // with every estimate field empty while still telling the visitor
-  // "success" - reachable through a stale sessionStorage restore. The UI
-  // slider enforces these same bounds, so a clamped value matches what any
-  // legitimate client could have produced; the clamp is alerted on so a
-  // drifted client build gets noticed.
-  const requestedSqft = estimate.sqft;
-  const sqft = Math.min(sizeConfig.max, Math.max(sizeConfig.min, estimate.sqft));
-  if (sqft !== requestedSqft) {
-    alertKinds.push("estimate-unresolvable");
-    logPricingAlert("estimate-unresolvable", {
-      route: "consultation",
-      reason: "sqft-out-of-bounds-clamped",
-      requestedSqft,
-      clampedTo: sqft,
-      project: estimate.project,
-    });
-  }
-  estimate = { ...estimate, sqft };
-
-  const refinements: EstimateRefinements = {
-    ...EMPTY_REFINEMENTS,
-    ...(estimate.refinements ?? {}),
-  } as EstimateRefinements;
-
-  const detailCount = countVisibleUserRefinements(estimate.project, getSetRefinementKeys(refinements));
-  const guide = calculateEstimate(
-    {
-      project: estimate.project,
-      finish: estimate.finish,
-      sqft: estimate.sqft,
-      refinements,
-    },
-    detailCount
-  );
-  // The quoted range comes from the line-item cost engine, via the same shared
-  // resolver the calculator uses, so the page and the email can never disagree.
-  const lineItemRange = resolveQuotedRange(
-    estimate.project,
-    estimate.finish,
-    estimate.sqft,
-    refinements,
-  );
-  const recomputed = { ...guide, ...(lineItemRange ?? {}) };
-
-  if (
-    estimate.priceLow !== recomputed.priceLow ||
-    estimate.priceHigh !== recomputed.priceHigh
-  ) {
-    alertKinds.push("recompute-mismatch");
-    logPricingAlert("recompute-mismatch", {
-      route: "consultation",
-      clientLow: estimate.priceLow,
-      clientHigh: estimate.priceHigh,
-      serverLow: recomputed.priceLow,
-      serverHigh: recomputed.priceHigh,
-      project: estimate.project,
-      finish: estimate.finish,
-      sqft: estimate.sqft,
-    });
-  }
-
-  // The engine cannot produce these; if one appears, something upstream of
-  // the price is broken and the lead must say so rather than look normal.
-  if (recomputed.priceLow <= 0 || recomputed.priceHigh <= 0) {
-    alertKinds.push("zero-total");
-    logPricingAlert("zero-total", {
-      route: "consultation",
-      priceLow: recomputed.priceLow,
-      priceHigh: recomputed.priceHigh,
-      project: estimate.project,
-      finish: estimate.finish,
-      sqft: estimate.sqft,
-    });
-  } else if (recomputed.priceHigh > IMPLAUSIBLE_QUOTE_CEILING) {
-    alertKinds.push("implausible-total");
-    logPricingAlert("implausible-total", {
-      route: "consultation",
-      priceHigh: recomputed.priceHigh,
-      ceiling: IMPLAUSIBLE_QUOTE_CEILING,
-      project: estimate.project,
-      finish: estimate.finish,
-      sqft: estimate.sqft,
-    });
-  }
-
-  return {
-    project: estimate.project,
-    finish: estimate.finish,
-    sqft: estimate.sqft,
-    priceLow: recomputed.priceLow,
-    priceHigh: recomputed.priceHigh,
-    roi: recomputed.roi,
-    confidence: estimate.confidence || recomputed.confidenceLabel,
-    statedBudget: estimate.statedBudget ?? null,
-    refinements,
-    included: recomputed.included,
-    layoutLabel: estimate.layoutLabel,
-    upgradeLabels: estimate.upgradeLabels,
-  };
-}
 
 const CONTACT_PREFERENCE_LABELS: Record<string, string> = {
   call: "Call me",
@@ -446,10 +275,6 @@ export async function POST(request: NextRequest) {
     const data = parsed.data;
     let attribution;try{attribution=submissionAttribution(data.attribution,request.headers);}catch{return NextResponse.json({message:'Invalid attribution metadata. Reload the page and retry.'},{status:400});}
 
-    // Server-side verification: never trust client-supplied dollar amounts.
-    const pricingAlertKinds: string[] = [];
-    const estimate = data.estimate ? verifyEstimate(data.estimate, pricingAlertKinds) : null;
-
     let acceptance;
     try {
       const profile = data.propertyProfile as Record<string, unknown> | null | undefined;
@@ -479,12 +304,6 @@ export async function POST(request: NextRequest) {
           ...(attribution?{attribution}:{}),
           projectType: data.projectType,
           message: data.message || null,
-          estimateProject: estimate?.project || null,
-          estimateFinish: estimate?.finish || null,
-          estimateLow: estimate?.priceLow?.toString() || null,
-          estimateHigh: estimate?.priceHigh?.toString() || null,
-          estimateSqft: estimate?.sqft ?? null,
-          estimateConfidence: estimate?.confidence || null,
         },
       );
     } catch (err) {
@@ -546,25 +365,12 @@ export async function POST(request: NextRequest) {
       let teamNotes: string[] = [];
       try {
         teamNotes = buildConsultationTeamNotes({
-          estimate,
           profile: crmProfile,
-          pricingAlerts: pricingAlertKinds,
           attribution,
           requestId: acceptance.rowId,
         });
       } catch (notesErr) {
         console.error("[p5-intake] Team notes could not be built:", notesErr);
-      }
-      // Our cost, margin and the alert wording for a planning range. Their own field:
-      // p5 keeps an email that carries them out of HubSpot. Empty with no range.
-      let teamInternalNotes: string[] = [];
-      try {
-        teamInternalNotes = buildConsultationTeamInternalNotes({
-          estimate,
-          pricingAlerts: pricingAlertKinds,
-        });
-      } catch (notesErr) {
-        console.error("[p5-intake] Internal pricing notes could not be built:", notesErr);
       }
       bridge = forwardConsultationToP5Intake({
         name: data.name,
@@ -583,10 +389,6 @@ export async function POST(request: NextRequest) {
         bestTime: data.callback ? data.bestTime || "Any time" : null,
         submissionKind: "initial",
         teamNotes,
-        teamInternalNotes,
-        // The planning range as figures: p5 creates the QuickBooks customer and an UNSENT
-        // estimate from it. Customer amounts only, never for a callback, never throws.
-        estimate: data.callback ? null : buildConsultationP5Estimate(estimate),
       });
       after(() => bridge);
     } catch (bridgeErr) {
@@ -605,10 +407,6 @@ export async function POST(request: NextRequest) {
       projectType: data.projectType,
       message: data.message,
     };
-    // Real unit costs entered in the admin pricing panel, applied to every
-    // breakdown this request renders so the panel, emails and CRM agree.
-    const unitCostOverrides = await readUnitCostOverrides();
-
     const crmResult = await forwardToLeadDashboardAsync({
       fullName: data.name,
       email: dashboardEmail(data.email, data.phone, data.name),
@@ -621,35 +419,16 @@ export async function POST(request: NextRequest) {
       zip: data.zip || (data.propertyProfile as { city?: string; state?: string; zip?: string } | null)?.zip || undefined,
       projectTypes: data.projectType ? [data.projectType] : [],
       ...(data.contactPreference ? { preferredContactMethod: data.contactPreference } : {}),
-      budgetRange: resolveBudgetRange(undefined, estimate),
-      projectScope: estimate
-        ? `${PROJECT_LABELS[estimate.project].label} - ${formatUsd(estimate.priceLow)} to ${formatUsd(estimate.priceHigh)} (${estimate.confidence})`
-        : undefined,
-      projectGoals: buildProjectGoals(estimate),
       // The homeowner's own words stay in finalNotes; the estimate record goes
       // to estimateSummary, which the dashboard sizes for it (20k vs 2k).
       finalNotes: data.message || undefined,
-      estimate: estimate || attribution
-        ? {
-            ...(attribution?{marketingAttribution:attributionCrmMetadata(attribution,'Boise Remodeling Co')}:{ }),
-            ...(estimate?{
-            ...buildLeadEstimateRecord(estimate, unitCostOverrides),
-            ...(pricingAlertKinds.length > 0 ? { pricingAlerts: pricingAlertKinds } : {}),
-            }:{}),
-          }
+      estimate: attribution
+        ? { marketingAttribution: attributionCrmMetadata(attribution, 'Boise Remodeling Co') }
         : undefined,
       // Zoning, lot size, assessed value, owner and occupancy as structured
       // fields, alongside the same rows the admin email renders.
       property: buildLeadPropertyRecord(crmProfile),
-      // Structured intake fields the estimator can answer. See
-      // buildCrmIntakeFields for why the rest stay deliberately empty.
-      ...buildCrmIntakeFields(estimate),
-      estimateSummary: buildLeadNotes(crmLead, estimate, crmProfile, unitCostOverrides),
-      estimateLow: estimate?.priceLow,
-      estimateHigh: estimate?.priceHigh,
-      estimateRange: estimate
-        ? `${formatUsd(estimate.priceLow)} to ${formatUsd(estimate.priceHigh)}`
-        : undefined,
+      estimateSummary: buildLeadNotes(crmLead, crmProfile),
       source: "boiseremodeling.co",
     });
 
@@ -669,22 +448,16 @@ export async function POST(request: NextRequest) {
 
     // ---- Customer / lead email ----------------------------------------------
     // Sent on the visitor's path, and never gated on the p5 bridge or on the team
-    // email. Includes the full estimate + every selection so the lead has it in
-    // writing without ever logging in.
+    // email.
     if (shouldSendEmail && data.email) {
       try {
         const { client, fromEmail } = await getUncachableEmailClient();
-        const customerHtml = buildCustomerEmailHtml(
-          lead,
-          estimate,
-          unitCostOverrides,
-          data.callback ? "consult" : "walkthrough",
-        );
+        const customerHtml = buildCustomerEmailHtml(lead, data.callback ? "consult" : "walkthrough");
         const customerResult = await client.emails.send({
           from: formatFromAddress(fromEmail),
           replyTo: getReplyToAddress(),
           to: data.email,
-          subject: buildCustomerSubject(lead, estimate),
+          subject: buildCustomerSubject(lead),
           html: customerHtml,
           text: htmlToPlainText(customerHtml),
         });
@@ -732,11 +505,11 @@ export async function POST(request: NextRequest) {
         open: async () => {
           const { client, fromEmail } = await getUncachableEmailClient();
           const from = formatFromAddress(fromEmail);
-          const adminHtml = buildAdminEmailHtml(lead, estimate, crmProfile, unitCostOverrides);
+          const adminHtml = buildAdminEmailHtml(lead, crmProfile);
           const adminText = htmlToPlainText(adminHtml);
           const subject = data.callback
             ? `Callback request: ${data.name} · ${data.phone}`
-            : buildAdminSubject(lead, estimate);
+            : buildAdminSubject(lead);
           return (to) =>
             client.emails.send({
               from,

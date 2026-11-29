@@ -46,15 +46,6 @@ function validEmail(value: string): boolean {
 }
 
 /**
- * A planning range carried into the request (the consult dialog, components/modals/ConsultDialog).
- * Plain data: this form never imports the estimate engine, so the homepage bundle stays small.
- */
-export interface AttachedEstimatePayload {
-  project: string;
-  [key: string]: unknown;
-}
-
-/**
  * The short request: the one form every "Request a quote" lands on (homepage #request-form, the
  * contact page through ConsultationForm variant="short", and the consult dialog).
  *
@@ -87,7 +78,6 @@ export function HeroConversion({
   recovery = false,
   showTitle = true,
   intro,
-  estimate = null,
   onAccepted,
 }: {
   /** Id of the form block. The homepage keeps "request-form" (scripts/verify-p5-mobile-seo.mjs). */
@@ -96,11 +86,9 @@ export function HeroConversion({
   recovery?: boolean;
   /** False where the surface already shows its own heading (the consult dialog title). */
   showTitle?: boolean;
-  /** Shown above the first field, in both modes (the dialog's "Planning range attached" chip). */
+  /** Shown above the first field, in both modes. */
   intro?: ReactNode;
-  /** A planning range to send with this request; the server recomputes it before storing it. */
-  estimate?: AttachedEstimatePayload | null;
-  /** Called once the request is accepted (the dialog clears its carried range). */
+  /** Called once the request is accepted. */
   onAccepted?: () => void;
 } = {}) {
   const uid = useId();
@@ -203,57 +191,26 @@ export function HeroConversion({
     setBusy(true);
     try {
       const attribution = captureMarketingAttribution();
-      let res: Response;
-      if (estimate) {
-        // A carried planning range rides the JSON side of the same route, as a short request.
-        // The notes are built the way the route builds them for the multipart short request.
-        const reachLabel = REACH_OPTIONS.find((option) => option.value === reach)?.label;
-        const message = callback
-          ? `CALLBACK REQUEST: call ${name.trim()} at ${phone.trim()}. Best time: ${bestTime || "Any time"}.`
-          : [note.trim(), reachLabel ? `Preferred contact: ${reachLabel}` : ""].filter(Boolean).join("\n\n");
-        res = await fetch("/api/consultation", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            requestKind: "short",
-            inquiryId: getOrCreateInquiryId(),
-            formStartedAt: startedAt,
-            website,
-            name: name.trim(),
-            phone: phone.trim(),
-            email: callback ? "" : email.trim(),
-            ...(!callback && address.trim() ? { address: address.trim() } : {}),
-            projectType: estimate.project,
-            message,
-            contactPreference: callback ? "call" : reach,
-            ...(callback ? { callback: true, bestTime } : {}),
-            estimate,
-            ...(hasPassedGate() ? { skipEmail: true } : {}),
-            ...(attribution ? { attribution } : {}),
-          }),
-        });
+      const body = new FormData();
+      body.set("inquiryId", getOrCreateInquiryId());
+      body.set("formStartedAt", String(startedAt));
+      body.set("website", website);
+      body.set("name", name.trim());
+      body.set("phone", phone.trim());
+      if (callback) {
+        body.set("callback", "1");
+        body.set("contactPreference", "call");
+        body.set("bestTime", bestTime);
       } else {
-        const body = new FormData();
-        body.set("inquiryId", getOrCreateInquiryId());
-        body.set("formStartedAt", String(startedAt));
-        body.set("website", website);
-        body.set("name", name.trim());
-        body.set("phone", phone.trim());
-        if (callback) {
-          body.set("callback", "1");
-          body.set("contactPreference", "call");
-          body.set("bestTime", bestTime);
-        } else {
-          body.set("email", email.trim());
-          body.set("address", address.trim());
-          body.set("message", note.trim());
-          body.set("contactPreference", reach);
-        }
-        // Files are added on step 2, after the lead is saved; step 1 sends none.
-        if (hasPassedGate()) body.set("skipEmail", "1");
-        if (attribution) body.set("attribution", JSON.stringify(attribution));
-        res = await fetch("/api/consultation", { method: "POST", body });
+        body.set("email", email.trim());
+        body.set("address", address.trim());
+        body.set("message", note.trim());
+        body.set("contactPreference", reach);
       }
+      // Files are added on step 2, after the lead is saved; step 1 sends none.
+      if (hasPassedGate()) body.set("skipEmail", "1");
+      if (attribution) body.set("attribution", JSON.stringify(attribution));
+      const res = await fetch("/api/consultation", { method: "POST", body });
       const data = (await res.json().catch(() => null)) as
         | (AcceptedInquiryResponse & { message?: string; requestId?: string; detailsToken?: string })
         | null;
@@ -262,7 +219,7 @@ export function HeroConversion({
         setBusy(false);
         return;
       }
-      trackAcceptedInquiry(data, estimate?.project || PROJECT_TYPE);
+      trackAcceptedInquiry(data, PROJECT_TYPE);
       markEstimatorCompleted("consultation");
       rotateInquiryId();
       try {

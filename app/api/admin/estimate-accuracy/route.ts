@@ -20,7 +20,20 @@ import { db } from "@/lib/db";
 import { consultationRequests } from "@/shared/schema";
 import { eq, isNotNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { PROJECT_LABELS, type ProjectType } from "@/shared/estimateEngine";
+
+/**
+ * Labels for the project ids stored on old requests. Written out here: since
+ * 29 November 2026 nothing outside the retired engines imports them, and this
+ * report only reads history (what a request was told, against what the job cost).
+ */
+const PROJECT_LABELS: Record<string, string> = {
+  kitchen: "Kitchen",
+  bathroom: "Bathroom",
+  "whole-home": "Whole-Home",
+  addition: "Room Addition",
+  adu: "ADU / Guest House",
+  basement: "Basement Finishing",
+};
 
 async function requireAdmin() {
   const session = await getSession();
@@ -117,7 +130,7 @@ export async function GET() {
         name: row.name,
         project,
         projectLabel:
-          PROJECT_LABELS[project as ProjectType]?.label ?? project,
+          PROJECT_LABELS[project] ?? project,
         finish: row.estimateFinish,
         sqft: row.estimateSqft,
         low,

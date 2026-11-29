@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
         const { client, fromEmail } = await getUncachableEmailClient();
         const from = formatFromAddress(fromEmail);
         if (adminEmail === "failed" || adminEmail === "pending") {
-          const html = buildAdminEmailHtml(lead, null, null);
+          const html = buildAdminEmailHtml(lead, null);
           const recipients = await getAdminRecipientEmails(SITE_CONFIG.email);
           const results = await Promise.all(
             recipients.map((to) =>
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
                 from,
                 ...(row.email ? { replyTo: formatLeadReplyTo(row.name, row.email) } : {}),
                 to,
-                subject: buildAdminSubject(lead, null),
+                subject: buildAdminSubject(lead),
                 html,
                 text: htmlToPlainText(html),
               }),
@@ -136,16 +136,11 @@ export async function POST(request: NextRequest) {
           adminEmail = results.every((result) => !result?.error) ? "sent" : "failed";
         }
         if ((customerEmail === "failed" || customerEmail === "pending") && row.email) {
-          const html = buildCustomerEmailHtml(
-            lead,
-            null,
-            undefined,
-            row.projectType === "Callback request" ? "consult" : "walkthrough",
-          );
+          const html = buildCustomerEmailHtml(lead, row.projectType === "Callback request" ? "consult" : "walkthrough");
           const result = await client.emails.send({
             from,
             to: row.email,
-            subject: buildCustomerSubject(lead, null),
+            subject: buildCustomerSubject(lead),
             html,
             text: htmlToPlainText(html),
           });

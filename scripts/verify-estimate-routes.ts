@@ -179,9 +179,9 @@ async function consultationShortRequests() {
     assert.equal((await details({ requestId, token: expired, details: { timing: 'Soon' } })).status, 410, 'an expired token is refused');
     assert.equal((await details({ requestId: 'isolated-999', token: issueRequestDetailsToken('isolated-999'), details: { timing: 'Soon' } })).status, 404, 'an unknown request is refused');
 
-    // The consult dialog (owner, 11 November 2026) is the short request too. With a carried
-    // planning range it posts JSON as requestKind "short": no email, no address, the notes
-    // built the way the multipart reader builds them, and the range recomputed server-side.
+    // The consult dialog (owner, 11 November 2026) is the short request too. A page loaded before
+    // 29 November 2026 may still post JSON as requestKind "short" with a planning range from this
+    // site's old engine. The request is accepted; the range is never read, stored or forwarded.
     const postJson = async (payload: Record<string, unknown>) => {
       sent.length = 0;
       const response = await POST(new NextRequest('http://127.0.0.1/api/consultation', {
@@ -202,9 +202,13 @@ async function consultationShortRequests() {
     assert.equal(crm(dialog.sent).preferredContactMethod, 'text');
     assert.deepEqual(crm(dialog.sent).projectTypes, ['kitchen'], 'the carried range names the project');
     assert.equal(crm(dialog.sent).email, 'no-email+2085550147@boiseremodeling.co', 'email stays optional on the dialog request');
-    const carriedEstimate = crm(dialog.sent).estimate as { projectType: string; sizeSqft: number; priceLow: number; priceHigh: number };
-    assert.deepEqual([carriedEstimate.projectType, carriedEstimate.sizeSqft], ['kitchen', 180]);
-    assert.ok(carriedEstimate.priceLow > 1000 && carriedEstimate.priceHigh > carriedEstimate.priceLow, 'the range is recomputed server-side, never the client numbers');
+    assert.equal(crm(dialog.sent).estimate, undefined, 'no planning range record reaches the lead dashboard');
+    for (const field of ['estimateLow', 'estimateHigh', 'estimateRange', 'budgetRange', 'projectScope', 'projectGoals']) {
+      assert.equal(field in crm(dialog.sent), false, `the dashboard forward carries no ${field}`);
+    }
+    assert.doesNotMatch(String(crm(dialog.sent).estimateSummary), /planning range|\$\d/i, 'the notes name no range');
+    assert.equal('estimate' in intake(dialog.sent), false, 'p5 is sent no estimate');
+    assert.equal('team_internal_notes' in intake(dialog.sent), false, 'p5 is sent no internal pricing');
     assert.equal(intake(dialog.sent).request_kind, 'quote');
     const dialogCallback = await postJson({ name: 'Flo Verifier', phone: '2085550147', email: '', projectType: 'kitchen', message: 'CALLBACK REQUEST: call Flo Verifier at 2085550147. Best time: Any time.', contactPreference: 'call', callback: true, bestTime: 'Any time', estimate: carried });
     assert.equal(dialogCallback.status, 200, JSON.stringify(dialogCallback.body));
@@ -345,8 +349,8 @@ async function oneTeamEmailPerRequest() {
     assert.equal(intakeFor('Hal Verifier', 'initial').length, 1, 'the bridge is already on its way');
     assert.equal(intakeFor('Hal Verifier', 'initial')[0].team_alert, 'confirm');
     assert.deepEqual(intakeFor('Hal Verifier', 'initial')[0].team_notes, ['Lead dashboard: https://leads.boiseremodeling.co', `Website request id: ${slow.body.requestId}`]);
-    assert.equal('team_internal_notes' in intakeFor('Hal Verifier', 'initial')[0], false, 'no planning range: no internal pricing notes');
-    assert.equal('estimate' in intakeFor('Hal Verifier', 'initial')[0], false, 'no planning range: no estimate for QuickBooks');
+    assert.equal('team_internal_notes' in intakeFor('Hal Verifier', 'initial')[0], false, 'no internal pricing notes');
+    assert.equal('estimate' in intakeFor('Hal Verifier', 'initial')[0], false, 'no estimate for QuickBooks');
     assert.deepEqual(mail.filter((message) => message.to.includes('hal@example.com')).length, 1, 'the customer email is sent before p5 answers');
     assert.deepEqual(teamMail('Hal Verifier'), [], 'the team email is undecided until p5 answers');
     release();
@@ -380,98 +384,46 @@ async function oneTeamEmailPerRequest() {
     p5Answer = async () => json({ ok: true });
     await post({ name: 'Cam Verifier', phone: '2085550171', callback: '1', contactPreference: 'call', bestTime: 'Morning' });
     await expectSiteTeamEmail('Cam Verifier', /^Callback request: Cam Verifier · 2085550171$/, 'a callback request p5 did not confirm');
-    assert.equal('team_internal_notes' in intakeFor('Cal Verifier', 'initial')[0], false, 'a callback has no planning range');
+    assert.equal('team_internal_notes' in intakeFor('Cal Verifier', 'initial')[0], false, 'a callback sends no internal pricing');
     assert.equal('estimate' in intakeFor('Cal Verifier', 'initial')[0], false, 'a callback sends no estimate');
 
-    // 4. A request with a planning range attached. Confirmed: no site email, and the range, the
-    // price of each trade and the county record ride to p5 as team notes instead. Our costs and
-    // margins ride beside them in team_internal_notes, never in team_notes.
-    const carried = { project: 'kitchen', finish: 'mid-range', sqft: 180, priceLow: 1, priceHigh: 2, roi: 0, confidence: 'Planning range' };
+    // 4. Owner, 29 November 2026: nothing uses the old estimators. A page loaded before then may
+    // still post a planning range from this site's old engine. The request goes through exactly
+    // like any other: no range, no price by trade, no internal pricing and no estimate for
+    // QuickBooks reach p5, and this site's own emails name no range.
+    const carried = { project: 'kitchen', finish: 'mid-range', sqft: 180, priceLow: 48000, priceHigh: 62000, roi: 0, confidence: 'Planning range' };
     const propertyProfile = { formattedAddress: '123 Main St, Boise, ID 83702', city: 'Boise', state: 'ID', zip: '83702', parcelId: 'R1234567890', zoning: 'R-1C', lotSizeSqFt: 8276, lotSizeAcres: 0.19, permittingAuthority: 'City of Boise' };
     p5Answer = async () => json({ ok: true, alert: 'sent' });
     before = leftToP5('consultation');
     const ranged = await postJson({ name: 'Ivy Verifier', phone: '2085550172', email: 'ivy@example.com', address: '123 Main St, Boise, ID 83702', zip: '83702', projectType: 'kitchen', message: 'New cabinets and an island', estimate: carried, propertyProfile });
     assert.equal(ranged.status, 200, JSON.stringify(ranged.body));
-    await expectLeftToP5('consultation', before, 'Ivy Verifier', 'a request with a planning range');
-    const notes = intakeFor('Ivy Verifier', 'initial')[0].team_notes as string[];
+    await expectLeftToP5('consultation', before, 'Ivy Verifier', 'a request from a page that still posts a planning range');
+    const ivy = intakeFor('Ivy Verifier', 'initial')[0];
+    const notes = ivy.team_notes as string[];
     assert.ok(Array.isArray(notes) && notes.length <= 40 && notes.every((line) => typeof line === 'string' && line.length <= 300 && /^[^:\n]{2,60}: \S/.test(line)), 'team notes are well formed');
     assert.equal(notes[0], 'Lead dashboard: https://leads.boiseremodeling.co');
     assert.match(notes[1], /^Website request id: isolated-\d+$/);
-    assert.match(notes[2], /^Planning range shown to the visitor: \$[\d,]+ to \$[\d,]+ /);
-    assert.doesNotMatch(notes[2], /\$1 to \$2 /, 'the range is the server\'s, never the client numbers');
-    assert.ok(notes.some((line) => line === 'Pricing alerts: 1'), 'pricing alerts ride as a count, never by name');
-    assert.ok(notes.filter((line) => /^Price by trade, [^:]+: \$[\d,]+( \(.+\))?$/.test(line)).length >= 8);
-    // Costs and margins stay out of HubSpot, and the p5 team email is copied there: nothing in
-    // the body the bridge posts names a cost, margin, markup, profit, contingency or overhead.
-    // Outside team_internal_notes, that is: team_notes names none of it, alert kinds included.
-    const { team_internal_notes: internalNotes, ...ivyRest } = intakeFor('Ivy Verifier', 'initial')[0] as { team_internal_notes: string[] } & Record<string, unknown>;
-    assert.doesNotMatch(JSON.stringify(ivyRest), /cost|margin|mark-?up|profit|contingenc|overhead|recompute-mismatch/i);
-    // Internal pricing in the one team email (owner, 17 November 2026): our cost, margin and the
-    // alert wording ride in their own field. p5 then sends "Lead and pricing", which its inbox
-    // sync does not copy into HubSpot. Totals and alert wording first, our cost by trade after.
-    assert.ok(Array.isArray(internalNotes) && internalNotes.length <= 60 && internalNotes.every((line) => typeof line === 'string' && line.length <= 300 && /^[^:\n]{2,60}: \S/.test(line)), 'internal pricing notes are well formed');
-    assert.match(internalNotes[0], /^Direct cost: \$[\d,]+$/);
-    assert.match(internalNotes[1], /^Contingency: \$[\d,]+$/);
-    assert.match(internalNotes[2], /^Total internal cost: \$[\d,]+$/);
-    assert.match(internalNotes[3], /^Gross profit: \$[\d,]+$/);
-    assert.match(internalNotes[4], /^Margin: [\d.]+% gross margin \([\d.]+% markup\)/);
-    assert.match(internalNotes[5], /^Quoted range basis: [\d.]+x to [\d.]+x of \$[\d,]+$/);
-    assert.equal(internalNotes[6], 'Pricing alerts: recompute-mismatch', 'the alert is named here and only counted in team_notes');
-    const internalTrades = internalNotes.filter((line) => /^Trade, [^:]+: our cost \$[\d,]+, customer \$[\d,]+/.test(line));
-    assert.ok(internalTrades.length >= 8);
-    assert.equal(internalTrades.length, notes.filter((line) => line.startsWith('Price by trade, ')).length, 'one cost line for every priced trade');
-    const usd = (line: string) => Number(line.match(/\$([\d,]+)/)![1].replace(/,/g, ''));
-    assert.ok(Math.abs(usd(internalNotes[0]) + usd(internalNotes[1]) - usd(internalNotes[2])) <= 1, 'direct cost plus contingency is the total internal cost');
-    for (const line of notes) assert.equal(internalNotes.includes(line), false, 'the two fields never share a line');
-    // The planning range as figures (owner, 13 and 17 November 2026): p5 creates the QuickBooks
-    // customer and an UNSENT estimate from `estimate`. The range the server recomputed, verified,
-    // and one line per trade with the CUSTOMER amount, summing to the customer price to the cent.
-    type SentEstimate = { kind: string; low: number; high: number; label: string; verified: boolean; base?: number; lines: { title: string; division: string; amount: number; quantity?: number; unit?: string; description?: string }[] };
-    const sentEstimate = ivyRest.estimate as SentEstimate;
-    assert.equal(sentEstimate.kind, 'planning-range');
-    assert.equal(sentEstimate.verified, true, 'the server recomputed the range, so it is sent as verified');
-    assert.equal(sentEstimate.label, 'Kitchen, Mid-Range finish, 180 sq ft');
-    assert.equal('base' in sentEstimate, false, 'with lines, p5 totals the lines');
-    const shown = notes[2].match(/\$([\d,]+) to \$([\d,]+)/)!.slice(1).map((figure) => Number(figure.replace(/,/g, '')));
-    assert.deepEqual([sentEstimate.low, sentEstimate.high], shown, 'low and high are the range the visitor was shown');
-    assert.ok(sentEstimate.low > 1000 && sentEstimate.high > sentEstimate.low, 'never the client numbers');
-    const priceNotes = notes.filter((line) => line.startsWith('Price by trade, '));
-    assert.equal(sentEstimate.lines.length, priceNotes.length, 'one line for every priced trade');
-    assert.ok(sentEstimate.lines.length >= 8 && sentEstimate.lines.length <= 60);
-    sentEstimate.lines.forEach((line, index) => {
-      assert.ok(line.title && line.title === line.division, 'title and division are the trade');
-      assert.ok(priceNotes[index].startsWith(`Price by trade, ${line.title}: $`), 'the same trades, in the same order, as the team notes');
-      assert.ok(Number.isFinite(line.amount) && line.amount > 0 && Math.abs(line.amount * 100 - Math.round(line.amount * 100)) < 1e-6, 'a positive amount in whole cents');
-      // The customer price of the trade: the dollar figure the team notes print for it, not our cost.
-      assert.ok(Math.abs(line.amount - usd(priceNotes[index])) <= 0.51, `${line.title}: the customer amount`);
-      const ourCost = usd(internalTrades[index]);
-      assert.ok(internalTrades[index].startsWith(`Trade, ${line.title}: our cost $`) && line.amount > ourCost + 1, `${line.title}: never our cost`);
-    });
-    const estimateTotal = sentEstimate.lines.reduce((sum, line) => sum + Math.round(line.amount * 100), 0) / 100;
-    assert.ok(estimateTotal >= sentEstimate.low && estimateTotal <= sentEstimate.high, 'the lines total a price inside the range');
-    // The customer price is the total internal cost plus the gross profit, to the dollar the notes print.
-    assert.ok(Math.abs(estimateTotal - (usd(internalNotes[2]) + usd(internalNotes[3]))) <= 1.01, 'the lines sum to the customer price the team email shows');
-    assert.doesNotMatch(JSON.stringify(sentEstimate), /cost|margin|mark-?up|profit|contingenc|overhead|internal/i, 'customer amounts only');
-    for (const index of [0, 1, 2, 3]) {
-      assert.equal(sentEstimate.lines.some((line) => Math.round(line.amount) === usd(internalNotes[index])), false, `${internalNotes[index].split(':')[0]} is not a line of the estimate`);
-    }
     assert.ok(notes.some((line) => line === 'County record: Parcel: R1234567890; Zoning: R-1C; Lot: 0.19 acres (8,276 sq ft)'));
     assert.ok(notes.some((line) => line === 'Permits: City of Boise'));
-    assert.equal(mail.filter((message) => message.to.includes('ivy@example.com')).length, 1, 'the customer still gets their planning range');
+    assert.equal(notes.some((line) => /planning range|price by trade|pricing alerts|selections|cost|margin|mark-?up|profit|contingenc|overhead/i.test(line)), false, 'team notes carry no range and no pricing');
+    assert.equal('team_internal_notes' in ivy, false, 'no internal pricing is sent');
+    assert.equal('estimate' in ivy, false, 'no estimate is sent for QuickBooks');
+    assert.doesNotMatch(JSON.stringify(ivy), /48,?000|62,?000|planning-range/, 'the posted figures go nowhere');
+    assert.equal(mail.filter((message) => message.to.includes('ivy@example.com')).length, 1, 'the customer still gets their confirmation');
+    assert.equal(mail.some((message) => /\$\d|planning range/i.test(message.subject)), false, 'no email subject names a range');
     p5Answer = async () => json({ ok: true, alert: 'failed' });
     await postJson({ name: 'Ian Verifier', phone: '2085550173', email: 'ian@example.com', address: '125 Main St, Boise, ID 83702', zip: '83702', projectType: 'kitchen', message: 'New cabinets and an island', estimate: carried });
-    await expectSiteTeamEmail('Ian Verifier', /^New lead: Ian Verifier · Kitchen · \$[\d,]+ to \$[\d,]+$/, 'a request with a planning range p5 did not confirm');
-    assert.deepEqual((intakeFor('Ian Verifier', 'initial')[0].estimate as { low: number; high: number }).low, sentEstimate.low, 'the estimate is sent whatever p5 answers about its email');
-    // A callback that carries a planning range (the consult dialog): internal pricing for the
-    // team, but no estimate for QuickBooks.
+    await expectSiteTeamEmail('Ian Verifier', /^New consultation request: Ian Verifier$/, 'a request p5 did not confirm, posted with an old planning range');
+    assert.equal('estimate' in intakeFor('Ian Verifier', 'initial')[0], false, 'no estimate, whatever p5 answers about its email');
+    // A callback that carries an old planning range (the consult dialog of a stale page).
     p5Answer = async () => json({ ok: true, alert: 'sent' });
     before = leftToP5('consultation');
     const rangedCallback = await postJson({ requestKind: 'short', name: 'Kay Verifier', phone: '2085550174', email: '', projectType: 'kitchen', message: 'CALLBACK REQUEST: call Kay Verifier at 2085550174. Best time: Any time.', contactPreference: 'call', callback: true, bestTime: 'Any time', estimate: carried });
     assert.equal(rangedCallback.status, 200, JSON.stringify(rangedCallback.body));
-    await expectLeftToP5('consultation', before, 'Kay Verifier', 'a callback with a planning range');
+    await expectLeftToP5('consultation', before, 'Kay Verifier', 'a callback posted with an old planning range');
     assert.equal(intakeFor('Kay Verifier', 'initial')[0].request_kind, 'callback');
-    assert.equal('estimate' in intakeFor('Kay Verifier', 'initial')[0], false, 'a callback sends no estimate, even with a range');
-    assert.ok(Array.isArray(intakeFor('Kay Verifier', 'initial')[0].team_internal_notes), 'its internal pricing still reaches the team');
+    assert.equal('estimate' in intakeFor('Kay Verifier', 'initial')[0], false, 'a callback sends no estimate');
+    assert.equal('team_internal_notes' in intakeFor('Kay Verifier', 'initial')[0], false, 'a callback sends no internal pricing');
 
     // 5. Step 2 "Details added": the same rule on the details post.
     const { requestId, detailsToken } = slow.body as { requestId: string; detailsToken: string };
@@ -511,6 +463,23 @@ async function main(){
   {const {POST}=await import('../app/api/re10/analyze/route'); const response=await POST(); const body=await response.json(); assert.equal(response.status,410); assert.equal(body.nextStep,'/estimate'); assert.equal(body.priceable,false); assert.equal(body.estimate,undefined);}
   {const {POST}=await import('../app/api/plans/estimate/route'); const response=await POST(); const body=await response.json(); assert.equal(response.status,410); assert.equal(body.nextStep,'/estimate'); assert.equal(body.priceable,false); assert.equal(body.estimate,undefined);}
   {const {POST}=await import('../app/api/plans/analyze/route'); const response=await POST(); const body=await response.json(); assert.equal(response.status,410); assert.equal(body.nextStep,'/estimate'); assert.equal(body.priceable,false); assert.equal(body.estimate,undefined);}
+  // Owner, 29 November 2026: every other route that priced from this site's own engines answers 410.
+  for (const [route, methods] of [
+    ['../app/api/takeoff/classify/route', ['POST']],
+    ['../app/api/takeoff/rates/route', ['GET', 'POST']],
+    ['../app/api/admin/pricing/route', ['GET', 'POST', 'PUT']],
+    ['../app/api/pricing/unit-costs/route', ['GET']],
+    ['../app/api/quotes/calculate/route', ['POST']],
+  ] as const) {
+    const handlers = (await import(route)) as Record<string, () => Response | Promise<Response>>;
+    for (const method of methods) {
+      const response = await handlers[method]();
+      const body = await response.json();
+      assert.equal(response.status, 410, `${route} ${method}`);
+      assert.match(String(body.message), /^This calculator has moved to /, `${route} ${method} says where it went`);
+      assert.doesNotMatch(JSON.stringify(body), /\$\d|price|cost/i, `${route} ${method} returns no figure`);
+    }
+  }
   console.log('Retired estimator API contracts passed.');
   await consultationShortRequests();
   await oneTeamEmailPerRequest();

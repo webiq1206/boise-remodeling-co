@@ -24,10 +24,9 @@ import { SITE_CONFIG } from "@/shared/siteConfig";
  *
  * Stateless by design: the client holds the conversation and posts it back,
  * HMAC-signed so the server only ever continues a history it wrote itself.
- * Every price the assistant can say is computed server-side by the same
- * engines the estimator pages run (see assistantTools.ts), and the reply is
- * scanned before it leaves: a dollar figure no tool returned and no customer
- * typed kills the reply, not the other way round.
+ * The assistant prices nothing (owner, 29 November 2026: nothing uses the old
+ * estimators; see assistantTools.ts). The reply is scanned before it leaves:
+ * any dollar figure the customer did not type themselves kills the reply.
  */
 
 export const runtime = "nodejs";
@@ -97,7 +96,7 @@ const bodySchema = z.object({
 const FALLBACK_UNAVAILABLE = `The assistant is offline right now. You can share your project details on this site for team review, or call us at ${SITE_CONFIG.phone} - a real person answers during business hours.`;
 
 const FALLBACK_UNGROUNDED =
-  "I don't want to guess at a number for that. Let me run the actual estimate - can you confirm the project type, rough square footage, and the finish level you have in mind? Or book the free in-home consultation and the team will price it properly.";
+  `I can't give a number in this chat. For a preliminary price range, use the instant estimate at /instant-estimate. To have a person look at your project, send a request on this site or call us at ${SITE_CONFIG.phone}.`;
 
 function textOf(content: Anthropic.ContentBlock[]): string {
   return content
@@ -142,6 +141,7 @@ export async function POST(request: NextRequest) {
     try {
       const payload = transcriptPayloadSchema.parse(JSON.parse(body.transcript.payload));
       history = payload.messages;
+      // Whatever an older conversation carried, no earlier figure is trusted.
       state = {...payload.state,groundedPrices:[],lastEstimate:null,leadCaptured:false};
     } catch {
       return NextResponse.json({ message: "Conversation expired. Say that again to start fresh.", reset: true }, { status: 409 });
@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
       bits.push(
         `they were using the estimator with ${[est.project, est.finish, est.sqft ? `${est.sqft} sqft` : null]
           .filter(Boolean)
-          .join(", ")} - if relevant, offer to price exactly that (run the tool; the settings alone carry no number)`,
+          .join(", ")} - if relevant, point them to the instant estimate at /instant-estimate for that project (this chat states no price)`,
       );
     }
     system += `\n\nVISITOR CONTEXT (from the page, not the customer's words): ${bits.join("; ")}.`;
@@ -204,10 +204,10 @@ export async function POST(request: NextRequest) {
 
     reply = textOf(response.content);
 
-    // THE GROUNDING GATE. Allowed numbers: what tools returned (all session),
-    // and what the customer typed themselves. Everything else is invented.
+    // THE GROUNDING GATE. Allowed numbers: only what the customer typed
+    // themselves (their own budget, say). No tool returns a price, so every
+    // other dollar figure is invented.
     const allowed = [
-      ...state.groundedPrices,
       ...extractDollarAmounts([...history.filter((m) => m.role === "user").map((m) => m.content), body.message].join("\n")),
     ];
     let ungrounded = findUngroundedPrices(reply, allowed);
@@ -217,8 +217,8 @@ export async function POST(request: NextRequest) {
         role: "user",
         content:
           `SYSTEM CHECK - the customer has not seen your reply. It contained ${ungrounded.map((n) => `$${n.toLocaleString()}`).join(", ")}, ` +
-          `which no pricing tool returned. Rewrite it now, stating only numbers a tool returned in this conversation, ` +
-          `or ask for what you need and run the tool. Do not mention this check.`,
+          `which the customer never said. This chat states no price. Rewrite it now with no dollar figure of your own ` +
+          `(the customer's own stated budget may be repeated), and point to the instant estimate at /instant-estimate for a preliminary range. Do not mention this check.`,
       });
       const retry = await anthropic.messages.create({
         model: MODEL,
@@ -241,7 +241,7 @@ export async function POST(request: NextRequest) {
         retryResponse = await anthropic.messages.create({ model: MODEL, max_tokens: 1500, system, tools: ASSISTANT_TOOL_DEFINITIONS, messages });
       }
       const rewritten = textOf(retryResponse.content);
-      ungrounded = findUngroundedPrices(rewritten, [...state.groundedPrices, ...allowed]);
+      ungrounded = findUngroundedPrices(rewritten, allowed);
       if (ungrounded.length > 0) {
         logPricingAlert("assistant-ungrounded-price", { ungrounded, dropped: true });
         reply = FALLBACK_UNGROUNDED;
