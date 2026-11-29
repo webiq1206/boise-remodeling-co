@@ -160,7 +160,7 @@
     "lib/p5/missingFields.ts": "5a4c67c25f91e3751d9f8f8b1453fa4724791a6493c8e4e800888ba7e8affb34",
     "lib/p5/modelPolicy.ts": "303f2956edc9841031c80ca893048732b0d758b4098d246aa050ed72f215f3fd",
     "lib/p5/multipart.ts": "7a6fc7409f7d2eb79e6d95ebde4232a88f4a5c3e0b0f0eb01d6caa3cbaa991f2",
-    "lib/p5/netPricingPolicy.ts": "55540c1ae77f6a9d67865d6cfdccf274e398c7ea55f20d7c9c9ae7b4c707645d",
+    "lib/p5/netPricingPolicy.ts": "07bf8a84fff54000b937dff0887cf214dc5e8c0d0fb51172725c4f01d1a51e42",
     "lib/p5/objectStorage.ts": "85847be9ed74090540c80ee54a5dfb14e4bd96c796f9d1e3fee6ab29e6fcacb5",
     "lib/p5/openaiReasoning.ts": "4df761635a8b0bbd3618500e63a85c97ab35b4461ddc1888f5299a49044bba04",
     "lib/p5/origin.ts": "14590525c4e443514bd0e73ec20b8190209842631893fac5606c55de7d25924e",
@@ -187,7 +187,7 @@
     "lib/p5/pricingLedger.ts": "3084fe6c3f27ef4f3bd128d18a2d0f2972ae8eb151a924fb48e4f10efaadc94d",
     "lib/p5/pricingPreflight.ts": "3024bb6d9e5d3e6831964a9f2ba734718d20c7855bf946292b0a8037bdfd77c8",
     "lib/p5/pricingProgress.ts": "9434c7394467d4260fd0a33b75b62c30215ba12aa8ec360b3bffaa4235212b77",
-    "lib/p5/pricingRelease.ts": "92bce7070d47a7128cc53e9e6cd3773600f2553d85817917d65da4327df2004d",
+    "lib/p5/pricingRelease.ts": "eabbd915398539e8d8201baaf292e7674c5ffcd3625fc03a7c6f9c81406e2088",
     "lib/p5/pricingReleaseClient.ts": "7c56b16142058f4182a61f69363c66ebb044ba4e8bffc25842ea5235d01452b1",
     "lib/p5/pricingReleaseScope.ts": "163cb312fd43708058d74c87b258db25613b4b70c9ea15e4521affd8d39f4efc",
     "lib/p5/pricingSources.ts": "5d7df38934e9d4d9f15cf0a3616b13e87f83303e98d1202bdc0d0cfe7ee1f3d1",
@@ -879,6 +879,15 @@
       "lib/p5/backgroundJobs.ts",
       "lib/p5/adminEndpoint.ts"
     ],
-    "note": "One approved pricing release. The shared engine reads the catalog and bid rules from the release in scope; this site fetches the active release from p5homeco.com (P5_PRICING_RELEASE_TOKEN) and prices from its compiled baseline until one is published. Copied on their own, not a full sync."
+    "note": "One approved pricing release. The shared engine reads the catalog and bid rules from the release in scope; this site fetches the active release from p5homeco.com (P5_PRICING_RELEASE_TOKEN) and prices from its compiled baseline until one is published. Copied on their own, not a full sync.",
+    "fixedSuperintendent": {
+      "commit": "d5120bb55c53085d1d31782ab5d8804b4aa4d3c5",
+      "date": "2026-11-29",
+      "files": [
+        "lib/p5/netPricingPolicy.ts",
+        "lib/p5/pricingRelease.ts"
+      ],
+      "note": "Owner, 29 November 2026: an hourly superintendent (01-31-02) sells at the fixed $125 an hour. Two files copied on their own."
+    }
   }
 }
