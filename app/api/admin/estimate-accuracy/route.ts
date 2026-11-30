@@ -22,8 +22,8 @@ import { eq, isNotNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 /**
- * Labels for the project ids stored on old requests. Written out here: since
- * 29 November 2026 nothing outside the retired engines imports them, and this
+ * Labels for the project ids stored on old requests. Written out here:
+ * nothing outside the retired engines imports them, and this
  * report only reads history (what a request was told, against what the job cost).
  */
 const PROJECT_LABELS: Record<string, string> = {

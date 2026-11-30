@@ -4,8 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 /**
  * The assistant's tools.
  *
- * Owner, 29 November 2026: "Absolutely nothing can use the old original
- * estimators." The assistant used to price in chat: price_remodel_estimate
+ * The local estimators are unused. The assistant used to price in chat: price_remodel_estimate
  * ran this site's remodel engine and price_repair_list ran its RE-10 repair
  * engine. Both tools are gone, their definitions and their code, and this
  * file imports no pricing engine. The assistant can say no price at all: a

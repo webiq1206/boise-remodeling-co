@@ -79,7 +79,7 @@ const bodySchema = z.object({
   /* Short request: names of the files the browser uploads right after this lead is saved. */
   pendingFiles: z.array(z.string().max(120)).max(MAX_REQUEST_FILES).optional(),
   propertyProfile: propertyProfileSchema,
-  /* Retired 29 November 2026: a page loaded before then may still post a planning range from
+  /* A page loaded before the local estimators were retired may still post a planning range from
      this site's old engine. It is accepted so that request is not refused, and never read. */
   estimate: z.unknown().optional(),
   /* Set by the client when the visitor already submitted the estimate gate,

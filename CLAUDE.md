@@ -3,9 +3,9 @@
 Next.js 14 App Router, TypeScript, Tailwind, Drizzle/Postgres. Deployed on
 Replit autoscale. Marketing site plus two pricing tools and an admin CRM.
 
-## Local estimators retired (owner, 29 November 2026)
+## Local estimators retired
 
-Owner: "Absolutely nothing can use the old original estimators." The only
+The local estimators are unused. The only
 prices this site can produce come from (a) the instant estimator framed at
 `/instant-estimate`, priced on p5homeco.com from the published cost book, and
 (b) the shared document estimator in `lib/p5` (the same released cost book).
@@ -36,7 +36,7 @@ several of them history.
   imports or reaches one. Never add a file to `RETIRED` to get a new caller
   past the check, and never mount one again.
 - **Request forms carry no planning range.** `/api/consultation` accepts an
-  `estimate` field only so a page loaded before this date is not refused; it
+  `estimate` field only so a page loaded before the local estimators were retired is not refused; it
   never reads it. Nothing is recomputed, stored (`estimateLow` and the like
   stay null), emailed or forwarded. `HeroConversion` posts the multipart short
   request and nothing else; the consult dialog and the long consultation form
@@ -166,7 +166,7 @@ optional intake was unmounted.
 **Never run `db:push` against the live database.** Add the schema, then tell
 the owner to run it.
 
-## Pricing rules, learned the hard way (the local engines; nothing runs them since 29 November 2026)
+## Pricing rules, learned the hard way (the local engines; nothing runs them)
 
 - **True gross margin**, never markup: `price = cost / (1 - margin)`. The two
   engines run DIFFERENT margin policies on purpose: RE-10 repairs floor at 50%
@@ -490,7 +490,7 @@ moves with a selection nobody has made; an alternate is explicitly NOT in the
 base bid. Pricing either as ordinary work overstates the job, and dropping
 them loses a request the customer made.
 
-### Bidding anything: takeoff engine + open rate book (RETIRED 29 November 2026, history)
+### Bidding anything: takeoff engine + open rate book (RETIRED, history)
 
 `shared/takeoff/{units,costBook,bid}.ts`. The goal is to bid commercial as
 well as residential, and the split that makes it possible is: **takeoff is
@@ -606,7 +606,7 @@ rather than absorbed. Also flagged: `RE10_CONTINGENCY_RATE` is 0.08 while its
 comment claimed "above the 10% used on remodels" - comment corrected to match
 the running value, owner to decide which was intended.
 
-## Estimating assistant - pricing tools RETIRED 29 November 2026 (history below)
+## Estimating assistant - pricing tools RETIRED (history below)
 
 A chat assistant mounted site-wide (`components/assistant/AssistantWidget.tsx`,
 launcher bottom-right) that prices conversationally. `/api/assistant/chat` runs

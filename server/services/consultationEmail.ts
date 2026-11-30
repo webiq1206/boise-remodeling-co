@@ -12,8 +12,7 @@ import { TEAM_NOTE_MAX_LENGTH } from "@/server/services/p5IntakeBridge";
 /**
  * The request emails and the team notes for a consultation request.
  *
- * Owner, 29 November 2026: "Absolutely nothing can use the old original
- * estimators." These emails used to carry a planning range this site's own
+ * The local estimators are unused. These emails used to carry a planning range this site's own
  * engine computed, its selections, its trade split and its internal cost and
  * margin. None of that is built here any more: a request carries who asked,
  * what they wrote and the county record. Prices come only from the instant
@@ -215,7 +214,7 @@ export function buildAdminEmailHtml(
  * email under "From the website".
  *
  * The lead dashboard link, this site's request id, the county record and the
- * marketing source. Never a price: this site computes none (29 November 2026).
+ * marketing source. Never a price: this site computes none.
  * Never repeats what the bridge already sends (name, phone, email, address,
  * project type, message, timing, files).
  */

@@ -188,7 +188,7 @@ test("Clarity masks the form containers and Meta autoconfig is off before init",
     "app/subcontractor/contracts/page.tsx",
     "app/subcontractor/purchases/page.tsx",
     "app/admin/projects/[id]/page.tsx",
-    // app/admin/takeoff/page.tsx left this list on 29 November 2026: it is a notice now, with no form to mask.
+    // app/admin/takeoff/page.tsx left this list when it became a notice, with no form to mask.
     "app/admin/contractors/page.tsx",
     "app/admin/contracts/page.tsx",
     "app/admin/p5-estimators/page.tsx",

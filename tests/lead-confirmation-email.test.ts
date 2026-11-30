@@ -138,8 +138,8 @@ test("the approved after-estimate wording is exact and lives in one module", () 
 });
 
 test("customer emails about an estimate say Hey, invite changes, keep Schedule now and end with the P.S.", () => {
-  // 1. A consultation request no longer carries a planning range (owner, 29 November 2026:
-  //    nothing uses the old estimators), so its customer email is the request acknowledgement
+  // 1. A consultation request no longer carries a planning range (the local estimators are unused),
+  //    so its customer email is the request acknowledgement
   //    and never the estimate letter. Handed a range anyway, it is the same email.
   const consultation = buildCustomerEmailHtml(lead);
   assert.ok(visible(consultation).includes("Hi Ada,"));

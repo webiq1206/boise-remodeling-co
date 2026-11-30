@@ -57,7 +57,7 @@ interface ForwardPayload {
      this side can add fields without them being silently stripped, and stores
      the whole group as JSON on the lead's sourcePayload column. */
 
-  /** Request metadata. It carried a planning range record until 29 November 2026; no request has one now. */
+  /** Request metadata. It carried a planning range record until the local estimators were retired; no request has one now. */
   estimate?: {
     marketingAttribution?: Record<string, unknown>;
     /** Step 2 of the short request: "details", plus the inquiry it adds to. */

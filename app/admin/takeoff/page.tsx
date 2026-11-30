@@ -3,8 +3,7 @@
 import { PortalShell } from "@/components/portal/PortalShell";
 
 /**
- * Retired on 29 November 2026 (owner: "Absolutely nothing can use the old
- * original estimators"). This page priced a takeoff from this site's own rate book. Scopes and plans are now read and priced in the P5 Scopes tool, from the one published cost book.
+ * Retired. The local estimators are unused. This page priced a takeoff from this site's own rate book. Scopes and plans are now read and priced in the P5 Scopes tool, from the one published cost book.
  */
 export default function RetiredPage() {
   return (

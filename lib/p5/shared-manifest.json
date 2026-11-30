@@ -160,7 +160,7 @@
     "lib/p5/missingFields.ts": "5a4c67c25f91e3751d9f8f8b1453fa4724791a6493c8e4e800888ba7e8affb34",
     "lib/p5/modelPolicy.ts": "303f2956edc9841031c80ca893048732b0d758b4098d246aa050ed72f215f3fd",
     "lib/p5/multipart.ts": "7a6fc7409f7d2eb79e6d95ebde4232a88f4a5c3e0b0f0eb01d6caa3cbaa991f2",
-    "lib/p5/netPricingPolicy.ts": "07bf8a84fff54000b937dff0887cf214dc5e8c0d0fb51172725c4f01d1a51e42",
+    "lib/p5/netPricingPolicy.ts": "9eda42c1d3488d4b458a063cde10b7b6733c2b6a2b10b0693855c1b953c08e32",
     "lib/p5/objectStorage.ts": "85847be9ed74090540c80ee54a5dfb14e4bd96c796f9d1e3fee6ab29e6fcacb5",
     "lib/p5/openaiReasoning.ts": "4df761635a8b0bbd3618500e63a85c97ab35b4461ddc1888f5299a49044bba04",
     "lib/p5/origin.ts": "14590525c4e443514bd0e73ec20b8190209842631893fac5606c55de7d25924e",
@@ -887,7 +887,7 @@
         "lib/p5/netPricingPolicy.ts",
         "lib/p5/pricingRelease.ts"
       ],
-      "note": "Owner, 29 November 2026: an hourly superintendent (01-31-02) sells at the fixed $125 an hour. Two files copied on their own."
+      "note": "Jared Nov 24, 2026 pricing PDF (confirmed 11/25): an hourly superintendent (01-31-02) sells at the fixed $120 an hour. Project services 01-31-03, 01-31-04 and 01-31-05 stay $125. Two files copied on their own."
     }
   }
 }

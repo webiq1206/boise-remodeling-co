@@ -3,8 +3,7 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 /**
- * Retired on 29 November 2026 (owner: "Absolutely nothing can use the old
- * original estimators"). It read and saved unit cost overrides for this site's own estimate engine.
+ * Retired. The local estimators are unused. It read and saved unit cost overrides for this site's own estimate engine.
  */
 const gone = () =>
   NextResponse.json(

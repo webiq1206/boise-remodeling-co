@@ -15,7 +15,7 @@
  * Never a cost or margin, because a p5 email that carries only these is a
  * "New lead" email and is copied into HubSpot.
  *
- * Owner, 29 November 2026: nothing uses the old estimators. This bridge used
+ * The local estimators are unused. This bridge used
  * to carry a planning range from this site's own engine as `estimate` (which
  * p5 booked into QuickBooks) and its cost and margin as team_internal_notes.
  * Neither field exists here any more: the bridge cannot send one. Estimates

@@ -11,7 +11,7 @@ import { HeroConversion } from "@/components/approved/HeroConversion";
  * dialog surface. Same /api/consultation pipeline and the same accepted-inquiry tracking; project
  * type and address are offered on step 2, after the request is sent.
  *
- * Owner, 29 November 2026: nothing uses the old estimators. The dialog used to read a planning
+ * The local estimators are unused. The dialog used to read a planning
  * range this site's own engine had left in the tab and send it with the request. It no longer
  * reads, shows or sends one; a leftover range from an old tab is cleared when the dialog opens.
  */

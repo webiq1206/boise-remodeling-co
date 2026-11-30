@@ -3,8 +3,7 @@
 import { PortalShell } from "@/components/portal/PortalShell";
 
 /**
- * Retired on 29 November 2026 (owner: "Absolutely nothing can use the old
- * original estimators"). This page edited the unit costs behind this site's own estimate engine. That engine prices nothing any more; every rate comes from the published P5 cost book.
+ * Retired. The local estimators are unused. This page edited the unit costs behind this site's own estimate engine. That engine prices nothing any more; every rate comes from the published P5 cost book.
  */
 export default function RetiredPage() {
   return (

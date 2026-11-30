@@ -357,7 +357,7 @@ for (const project of PROJECTS) {
   const server = resolveQuotedRange(project, quality, base, refinements)!;
   t(`consistency/${project}/display-equals-server`, displayed.priceLow === server.priceLow && displayed.priceHigh === server.priceHigh);
 
-  // Owner, 29 November 2026: nothing uses the old estimators. The engine above still
+  // The local estimators are unused. The engine above still
   // computes (it is kept, unmounted), but no email and no CRM record can carry what it
   // computes: the builders take no estimate, and the figures appear nowhere in them.
   const lead = { name: "QA Test", phone: "2085550000", email: "qa@example.com", address: "1 Main St", zip: "83702", projectType: project };

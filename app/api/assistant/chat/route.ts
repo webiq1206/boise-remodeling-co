@@ -24,8 +24,8 @@ import { SITE_CONFIG } from "@/shared/siteConfig";
  *
  * Stateless by design: the client holds the conversation and posts it back,
  * HMAC-signed so the server only ever continues a history it wrote itself.
- * The assistant prices nothing (owner, 29 November 2026: nothing uses the old
- * estimators; see assistantTools.ts). The reply is scanned before it leaves:
+ * The assistant prices nothing (the local estimators are unused; see
+ * assistantTools.ts). The reply is scanned before it leaves:
  * any dollar figure the customer did not type themselves kills the reply.
  */
 

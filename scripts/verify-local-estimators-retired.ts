@@ -1,9 +1,8 @@
 /**
- * Owner, 29 November 2026: "Absolutely nothing can use the old original
- * estimators."
+ * The local estimators are unused.
  *
  * This site's own pricing engines stay in the repository, but nothing that
- * runs may reach them. After this date the only prices this site can produce
+ * runs may reach them. The only prices this site can produce
  * come from the framed instant estimator (/instant-estimate, priced on
  * p5homeco.com) and the shared document estimator in lib/p5 (the released
  * cost book). This verifier holds that in two ways:

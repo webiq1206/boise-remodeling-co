@@ -762,7 +762,7 @@ for (const project of projects) {
     budget: "$50,000",
   };
 
-  // Owner, 29 November 2026: nothing uses the old estimators. The customer and
+  // The local estimators are unused. The customer and
   // team emails no longer carry a planning range, its trades or its internal
   // rollup, so there is no estimate section left to leak from. What is checked
   // now: the emails a request really sends contain none of the forbidden

@@ -348,7 +348,7 @@ function FullConsultationForm({ showTrust = false }: Omit<ConsultationFormProps,
     );
   }
 
-  // The carried planning range was retired on 29 November 2026: the project is always chosen here.
+  // The carried planning range is retired: the project is always chosen here.
   const showProjectSelect = true;
 
   return (

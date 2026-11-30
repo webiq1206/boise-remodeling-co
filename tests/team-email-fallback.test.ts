@@ -209,8 +209,7 @@ const PROJECTS = ["kitchen", "bathroom", "whole-home", "addition", "adu", "basem
 const FINISHES = ["refresh", "mid-range", "high-end", "luxury"] as const;
 
 /**
- * Owner, 29 November 2026: "Absolutely nothing can use the old original estimators."
- * A request used to carry a planning range from this site's own engine: in team_notes (the
+ * The local estimators are unused. A request used to carry a planning range from this site's own engine: in team_notes (the
  * range, the selections and the price of each trade), in team_internal_notes (cost and margin),
  * as `estimate` (which p5 booked into QuickBooks) and as an "Internal breakdown" in this site's
  * team email. None of it is built any more, and the bridge cannot send it.

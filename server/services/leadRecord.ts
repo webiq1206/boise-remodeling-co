@@ -8,7 +8,7 @@ import {
  * What a request sends to the lead dashboard: who asked, what they wrote and
  * the county record.
  *
- * Owner, 29 November 2026: nothing uses the old estimators. This file used to
+ * The local estimators are unused. This file used to
  * build the record of a planning range this site's own engine computed (the
  * range, the selections, the trade allocation and its disclaimers). No request
  * carries one any more, so none is built.

@@ -241,7 +241,7 @@ test("step 2 is optional, on the success screen, and never a second conversion",
 // Owner request (11 November 2026): the consult dialog was the long form (project type, name,
 // phone, required email, required property address, optional note). It now shows the same short
 // request, through the same route and tracking, and still carries a planning range.
-// Owner, 29 November 2026: nothing uses the old estimators. The dialog used to read a planning
+// The local estimators are unused. The dialog used to read a planning
 // range this site's own engine left in the tab and send it with the request.
 test("the consult dialog is the short request and carries no planning range", () => {
   assert.match(consultDialog, /<HeroConversion\s+blockId="consult-dialog-form"\s+recovery\s+showTitle=\{false\}/);

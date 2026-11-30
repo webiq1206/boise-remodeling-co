@@ -180,7 +180,7 @@ async function consultationShortRequests() {
     assert.equal((await details({ requestId: 'isolated-999', token: issueRequestDetailsToken('isolated-999'), details: { timing: 'Soon' } })).status, 404, 'an unknown request is refused');
 
     // The consult dialog (owner, 11 November 2026) is the short request too. A page loaded before
-    // 29 November 2026 may still post JSON as requestKind "short" with a planning range from this
+    // the local estimators were retired may still post JSON as requestKind "short" with a planning range from this
     // site's old engine. The request is accepted; the range is never read, stored or forwarded.
     const postJson = async (payload: Record<string, unknown>) => {
       sent.length = 0;
@@ -387,7 +387,7 @@ async function oneTeamEmailPerRequest() {
     assert.equal('team_internal_notes' in intakeFor('Cal Verifier', 'initial')[0], false, 'a callback sends no internal pricing');
     assert.equal('estimate' in intakeFor('Cal Verifier', 'initial')[0], false, 'a callback sends no estimate');
 
-    // 4. Owner, 29 November 2026: nothing uses the old estimators. A page loaded before then may
+    // 4. The local estimators are unused. A page loaded before they were retired may
     // still post a planning range from this site's old engine. The request goes through exactly
     // like any other: no range, no price by trade, no internal pricing and no estimate for
     // QuickBooks reach p5, and this site's own emails name no range.
@@ -463,7 +463,7 @@ async function main(){
   {const {POST}=await import('../app/api/re10/analyze/route'); const response=await POST(); const body=await response.json(); assert.equal(response.status,410); assert.equal(body.nextStep,'/estimate'); assert.equal(body.priceable,false); assert.equal(body.estimate,undefined);}
   {const {POST}=await import('../app/api/plans/estimate/route'); const response=await POST(); const body=await response.json(); assert.equal(response.status,410); assert.equal(body.nextStep,'/estimate'); assert.equal(body.priceable,false); assert.equal(body.estimate,undefined);}
   {const {POST}=await import('../app/api/plans/analyze/route'); const response=await POST(); const body=await response.json(); assert.equal(response.status,410); assert.equal(body.nextStep,'/estimate'); assert.equal(body.priceable,false); assert.equal(body.estimate,undefined);}
-  // Owner, 29 November 2026: every other route that priced from this site's own engines answers 410.
+  // Every other route that priced from this site's own engines answers 410.
   for (const [route, methods] of [
     ['../app/api/takeoff/classify/route', ['POST']],
     ['../app/api/takeoff/rates/route', ['GET', 'POST']],

@@ -4,8 +4,8 @@
  * The assistant's pricing accuracy rests on three structural claims, and each
  * is checked here rather than trusted to a prompt:
  *
- * 1. It has NO pricing tool (owner, 29 November 2026: nothing uses the old
- *    estimators). Its knowledge sheet is the instant estimator's project
+ * 1. It has NO pricing tool (the local estimators are unused). Its knowledge
+ *    sheet is the instant estimator's project
  *    list with links, and no file it loads imports a local pricing engine.
  * 2. The grounding guard actually catches an invented dollar figure, in
  *    every format the assistant could plausibly write one.

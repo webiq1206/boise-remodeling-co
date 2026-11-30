@@ -3,8 +3,7 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 /**
- * Retired on 29 November 2026 (owner: "Absolutely nothing can use the old
- * original estimators"). It classified a pasted takeoff and priced it from this site's own rate book.
+ * Retired. The local estimators are unused. It classified a pasted takeoff and priced it from this site's own rate book.
  */
 const gone = () =>
   NextResponse.json(

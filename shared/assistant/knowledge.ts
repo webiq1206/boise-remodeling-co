@@ -5,8 +5,7 @@ import { SITE_CONFIG } from "../siteConfig";
 /**
  * Everything the assistant is allowed to know.
  *
- * Owner, 29 November 2026: "Absolutely nothing can use the old original
- * estimators." This sheet used to be derived from this site's own estimate
+ * The local estimators are unused. This sheet used to be derived from this site's own estimate
  * engine (its project types, finish levels, size bounds and detail
  * questions), so the assistant could gather inputs for it. That engine prices
  * nothing any more, so none of its vocabulary is here. What is here: company
