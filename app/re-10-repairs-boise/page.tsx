@@ -11,8 +11,7 @@ const HANDYMAN = "https://boisehandyman.co/re-10-repairs-boise";
 
 /**
  * D2: Boise Handyman Co owns RE-10. Remodeling keeps a one-paragraph referral
- * and drops nav/footer links. The upload tool that still lives in this repo
- * should be ported to Handyman; until then, send customers there.
+ * and drops nav/footer links. Handyman has its own RE-10 page.
  */
 const TITLE = "RE-10 Repairs in Boise";
 const DESCRIPTION = fitDescription(
