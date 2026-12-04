@@ -1160,3 +1160,23 @@ book and the bid rules, published by an administrator on p5homeco.com
   their ranges locally and take only their floor from the shared policy. The
   list and what each needs is in p5-home-co
   `docs/p5-pricing-release-cutover.md`.
+
+## Estimator setup screens (owner, 4 December 2026)
+
+`/admin/p5-estimators` is the shared estimator setup page from p5-home-co, as
+an app screen: tabs (Costs, Hours, Requests, Estimates, More), a saved
+estimate as its own view with three steps, and the costs of an estimate edited
+line by line (`components/P5CostEditor.tsx`) instead of as raw text.
+
+* Shared, edit in p5-home-co only: `app/admin/p5-estimators/page.tsx`,
+  `components/P5OverheadReview.tsx`, `components/ProjectServiceDefaultsEditor.tsx`,
+  `components/P5CostEditor.tsx`, `tests/p5-cost-editor.test.ts`,
+  `scripts/p5-admin-pricing-browser.mjs`. They were copied on their own
+  (`adminAppScreens` in `lib/p5/shared-manifest.json`), not by a full sync.
+* Brand-owned: `app/admin/p5-estimators/layout.tsx` wraps the page in
+  `admin-body p5-admin-app` and loads `app-screens.css`. That stylesheet is
+  WRITTEN by `node scripts/p5-admin-app-css.mjs <this repo>` in p5-home-co
+  (its admin app blocks, plus the colours this site does not define). Never
+  edit it here; run the script again when the app blocks change there. Every
+  rule is scoped to that wrapper, so no other page on this site changes.
+* The cost fields keep `data-clarity-mask="true"`.
