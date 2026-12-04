@@ -4,7 +4,7 @@
   "generatedAt": "2026-11-24T17:30:00.000Z",
   "note": "Combined approved UI/PDF/reference release with preserved local attribution extension. Refreshed only changed shared files; retained all prior manifest entries. Attribution remains consent-gated. Reviewed callback contrast correction synchronized with canonical P5; refreshed only changed file hashes. Existing site extensions retained. 2026-11-24: bounded cost book sync (internal labor $120/hour, trades at sub rates, Handyman $95/hour, project services 01-31-03/04/05); refreshed only the changed shared files and their two new dependencies. The admin page keeps this site's Clarity masking on the merged project-service page. P5Estimator.tsx kept at this site version because its Ads conversion call needs a site module update first.",
   "files": {
-    "app/admin/p5-estimators/page.tsx": "190e15984653b51aeb3195e4ecefe783a79b324dc205771d4740454bcf49adce",
+    "app/admin/p5-estimators/page.tsx": "5b6fe750391ad1fda72d8885f338b1f72597c02034a5d8060ad0eb9d83ac90a2",
     "app/api/admin/p5-intake/file/route.ts": "e8b49e0f2e19508d1f21903445fdcd36b2e3f6aa95edbc6ecdac110a625b11dc",
     "app/api/admin/p5-intake/route.ts": "37e3a9c9c2c112499afe91c911810c99ba86b3c9987361097d9ed97da5430a72",
     "app/api/p5-estimator/benchmark/route.ts": "a6e9e90bbd86323f790742e6fa40bef0ca80c934911bffef47d10d3ee8bb379c",
@@ -894,7 +894,7 @@
   },
   "adminAppScreens": {
     "source": "p5-home-co",
-    "commit": "0c48f0eec7b6a52a5b929b461e9dcf0bba46beac",
+    "commit": "b99a342d9b65a68740bc9eeb96e039d43ccb064d",
     "note": "Estimator setup as an app screen and the line-by-line cost editor (owner, 4 December 2026). Six files copied on their own, not a full sync. The app blocks they use are in the brand-owned app/admin/p5-estimators/app-screens.css, written by p5-home-co scripts/p5-admin-app-css.mjs.",
     "files": [
       "app/admin/p5-estimators/page.tsx",
