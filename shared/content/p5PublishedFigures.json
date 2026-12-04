@@ -4,8 +4,8 @@
   "generatedOn": "2026-11-25",
   "brand": "remodeling",
   "source": {
-    "p5HomeCoCommit": "6ba36b66b0",
-    "estimatorRules": "P5-STANDING-2026-11-25",
+    "p5HomeCoCommit": "0770512255",
+    "estimatorRules": "P5-BID-2026-11-25",
     "costBookReviewedAt": "2026-11-24",
     "scopeSettings": "DEFAULT_SCOPE_SETTINGS with laborRate set to laborRate below",
     "laborRate": 125,
@@ -2068,7 +2068,7 @@
           "label": "Essential",
           "estimator": {
             "low": 50875,
-            "high": 64140
+            "high": 64150
           },
           "published": {
             "low": 50875,
@@ -2083,7 +2083,7 @@
           "label": "Signature",
           "estimator": {
             "low": 63709,
-            "high": 80340
+            "high": 80330
           },
           "published": {
             "low": 63709,
@@ -2098,7 +2098,7 @@
           "label": "Premium",
           "estimator": {
             "low": 76542,
-            "high": 96500
+            "high": 96490
           },
           "published": {
             "low": 76542,
@@ -2113,7 +2113,7 @@
           "label": "Luxury",
           "estimator": {
             "low": 94875,
-            "high": 119610
+            "high": 119600
           },
           "published": {
             "low": 94875,
@@ -2121,7 +2121,7 @@
           },
           "perSqft": {
             "low": 475,
-            "high": 599
+            "high": 598
           }
         }
       }
@@ -2151,7 +2151,7 @@
           "label": "Essential",
           "estimator": {
             "low": 69209,
-            "high": 87260
+            "high": 87250
           },
           "published": {
             "low": 69209,
@@ -2166,7 +2166,7 @@
           "label": "Signature",
           "estimator": {
             "low": 88459,
-            "high": 111510
+            "high": 111490
           },
           "published": {
             "low": 88459,
@@ -2181,7 +2181,7 @@
           "label": "Premium",
           "estimator": {
             "low": 107709,
-            "high": 135790
+            "high": 135770
           },
           "published": {
             "low": 107709,
@@ -2234,7 +2234,7 @@
           "label": "Essential",
           "estimator": {
             "low": 87542,
-            "high": 110360
+            "high": 110350
           },
           "published": {
             "low": 87542,
@@ -2249,7 +2249,7 @@
           "label": "Signature",
           "estimator": {
             "low": 113209,
-            "high": 142710
+            "high": 142700
           },
           "published": {
             "low": 113209,
@@ -2264,7 +2264,7 @@
           "label": "Premium",
           "estimator": {
             "low": 138875,
-            "high": 175050
+            "high": 175040
           },
           "published": {
             "low": 138875,
@@ -2279,7 +2279,7 @@
           "label": "Luxury",
           "estimator": {
             "low": 175542,
-            "high": 221250
+            "high": 221230
           },
           "published": {
             "low": 175542,
