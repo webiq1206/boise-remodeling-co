@@ -91,7 +91,7 @@ export function getHubPillarFaqs(hubSlug: string): Array<{ question: string; ans
       {
         question: 'How much does a room addition cost in Boise?',
         answer:
-          `Our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, before design, engineering, permits and fees. Second stories and hillside lots trend higher.`,
+          `Our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, including design, engineering and permit fees. Second stories and hillside lots trend higher.`,
       },
       {
         question: 'Do I need a structural engineer for a second story?',

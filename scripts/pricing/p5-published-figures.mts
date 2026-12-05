@@ -25,7 +25,11 @@
  * copy that uses a figure that moved (tests/p5-published-figures.test.ts lists
  * every place).
  *
- * Keep the exact customer minimum and round the upper planning amount up.
+ * Publish the customer range to the dollar. Owner instruction, 4 December 2026
+ * (t2161u): the high end is not rounded up. Boise Handyman Co and Boise
+ * Construction Co publish customerEstimate().range with a Boise address and
+ * no ceiling; this site does the same. The low and the high a page shows are
+ * the low and the high the instant estimator shows.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -95,9 +99,6 @@ const CASES: Case[] = [
   { key: "paint-4-rooms", project: "interior-paint", answers: { rooms: 4 }, label: "four rooms of interior painting" },
 ];
 
-const step = (n: number) => (n >= 10_000 ? 1_000 : 100);
-const roundUp = (n: number) => Math.ceil(n / step(n)) * step(n);
-
 function p5Commit(): string {
   try {
     return process.env.P5_SOURCE_REVISION || execFileSync("git", ["-C", p5, "rev-parse", "--short=10", "HEAD"], { encoding: "utf8" }).trim();
@@ -127,7 +128,7 @@ for (const c of CASES) {
     const entry: Record<string, unknown> = {
       label: types.TIER_LABELS[tier].label,
       estimator: { low, high },
-      published: { low, high: roundUp(high) },
+      published: { low, high },
     };
     if (c.sqft) entry.perSqft = { low: Math.ceil(low / c.sqft), high: Math.ceil(high / c.sqft) };
     tiers[tier] = entry;
@@ -148,7 +149,7 @@ const data = {
     scopeSettings: "DEFAULT_SCOPE_SETTINGS with laborRate set to laborRate below",
     laborRate: LABOR_RATE,
     laborRateNote: LABOR_RATE_NOTE,
-    rounding: "published low = exact estimator minimum, published high = estimator high rounded up, to $1,000 at or above $10,000 and to $100 below",
+    rounding: "published low and high are the estimator customer range, to the dollar, with a Boise address. No ceiling. Per-square-foot display ceils each end to the next dollar.",
   },
   tierOrder: TIERS,
   figures,

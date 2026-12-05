@@ -446,7 +446,7 @@ export const SERVICE_SEO_CONTENT: Record<string, ServiceSEOContent> = {
     costGuidance: {
       heading: 'Room addition cost in the Treasure Valley',
       paragraphs: [
-        `As of ${P5_AS_OF}, our instant estimate shows ${p5Cite('addition-room-300')}, and ${p5Range('addition-room-300', 'builder')} at Essential. It shows ${p5Cite('addition-suite')}, and ${p5Range('addition-second')} for a second-story addition, at Signature. Design, engineering, surveys, permits and fees are priced separately.`,
+        `As of ${P5_AS_OF}, our instant estimate shows ${p5Cite('addition-room-300')}, and ${p5Range('addition-room-300', 'builder')} at Essential. It shows ${p5Cite('addition-suite')}, and ${p5Range('addition-second')} for a second-story addition, at Signature. The range includes design, engineering and permit fees. Surveys and soils reports are priced separately.`,
         'These are planning ranges, not bids. Foundation, roof tie-in, and whether plumbing is included drive addition budgets, which we confirm in a written scope after your free in-home visit.',
       ],
     },
