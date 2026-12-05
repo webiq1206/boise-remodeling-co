@@ -21,6 +21,7 @@ import { getGalleryProjectsForCity } from '@/shared/galleryData';
 import { AREA_CITY_COPY } from '@/shared/content/areaCopy';
 import { AREA_PAGE_FAQS,getAreaIntro } from '@/shared/seoContent';
 import { notFound } from 'next/navigation';
+import { liveCopy } from '@/server/publishedRanges';
 
 export function generateStaticParams() {
   return CITY_SLUGS.map((city) => ({ city }));
@@ -141,6 +142,8 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
     },
   ];
 
+  const pricedFaqs = await liveCopy(faqs);
+
   const schemas = [
     landingBreadcrumbs([
       { name: 'Home', url: '/' },
@@ -148,7 +151,7 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
       { name: city.name, url: path },
     ]),
     landingAreaBusinessSchema(city.name),
-    landingFAQSchema(faqs),
+    landingFAQSchema(pricedFaqs),
     generateSpeakableSchema({ path, name: h1 }),
   ];
 
@@ -187,7 +190,7 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
         proof={proof}
         proofHeading={`Recent ${city.name} remodeling projects`}
         showEstimatePrompt
-        faqs={faqs}
+        faqs={pricedFaqs}
         subject={{ noun: 'remodel', place: city.name }}
         related={{ variant: 'area', citySlug: city.slug }}
       />

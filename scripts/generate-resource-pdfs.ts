@@ -11,6 +11,7 @@ import {
   KITCHEN_BATH_CHECKLIST_BLOCKS,
   PDF_FOOTERS,
 } from '../shared/resourcePdfContent';
+import { liveCopy } from '../server/publishedRanges';
 
 const OUT_DIR = path.join(process.cwd(), 'public', 'downloads');
 
@@ -36,7 +37,7 @@ async function main() {
   await mkdir(OUT_DIR, { recursive: true });
 
   for (const file of FILES) {
-    const bytes = await buildResourcePdf(file.blocks, file.footer);
+    const bytes = await buildResourcePdf(await liveCopy(file.blocks), file.footer);
     const outPath = path.join(OUT_DIR, file.name);
     await writeFile(outPath, bytes);
     console.log(`Wrote ${outPath} (${bytes.length} bytes)`);

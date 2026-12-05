@@ -44,6 +44,23 @@ test.before(async () => {
   block = html.slice(blockStart, html.indexOf("</section>", blockStart));
 });
 
+test("the homepage shows no planning from dollar figure", async () => {
+  const { ApprovedHomeHero } = await import("../components/approved/ApprovedHomeHero.tsx");
+  const heroSource = readFileSync("components/approved/ApprovedHomeHero.tsx", "utf8");
+  const homeSource = readFileSync("components/approved/ApprovedHome.tsx", "utf8");
+  const hero = renderToStaticMarkup(React.createElement(ApprovedHomeHero));
+  const page = `${hero}${html}`;
+  // Hank, 5 December 2026: the old "from $12,938" cell stays removed. It is
+  // not replaced with another stored dollar. A visitor gets the instant estimate.
+  assert.doesNotMatch(page, /planning from\s+\$/i);
+  assert.doesNotMatch(page, /\$12,938|\$12938|\b12938\b/);
+  assert.doesNotMatch(`${heroSource}\n${homeSource}`, /\$12,938|\b12938\b/);
+  assert.match(hero, /Kitchen remodels: see your price range in minutes/);
+  assert.doesNotMatch(hero, /\$\d/);
+  assert.match(html, /See your remodel price range now\./);
+  assert.match(html, /href="\/instant-estimate"/);
+});
+
 test("the homepage renders no price slider", () => {
   assert.doesNotMatch(readFileSync("components/approved/ApprovedHome.tsx", "utf8"), /<PlanningRangeExplorer\b|import \{PlanningRangeExplorer\}/);
   assert.doesNotMatch(html, /type="range"/, "no range input");

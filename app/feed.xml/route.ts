@@ -3,6 +3,7 @@ import { GUIDE_PAGES } from '@/shared/guideContent';
 import { guidePath } from '@/shared/contentHubs';
 import { getBaseUrl } from '@/lib/seo';
 import { SITE_CONFIG } from '@/shared/siteConfig';
+import { liveCopy } from '@/server/publishedRanges';
 
 /**
  * RSS 2.0 feed covering the guides and blog library.
@@ -12,7 +13,7 @@ import { SITE_CONFIG } from '@/shared/siteConfig';
  * changed and when, without re-crawling the whole site. Guides are listed
  * first because they are the citation-worthy pillar content.
  */
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
 function escapeXml(value: string): string {
   return value
@@ -41,7 +42,9 @@ interface FeedItem {
 export async function GET() {
   const baseUrl = getBaseUrl().replace(/\/$/, '');
 
-  const guideItems: FeedItem[] = GUIDE_PAGES.map((guide) => ({
+  const guides = await liveCopy(GUIDE_PAGES);
+  const posts = await liveCopy(BLOG_POSTS);
+  const guideItems: FeedItem[] = guides.map((guide) => ({
     title: guide.title,
     url: `${baseUrl}${guidePath(guide.slug)}`,
     description: guide.excerpt,
@@ -50,7 +53,7 @@ export async function GET() {
     category: 'Guide',
   }));
 
-  const postItems: FeedItem[] = BLOG_POSTS.map((post) => ({
+  const postItems: FeedItem[] = posts.map((post) => ({
     title: post.title,
     url: `${baseUrl}/blog/${post.slug}`,
     description: post.excerpt,

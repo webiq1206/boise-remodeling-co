@@ -139,7 +139,6 @@ export const GBP_SERVICES: GbpService[] = [
     name: 'Kitchen remodeling',
     description:
       'Custom kitchen renovations from cabinet refreshes to full gut-and-rebuild. Written scope, permits, and weekly updates included.',
-    startingPrice: p5Low('kitchen-refresh-small', 'builder'),
   },
   {
     name: 'Bathroom remodeling',
@@ -221,7 +220,7 @@ export const GBP_PRODUCTS: GbpProduct[] = [
   {
     category: 'Remodeling Services',
     name: 'Kitchen Remodel',
-    price: `From ${p5Low('kitchen-refresh-small', 'builder')}`,
+    price: 'See your price range',
     url: `${SITE}/services/kitchen-remodel`,
     description:
       'Design-build kitchen remodels in the Treasure Valley. Cabinet refresh to full gut-and-rebuild. Free in-home planning visit.',

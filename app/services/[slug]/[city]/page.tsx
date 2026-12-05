@@ -29,6 +29,7 @@ SERVICE_SEO_CONTENT,
 import { notFound } from 'next/navigation';
 import { toSentenceCase } from '@/shared/sentenceCase';
 import { ROOM_ADDITION_PAGE } from '@/shared/content/serviceOwnership';
+import { liveCopy, shownFrom } from '@/server/publishedRanges';
 
 export function generateStaticParams() {
   return getAllCityServiceParams();
@@ -101,6 +102,18 @@ export default async function CityServicePage(
         }
       : undefined;
 
+  const view = await liveCopy({
+    overview,
+    faqs,
+    sections,
+    planningFrom: service.planningFrom,
+    benefits: content.benefits,
+    inclusions: content.inclusions,
+    timeline: content.timeline,
+    processSteps: content.processSteps,
+  });
+  const planningFrom = shownFrom(view.planningFrom);
+
   const schemas = [
     landingBreadcrumbs([
       { name: 'Home', url: '/' },
@@ -108,8 +121,8 @@ export default async function CityServicePage(
       { name: service.name, url: `/services/${service.slug}` },
       { name: `${city.name}, ID`, url: path },
     ]),
-    landingServiceSchema(service.name, overview, city.name),
-    landingFAQSchema(faqs),
+    landingServiceSchema(service.name, view.overview, city.name),
+    landingFAQSchema(view.faqs),
     generateSpeakableSchema({ path, name: h1 }),
   ];
 
@@ -118,30 +131,30 @@ export default async function CityServicePage(
       <JsonLd data={schemas} />
       <LandingPageTemplate
         h1={h1}
-        speakableSummary={overview}
-        overview={overview}
+        speakableSummary={view.overview}
+        overview={view.overview}
         heroImageUrl={images.hero}
         breatherImageUrl={images.breather}
         processImageUrl={images.process}
         imageSubject={service.slug}
         manifestPath={path}
-        planningFrom={service.planningFrom}
-        planningFromBasis={service.planningFromBasis}
+        planningFrom={planningFrom}
+        planningFromBasis={planningFrom ? service.planningFromBasis : undefined}
         breadcrumbs={[
           { name: 'Home', href: '/' },
           { name: service.name, href: `/services/${service.slug}` },
           { name: `${city.name}, Idaho` },
         ]}
-        benefits={content.benefits}
-        inclusions={content.inclusions}
-        timeline={content.timeline}
-        processSteps={content.processSteps}
+        benefits={view.benefits}
+        inclusions={view.inclusions}
+        timeline={view.timeline}
+        processSteps={view.processSteps}
         localNote={localNote}
-        sections={sections}
+        sections={view.sections}
         proof={proof}
         proofHeading={`Recent ${city.name} ${service.name.toLowerCase()} work`}
         showEstimatePrompt
-        faqs={faqs}
+        faqs={view.faqs}
         subject={{ noun: content.noun ?? service.name.toLowerCase(), place: city.name }}
         related={{
           variant: 'city-service',

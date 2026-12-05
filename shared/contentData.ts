@@ -2,18 +2,16 @@
 // Public service area: Boise, Meridian, Eagle, Garden City, Nampa, Kuna, Star, Middleton, Caldwell,
 // plus Ada County and Canyon County. Published city pages can be a longer set.
 
-import { moneyShort, p5Figure, type P5FigureKey } from './content/p5Figures';
+import { p5Low, type P5FigureKey } from './content/p5Figures';
 
 /**
- * The lowest preliminary range the instant estimator shows for the smallest
- * typical version of a project, at the Essential level (owner, 20 November
- * 2026: every published figure comes from the estimator). A project the
- * estimator does not price for this brand has no starting figure.
+ * The low end of the instant estimator's Essential range for the smallest
+ * typical version of a project (owner, 20 November 2026: every published
+ * figure comes from the estimator). The dollar is filled at request time.
+ * A project the estimator does not price for this brand has no starting figure.
  */
 function planningStart(key: P5FigureKey, basis: string): { planningFrom: string; planningFromBasis: string } {
-  const low = p5Figure(key).tiers.builder?.published.low;
-  if (!low) throw new Error(`no Essential figure for ${key}`);
-  return { planningFrom: moneyShort(low), planningFromBasis: basis };
+  return { planningFrom: p5Low(key, 'builder'), planningFromBasis: basis };
 }
 
 export interface ServiceData {
@@ -23,9 +21,8 @@ export interface ServiceData {
   /**
    * Planning starting point (a floor, not a bid or a wide range). Rendered as
    * "Planning from $X". It is the low end of the instant estimator's
-   * preliminary range for the basis named in planningFromBasis
-   * (shared/content/p5PublishedFigures.json). Absent for a project the
-   * instant estimator does not price for this brand.
+   * preliminary range for the basis named in planningFromBasis.
+   * Absent for a project the instant estimator does not price for this brand.
    */
   planningFrom?: string;
   /** What planningFrom was run for, shown beside it. */
@@ -51,7 +48,7 @@ export const SERVICES: ServiceData[] = [
     slug: 'kitchen-remodel',
     name: 'Kitchen Remodel',
     shortDescription: 'Custom kitchen renovations from cabinet refreshes to full gut-and-rebuild.',
-    ...planningStart('kitchen-refresh-small', 'A small kitchen refresh at the Essential level, from our instant estimate'),
+    ...planningStart('kitchen-refresh-small', 'A small kitchen (about 100 sq ft) refresh, painted cabinets, new counters, backsplash and hardware, at the Essential level, from our instant estimate'),
   },
   {
     slug: 'bathroom-remodel',

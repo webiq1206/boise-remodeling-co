@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
  ATTRIBUTION_KEY,ATTRIBUTION_TTL,ATTRIBUTION_ANSWER,observedTouch,advanceAttribution,classifyTouch,
- validateAttribution,submissionAttribution,attributionCrmMetadata,captureMarketingAttribution,setMarketingConsent,
+ validateAttribution,submissionAttribution,captureMarketingAttribution,setMarketingConsent,
 } from '../lib/p5/marketingAttribution.ts';
 import {intakeProjectReview} from '../lib/p5/intakeProjectReview.ts';
-import {intakeDeliveryEnvelope} from '../lib/p5/intakeDeliveryPayload.ts';
+import {intakeDeliveryEnvelope,intakeLocalCrmRecord} from '../lib/p5/intakeDeliveryPayload.ts';
 import {emptyIntakeDetails,type IntakeSnapshot} from '../lib/p5/intakeContract.ts';
 import {routeIntake} from '../lib/p5/intakePolicy.ts';
 import {trackGoogleAdsLeadConversion} from '../lib/googleAdsConversion.ts';
@@ -72,11 +72,15 @@ test('existing strict P5 receiver retains namespaced CRM metadata without changi
  const s:IntakeSnapshot={schema:1,projectId:'remodeling:abc',originSite:'remodeling',currentSite:'remodeling',draftId:'11111111-1111-4111-8111-111111111111',revision:1,contextVersion:1,
   contact:{name:'Synthetic QA',email:'qa@example.invalid',phone:'',preferredContact:'email'},details:emptyIntakeDetails(),
   scope:{text:'Kitchen remodel',answers:{service:'kitchen'},extraction:null,uploads:[]},routing:routeIntake('remodeling','kitchen',[]),unresolved:[],savedAt:new Date(now).toISOString()};
+ const flat={gclid:attribution.latest.gclid||'',landing_page:'/estimate'};
+ const withAttribution:IntakeSnapshot={...s,details:{...s.details,attribution:flat}};
  const original=intakeProjectReview(intakeDeliveryEnvelope(s,'crm','a'.repeat(64)));
- const enriched=intakeProjectReview(intakeDeliveryEnvelope({...s,attribution},'crm','a'.repeat(64)));
+ const enriched=intakeProjectReview(intakeDeliveryEnvelope(withAttribution,'crm','a'.repeat(64)));
  assert.equal(enriched.externalLeadId,original.externalLeadId);assert.equal(enriched.source,'boiseremodeling.co');
  assert.deepEqual(enriched.request.contact,original.request.contact);assert.equal(enriched.request.scope.text,s.scope.text);
- assert.deepEqual(JSON.parse(enriched.request.scope.answers[ATTRIBUTION_ANSWER]),attributionCrmMetadata(attribution,'Boise Remodeling Co'));
+ assert.equal(enriched.request.scope.answers[ATTRIBUTION_ANSWER],undefined);
+ assert.equal(JSON.stringify(enriched.request.details).includes('gclid'),false);
+ assert.deepEqual(intakeLocalCrmRecord(withAttribution).attribution,flat);
  assert.equal(s.scope.answers[ATTRIBUTION_ANSWER],undefined);
 });
 test('one primary Ads dispatch per successful lead key, including lazy tag loading and storage refusal',()=>{
@@ -98,9 +102,13 @@ test('one primary Ads dispatch per successful lead key, including lazy tag loadi
 test('click tracking remains intent only and attribution attaches only to existing form payloads',()=>{
  const clicks=readFileSync(new URL('../components/ConversionTracking.tsx',import.meta.url),'utf8');
  assert.ok(clicks.includes("'contact_click'"));assert.ok(!/trackEvent\(['"](?:conversion|generate_lead|call_completed|email_sent)/.test(clicks));
- for(const file of ['components/P5Estimator.tsx','components/ConsultationForm.tsx'])assert.match(readFileSync(new URL('../'+file,import.meta.url),'utf8'),/attribution:\s*captureMarketingAttribution\(\)/);
+ const estimatorSource=readFileSync(new URL('../components/P5Estimator.tsx',import.meta.url),'utf8');
+ assert.match(estimatorSource,/captureAttribution\(\)/);
+ assert.match(estimatorSource,/attribution:remembered\.intake\?\.attribution\|\|captureAttribution\(\)/);
+ assert.match(readFileSync(new URL('../components/ConsultationForm.tsx',import.meta.url),'utf8'),/captureMarketingAttribution\(\)/);
  const backend=readFileSync(new URL('../lib/p5/intakeEndpoint.ts',import.meta.url),'utf8');
- assert.ok(backend.indexOf('submissionAttribution(body.attribution,request.headers)')<backend.indexOf('intakeStore(query).save'));
+ assert.equal(backend.includes('submissionAttribution'), false);
+ assert.match(readFileSync(new URL('../lib/p5/intakeContract.ts',import.meta.url),'utf8'),/collectAttribution/);
  const intake=readFileSync(new URL('../components/P5Estimator.tsx',import.meta.url),'utf8');
  assert.ok(intake.indexOf('requireIntakeReceipt(value)')<intake.indexOf('`intake:${receipt.projectId}`'));
 });

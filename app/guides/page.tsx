@@ -17,6 +17,7 @@ import { contentImageAlt } from '@/shared/contentImageAlt';
 import { distinctHeroImage } from '@/shared/landingImages';
 import { CONTENT_HUBS,guidePath } from '@/shared/contentHubs';
 import { GUIDE_PAGES,type GuidePageData } from '@/shared/guideContent';
+import { liveCopy } from '@/server/publishedRanges';
 import { ArrowRight,BookOpen,MapPin } from 'lucide-react';
 import { Metadata } from 'next';
 import Image from '@/components/VersionedImage';
@@ -48,9 +49,10 @@ export const metadata: Metadata = withBrandPageMetadata((buildPageMetadata({
 
 const PILLAR_TYPES = new Set(['hub-pillar', 'master']);
 
-export default function GuidesIndexPage() {
-  const pillarGuides = GUIDE_PAGES.filter((g) => PILLAR_TYPES.has(g.guideType));
-  const locationGuides = GUIDE_PAGES.filter(
+export default async function GuidesIndexPage() {
+  const pricedGuides = await liveCopy(GUIDE_PAGES);
+  const pillarGuides = pricedGuides.filter((g) => PILLAR_TYPES.has(g.guideType));
+  const locationGuides = pricedGuides.filter(
     (g) => g.guideType === 'location' || g.guideType === 'neighborhood',
   );
   const sortedHubs = [...CONTENT_HUBS].sort((a, b) => a.priorityTier - b.priorityTier);

@@ -10,11 +10,12 @@
  * from it, through this script.
  *
  * It runs the real estimator code from a sibling p5-home-co checkout:
- * priceEstimate() then customerEstimate() (app/lib/estimator/price.ts), the
- * seed cost book and no database, at the inputs named in CASES below. The
- * scope settings are DEFAULT_SCOPE_SETTINGS with the one value the live
- * estimator is known to change: the labor rate (LABOR_RATE below). It writes shared/content/p5PublishedFigures.json, which the
- * site reads at build time; the site has no runtime dependency on p5-home-co.
+ * priceEstimate() then customerEstimate() (app/lib/estimator/price.ts), inside
+ * runWithPricing(release.snapshot) for the active published release. It does
+ * not price from the catalog compiled into the build. It writes
+ * shared/content/p5PublishedFigures.json, which the site reads at build time.
+ * The release comes from P5_PRICING_RELEASE_TOKEN, or from
+ * P5_PRICING_RELEASE_SNAPSHOT (a verified release file, not committed).
  *
  *   node --experimental-strip-types scripts/pricing/p5-published-figures.mts
  *   node --experimental-strip-types scripts/pricing/p5-published-figures.mts --check
@@ -32,7 +33,7 @@
  * the low and the high the instant estimator shows.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -47,15 +48,9 @@ const types = await import(path.join(p5, "app/lib/estimator/types.ts"));
 const costbook = await import(path.join(p5, "app/lib/scopes/costbook.ts"));
 const scopeTypes = await import(path.join(p5, "app/lib/scopes/types.ts"));
 
-/**
- * Current standard P5 hourly rate used to generate these examples.
- */
-const LABOR_RATE = 125;
 const LABOR_RATE_NOTE = "P5 standard labor $125/h, 24 November 2026";
-const SETTINGS = { ...scopeTypes.DEFAULT_SCOPE_SETTINGS, laborRate: LABOR_RATE };
 
 const BRAND = "remodeling";
-const NOW = new Date("2026-11-25T12:00:00Z");
 const ADDRESS = "100 Example Ave, Boise, ID 83702";
 const TIERS = ["builder", "mid", "high", "luxury"] as const;
 
@@ -107,47 +102,87 @@ function p5Commit(): string {
   }
 }
 
-const figures: Record<string, unknown> = {};
-for (const c of CASES) {
-  const flow = flows.flowById(c.project);
-  if (!flow) throw new Error(`unknown project ${c.project}`);
-  const tiers: Record<string, unknown> = {};
-  let answers: Record<string, unknown> = {};
-  let excludes: string[] = [];
-  let assumes: string[] = [];
-  for (const tier of flow.usesFinish ? TIERS : (["mid"] as const)) {
-    const priced = est.priceEstimate({ brand: BRAND, project: c.project, tier, answers: c.answers, address: ADDRESS, property: null }, { now: NOW, settings: SETTINGS });
-    if (est.priceWithheld(priced)) throw new Error(`${c.key} ${tier}: the estimator withholds this price; pick other inputs`);
-    const view = est.customerEstimate(priced, { token: "t".repeat(40), address: null, createdAt: NOW, officialCopy: "after-review" });
-    const low = view.range?.low;
-    const high = view.range?.high;
-    if (typeof low !== "number" || typeof high !== "number" || !(low > 0) || !(high >= low)) throw new Error(`${c.key} ${tier}: no customer range`);
-    answers = priced.answers;
-    excludes = priced.recipe.exclusions;
-    assumes = priced.recipe.assumptions;
-    const entry: Record<string, unknown> = {
-      label: types.TIER_LABELS[tier].label,
-      estimator: { low, high },
-      published: { low, high },
-    };
-    if (c.sqft) entry.perSqft = { low: Math.ceil(low / c.sqft), high: Math.ceil(high / c.sqft) };
-    tiers[tier] = entry;
+type Release = { version: string; digest: string; snapshot: unknown; source?: string };
+
+async function loadRelease(): Promise<Release> {
+  const named = process.env.P5_PRICING_RELEASE_SNAPSHOT?.trim();
+  const local = path.join(repo, "scripts/pricing/.release-snapshot.json");
+  const file = named || (existsSync(local) ? local : "");
+  if (file) {
+    const release = JSON.parse(readFileSync(file, "utf8")) as Release;
+    if (!release?.snapshot || !release.version || !release.digest) throw new Error(`${file} is not a verified pricing release.`);
+    if (release.source === "baseline") throw new Error("Refusing a compiled baseline snapshot.");
+    return release;
   }
-  figures[c.key] = { project: c.project, title: flow.title, estimateClass: flow.estimateClass, label: c.label, sqft: c.sqft ?? null, answers, assumes, excludes, tiers };
+  const token = process.env.P5_PRICING_RELEASE_TOKEN?.trim();
+  if (!token) throw new Error("No pricing release. Set P5_PRICING_RELEASE_TOKEN or P5_PRICING_RELEASE_SNAPSHOT. Refusing the compiled baseline.");
+  const { fetchPricingRelease } = await import(path.join(repo, "lib/p5/pricingReleaseClient.ts"));
+  const release = await fetchPricingRelease();
+  if (release.source === "baseline") throw new Error("The pricing release service returned the compiled baseline. Refusing to publish those prices.");
+  return release;
 }
+
+const release = await loadRelease();
+const pricingScope = await import(path.join(p5, "lib/p5/pricingReleaseScope.ts"));
+const projectServices = (release.snapshot as { rules?: { projectServices?: { rate?: number }[] } }).rules?.projectServices ?? [];
+const laborRate = projectServices.find((role) => typeof role.rate === "number")?.rate;
+if (typeof laborRate !== "number" || !(laborRate > 0)) throw new Error("The pricing release has no project-service hourly rate.");
+const SETTINGS = { ...scopeTypes.DEFAULT_SCOPE_SETTINGS, laborRate };
+const pricedOn = new Date();
+
+const figures = pricingScope.runWithPricing(release, () => {
+  const out: Record<string, unknown> = {};
+  for (const c of CASES) {
+    const flow = flows.flowById(c.project);
+    if (!flow) throw new Error(`unknown project ${c.project}`);
+    const tiers: Record<string, unknown> = {};
+    let answers: Record<string, unknown> = {};
+    let excludes: string[] = [];
+    let assumes: string[] = [];
+    for (const tier of flow.usesFinish ? TIERS : (["mid"] as const)) {
+      const priced = est.priceEstimate({ brand: BRAND, project: c.project, tier, answers: c.answers, address: ADDRESS, property: null }, { now: pricedOn, settings: SETTINGS });
+      if (est.priceWithheld(priced)) {
+        console.error(`${c.key} ${tier}: the active release withholds this price, so it is not published`);
+        continue;
+      }
+      const view = est.customerEstimate(priced, { token: "t".repeat(40), address: null, createdAt: pricedOn, officialCopy: "after-review" });
+      const low = view.range?.low;
+      const high = view.range?.high;
+      if (typeof low !== "number" || typeof high !== "number" || !(low > 0) || !(high >= low)) throw new Error(`${c.key} ${tier}: no customer range`);
+      answers = priced.answers;
+      excludes = priced.recipe.exclusions;
+      assumes = priced.recipe.assumptions;
+      const entry: Record<string, unknown> = {
+        label: types.TIER_LABELS[tier].label,
+        estimator: { low, high },
+        published: { low, high },
+      };
+      if (c.sqft) entry.perSqft = { low: Math.ceil(low / c.sqft), high: Math.ceil(high / c.sqft) };
+      tiers[tier] = entry;
+    }
+    if (!Object.keys(tiers).length) {
+      console.error(`${c.key}: no published tier under the active release`);
+      continue;
+    }
+    out[c.key] = { project: c.project, title: flow.title, estimateClass: flow.estimateClass, label: c.label, sqft: c.sqft ?? null, answers, assumes, excludes, tiers };
+  }
+  return out;
+});
 
 const data = {
   about:
-    "Generated by scripts/pricing/p5-published-figures.mts from the P5 instant estimator (priceEstimate then customerEstimate, seed cost book, default scope settings, no database). Do not edit by hand; re-run the script.",
-  asOf: "November 2026",
-  generatedOn: NOW.toISOString().slice(0, 10),
+    "Generated by scripts/pricing/p5-published-figures.mts from the P5 instant estimator inside the active pricing release (runWithPricing). Do not edit by hand. Do not price from the compiled baseline.",
+  asOf: "December 2026",
+  generatedOn: pricedOn.toISOString().slice(0, 10),
   brand: BRAND,
   source: {
     p5HomeCoCommit: p5Commit(),
+    releaseVersion: release.version,
+    releaseDigest: release.digest,
     estimatorRules: est.ESTIMATOR_RULES_VERSION,
     costBookReviewedAt: costbook.COST_BOOK_REVIEWED_AT,
-    scopeSettings: "DEFAULT_SCOPE_SETTINGS with laborRate set to laborRate below",
-    laborRate: LABOR_RATE,
+    scopeSettings: "DEFAULT_SCOPE_SETTINGS with laborRate taken from the release project-service rate",
+    laborRate,
     laborRateNote: LABOR_RATE_NOTE,
     rounding: "published low and high are the estimator customer range, to the dollar, with a Boise address. No ceiling. Per-square-foot display ceils each end to the next dollar.",
   },

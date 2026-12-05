@@ -10,6 +10,7 @@ import { generateBreadcrumbSchema, generateCollectionPageSchema } from '@/lib/sc
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { liveCopy } from '@/server/publishedRanges';
 
 /**
  * /blog/page/2 onward: the same index, twelve posts per page. /blog stays page 1
@@ -82,7 +83,7 @@ export default async function BlogPaginatedPage(props: { params: Promise<{ page:
         </div>
       </section>
 
-      <BlogIndexClient posts={blogIndexPosts()} page={page} />
+      <BlogIndexClient posts={await liveCopy(blogIndexPosts())} page={page} />
 
       <EstimatePromptBand
         eyebrow="Ready to plan"

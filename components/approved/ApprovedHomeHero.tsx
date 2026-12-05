@@ -2,11 +2,7 @@ import { ApprovedVideoHero } from "./ApprovedVideoHero";
 import { ProofStrip } from "@/components/family/ProofStrip";
 import { DOPL_LICENSE_SEARCH, REGISTRATION_LINE } from "@/components/RegistrationLine";
 import { FAMILY_BRAND } from "@/lib/familyBrand";
-import { SERVICES } from "@/shared/contentData";
 import { CTA_PRIMARY } from "@/shared/ctaCopy";
-
-/** The published "planning from" figure on the kitchen service page, read from the same data. */
-const KITCHEN_PLANNING_FROM = SERVICES.find((service) => service.slug === "kitchen-remodel")?.planningFrom;
 
 /**
  * Approved full-bleed remodeling video, a uniform black overlay, the existing
@@ -29,7 +25,7 @@ export function ApprovedHomeHero() {
         primary={{ label: CTA_PRIMARY, href: FAMILY_BRAND.cta.href }}
       />
       {/* Facts already published on this site, nothing new: the DOPL-linked registration,
-          the written scope, the warranty term and the kitchen planning-from figure. */}
+          the written scope and the warranty term. The planning cell carries no figure. */}
       <ProofStrip
         items={[
           {
@@ -41,9 +37,7 @@ export function ApprovedHomeHero() {
           },
           { label: "Scope first", text: "Written scope before any price" },
           { label: "Warranty", text: "One-year workmanship warranty" },
-          ...(KITCHEN_PLANNING_FROM
-            ? [{ label: "Planning", text: `Kitchen remodels planning from ${KITCHEN_PLANNING_FROM}` }]
-            : []),
+          { label: "Planning", text: "Kitchen remodels: see your price range in minutes" },
         ]}
       />
     </>

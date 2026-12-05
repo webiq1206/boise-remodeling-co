@@ -20,6 +20,7 @@ getBlogImageAlt,
 import { getBlogOgImage } from "@/shared/blogOgImages";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { liveCopy } from "@/server/publishedRanges";
 
 export async function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({
@@ -88,11 +89,12 @@ function formatDate(dateString: string): string {
 
 export default async function BlogPostPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
-  const post = BLOG_POSTS.find((p) => p.slug === params.slug);
+  const found = BLOG_POSTS.find((p) => p.slug === params.slug);
 
-  if (!post) {
+  if (!found) {
     notFound();
   }
+  const post = await liveCopy(found);
 
   const articleSchema = generateArticleSchema({
     // The headline is the visible H1 (sentence case), SEO audit REM-T7.

@@ -24,6 +24,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound,redirect } from 'next/navigation';
 import { toSentenceCase } from '@/shared/sentenceCase';
+import { liveCopy } from '@/server/publishedRanges';
 
 function formatDate(dateString: string): string {
   return new Date(dateString).toLocaleDateString('en-US', {
@@ -178,7 +179,7 @@ export default async function BlogCategoryHubPage(
           {/* SEO audit REM-T8: an H2 between the H1 and the H3 card titles. */}
           <h2 className="sr-only">{toSentenceCase(hub.title)} articles</h2>
           <div className="ed-cards-3 gap-6">
-            {posts.map((post) => (
+            {(await liveCopy(posts)).map((post) => (
               <BlogCard key={post.slug} post={post} formatDate={formatDate} />
             ))}
           </div>
