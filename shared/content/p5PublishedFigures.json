@@ -10,7 +10,7 @@
     "scopeSettings": "DEFAULT_SCOPE_SETTINGS with laborRate set to laborRate below",
     "laborRate": 125,
     "laborRateNote": "P5 standard labor $125/h, 24 November 2026",
-    "rounding": "published low = exact estimator minimum, published high = estimator high rounded up, to $1,000 at or above $10,000 and to $100 below"
+    "rounding": "published low and high are the estimator customer range, to the dollar, with a Boise address. No ceiling. Per-square-foot display ceils each end to the next dollar."
   },
   "tierOrder": [
     "builder",
@@ -50,7 +50,7 @@
           },
           "published": {
             "low": 12938,
-            "high": 14000
+            "high": 13860
           },
           "perSqft": {
             "low": 130,
@@ -65,7 +65,7 @@
           },
           "published": {
             "low": 17085,
-            "high": 19000
+            "high": 18310
           },
           "perSqft": {
             "low": 171,
@@ -80,7 +80,7 @@
           },
           "published": {
             "low": 22798,
-            "high": 25000
+            "high": 24420
           },
           "perSqft": {
             "low": 228,
@@ -95,7 +95,7 @@
           },
           "published": {
             "low": 32201,
-            "high": 35000
+            "high": 34480
           },
           "perSqft": {
             "low": 323,
@@ -135,7 +135,7 @@
           },
           "published": {
             "low": 15774,
-            "high": 17000
+            "high": 16910
           },
           "perSqft": {
             "low": 106,
@@ -150,7 +150,7 @@
           },
           "published": {
             "low": 21012,
-            "high": 23000
+            "high": 22520
           },
           "perSqft": {
             "low": 141,
@@ -165,7 +165,7 @@
           },
           "published": {
             "low": 27813,
-            "high": 30000
+            "high": 29790
           },
           "perSqft": {
             "low": 186,
@@ -180,7 +180,7 @@
           },
           "published": {
             "low": 38654,
-            "high": 42000
+            "high": 41390
           },
           "perSqft": {
             "low": 258,
@@ -220,7 +220,7 @@
           },
           "published": {
             "low": 19392,
-            "high": 21000
+            "high": 20770
           },
           "perSqft": {
             "low": 78,
@@ -235,7 +235,7 @@
           },
           "published": {
             "low": 25725,
-            "high": 28000
+            "high": 27560
           },
           "perSqft": {
             "low": 103,
@@ -265,7 +265,7 @@
           },
           "published": {
             "low": 45903,
-            "high": 50000
+            "high": 49140
           },
           "perSqft": {
             "low": 184,
@@ -307,7 +307,7 @@
           },
           "published": {
             "low": 27976,
-            "high": 30000
+            "high": 29970
           },
           "perSqft": {
             "low": 280,
@@ -322,7 +322,7 @@
           },
           "published": {
             "low": 37551,
-            "high": 41000
+            "high": 40210
           },
           "perSqft": {
             "low": 376,
@@ -337,7 +337,7 @@
           },
           "published": {
             "low": 52233,
-            "high": 56000
+            "high": 55930
           },
           "perSqft": {
             "low": 523,
@@ -352,7 +352,7 @@
           },
           "published": {
             "low": 74917,
-            "high": 81000
+            "high": 80190
           },
           "perSqft": {
             "low": 750,
@@ -394,7 +394,7 @@
           },
           "published": {
             "low": 34965,
-            "high": 38000
+            "high": 37450
           },
           "perSqft": {
             "low": 234,
@@ -409,7 +409,7 @@
           },
           "published": {
             "low": 48754,
-            "high": 53000
+            "high": 52210
           },
           "perSqft": {
             "low": 326,
@@ -424,7 +424,7 @@
           },
           "published": {
             "low": 69502,
-            "high": 75000
+            "high": 74410
           },
           "perSqft": {
             "low": 464,
@@ -439,7 +439,7 @@
           },
           "published": {
             "low": 100557,
-            "high": 108000
+            "high": 107620
           },
           "perSqft": {
             "low": 671,
@@ -481,7 +481,7 @@
           },
           "published": {
             "low": 41187,
-            "high": 45000
+            "high": 44120
           },
           "perSqft": {
             "low": 165,
@@ -496,7 +496,7 @@
           },
           "published": {
             "low": 58238,
-            "high": 63000
+            "high": 62360
           },
           "perSqft": {
             "low": 233,
@@ -511,7 +511,7 @@
           },
           "published": {
             "low": 83652,
-            "high": 90000
+            "high": 89540
           },
           "perSqft": {
             "low": 335,
@@ -526,7 +526,7 @@
           },
           "published": {
             "low": 121425,
-            "high": 130000
+            "high": 129950
           },
           "perSqft": {
             "low": 486,
@@ -568,7 +568,7 @@
           },
           "published": {
             "low": 47950,
-            "high": 52000
+            "high": 51830
           },
           "perSqft": {
             "low": 320,
@@ -583,7 +583,7 @@
           },
           "published": {
             "low": 64431,
-            "high": 70000
+            "high": 69630
           },
           "perSqft": {
             "low": 430,
@@ -598,7 +598,7 @@
           },
           "published": {
             "low": 89445,
-            "high": 97000
+            "high": 96640
           },
           "perSqft": {
             "low": 597,
@@ -613,7 +613,7 @@
           },
           "published": {
             "low": 129114,
-            "high": 140000
+            "high": 139490
           },
           "perSqft": {
             "low": 861,
@@ -655,7 +655,7 @@
           },
           "published": {
             "low": 53642,
-            "high": 58000
+            "high": 57970
           },
           "perSqft": {
             "low": 215,
@@ -670,7 +670,7 @@
           },
           "published": {
             "low": 73136,
-            "high": 80000
+            "high": 79030
           },
           "perSqft": {
             "low": 293,
@@ -685,7 +685,7 @@
           },
           "published": {
             "low": 102448,
-            "high": 111000
+            "high": 110680
           },
           "perSqft": {
             "low": 410,
@@ -700,7 +700,7 @@
           },
           "published": {
             "low": 148552,
-            "high": 161000
+            "high": 160470
           },
           "perSqft": {
             "low": 595,
@@ -737,7 +737,7 @@
           },
           "published": {
             "low": 6240,
-            "high": 6800
+            "high": 6710
           },
           "perSqft": {
             "low": 312,
@@ -752,7 +752,7 @@
           },
           "published": {
             "low": 8521,
-            "high": 9200
+            "high": 9150
           },
           "perSqft": {
             "low": 427,
@@ -767,7 +767,7 @@
           },
           "published": {
             "low": 11879,
-            "high": 13000
+            "high": 12730
           },
           "perSqft": {
             "low": 594,
@@ -782,7 +782,7 @@
           },
           "published": {
             "low": 22223,
-            "high": 24000
+            "high": 23810
           },
           "perSqft": {
             "low": 1112,
@@ -820,7 +820,7 @@
           },
           "published": {
             "low": 7183,
-            "high": 7800
+            "high": 7720
           },
           "perSqft": {
             "low": 180,
@@ -835,7 +835,7 @@
           },
           "published": {
             "low": 9732,
-            "high": 11000
+            "high": 10460
           },
           "perSqft": {
             "low": 244,
@@ -850,7 +850,7 @@
           },
           "published": {
             "low": 13535,
-            "high": 15000
+            "high": 14510
           },
           "perSqft": {
             "low": 339,
@@ -865,7 +865,7 @@
           },
           "published": {
             "low": 24769,
-            "high": 27000
+            "high": 26540
           },
           "perSqft": {
             "low": 620,
@@ -906,7 +906,7 @@
           },
           "published": {
             "low": 18396,
-            "high": 20000
+            "high": 19730
           },
           "perSqft": {
             "low": 460,
@@ -921,7 +921,7 @@
           },
           "published": {
             "low": 22728,
-            "high": 25000
+            "high": 24350
           },
           "perSqft": {
             "low": 569,
@@ -936,7 +936,7 @@
           },
           "published": {
             "low": 29486,
-            "high": 32000
+            "high": 31580
           },
           "perSqft": {
             "low": 738,
@@ -951,7 +951,7 @@
           },
           "published": {
             "low": 45988,
-            "high": 50000
+            "high": 49230
           },
           "perSqft": {
             "low": 1150,
@@ -992,7 +992,7 @@
           },
           "published": {
             "low": 21262,
-            "high": 23000
+            "high": 22790
           },
           "perSqft": {
             "low": 532,
@@ -1007,7 +1007,7 @@
           },
           "published": {
             "low": 27670,
-            "high": 30000
+            "high": 29640
           },
           "perSqft": {
             "low": 692,
@@ -1022,7 +1022,7 @@
           },
           "published": {
             "low": 36015,
-            "high": 39000
+            "high": 38580
           },
           "perSqft": {
             "low": 901,
@@ -1037,7 +1037,7 @@
           },
           "published": {
             "low": 55586,
-            "high": 60000
+            "high": 59520
           },
           "perSqft": {
             "low": 1390,
@@ -1078,7 +1078,7 @@
           },
           "published": {
             "low": 28435,
-            "high": 31000
+            "high": 30460
           },
           "perSqft": {
             "low": 285,
@@ -1093,7 +1093,7 @@
           },
           "published": {
             "low": 37517,
-            "high": 41000
+            "high": 40180
           },
           "perSqft": {
             "low": 376,
@@ -1108,7 +1108,7 @@
           },
           "published": {
             "low": 49900,
-            "high": 54000
+            "high": 53440
           },
           "perSqft": {
             "low": 499,
@@ -1123,7 +1123,7 @@
           },
           "published": {
             "low": 74958,
-            "high": 81000
+            "high": 80250
           },
           "perSqft": {
             "low": 750,
@@ -1164,7 +1164,7 @@
           },
           "published": {
             "low": 41249,
-            "high": 45000
+            "high": 44600
           },
           "perSqft": {
             "low": 413,
@@ -1179,7 +1179,7 @@
           },
           "published": {
             "low": 52567,
-            "high": 57000
+            "high": 56820
           },
           "perSqft": {
             "low": 526,
@@ -1194,7 +1194,7 @@
           },
           "published": {
             "low": 69119,
-            "high": 75000
+            "high": 74690
           },
           "perSqft": {
             "low": 692,
@@ -1209,7 +1209,7 @@
           },
           "published": {
             "low": 101344,
-            "high": 110000
+            "high": 109500
           },
           "perSqft": {
             "low": 1014,
@@ -1248,7 +1248,7 @@
           },
           "published": {
             "low": 31936,
-            "high": 40000
+            "high": 39310
           },
           "perSqft": {
             "low": 54,
@@ -1263,7 +1263,7 @@
           },
           "published": {
             "low": 47904,
-            "high": 59000
+            "high": 58960
           },
           "perSqft": {
             "low": 80,
@@ -1278,7 +1278,7 @@
           },
           "published": {
             "low": 72388,
-            "high": 90000
+            "high": 89070
           },
           "perSqft": {
             "low": 121,
@@ -1293,7 +1293,7 @@
           },
           "published": {
             "low": 86226,
-            "high": 107000
+            "high": 106090
           },
           "perSqft": {
             "low": 144,
@@ -1332,7 +1332,7 @@
           },
           "published": {
             "low": 42581,
-            "high": 53000
+            "high": 52410
           },
           "perSqft": {
             "low": 54,
@@ -1347,7 +1347,7 @@
           },
           "published": {
             "low": 63871,
-            "high": 79000
+            "high": 78600
           },
           "perSqft": {
             "low": 80,
@@ -1362,7 +1362,7 @@
           },
           "published": {
             "low": 96517,
-            "high": 119000
+            "high": 118760
           },
           "perSqft": {
             "low": 121,
@@ -1377,7 +1377,7 @@
           },
           "published": {
             "low": 114968,
-            "high": 142000
+            "high": 141460
           },
           "perSqft": {
             "low": 144,
@@ -1416,7 +1416,7 @@
           },
           "published": {
             "low": 53226,
-            "high": 66000
+            "high": 65490
           },
           "perSqft": {
             "low": 54,
@@ -1431,7 +1431,7 @@
           },
           "published": {
             "low": 79839,
-            "high": 99000
+            "high": 98250
           },
           "perSqft": {
             "low": 80,
@@ -1446,7 +1446,7 @@
           },
           "published": {
             "low": 120646,
-            "high": 149000
+            "high": 148430
           },
           "perSqft": {
             "low": 121,
@@ -1461,7 +1461,7 @@
           },
           "published": {
             "low": 143710,
-            "high": 177000
+            "high": 176800
           },
           "perSqft": {
             "low": 144,
@@ -1500,7 +1500,7 @@
           },
           "published": {
             "low": 68875,
-            "high": 86000
+            "high": 85800
           },
           "perSqft": {
             "low": 69,
@@ -1515,7 +1515,7 @@
           },
           "published": {
             "low": 103968,
-            "high": 130000
+            "high": 129500
           },
           "perSqft": {
             "low": 104,
@@ -1530,7 +1530,7 @@
           },
           "published": {
             "low": 157159,
-            "high": 196000
+            "high": 195710
           },
           "perSqft": {
             "low": 158,
@@ -1545,7 +1545,7 @@
           },
           "published": {
             "low": 195871,
-            "high": 244000
+            "high": 243920
           },
           "perSqft": {
             "low": 196,
@@ -1584,7 +1584,7 @@
           },
           "published": {
             "low": 88568,
-            "high": 111000
+            "high": 110320
           },
           "perSqft": {
             "low": 74,
@@ -1599,7 +1599,7 @@
           },
           "published": {
             "low": 134413,
-            "high": 168000
+            "high": 167390
           },
           "perSqft": {
             "low": 113,
@@ -1614,7 +1614,7 @@
           },
           "published": {
             "low": 206623,
-            "high": 258000
+            "high": 257310
           },
           "perSqft": {
             "low": 173,
@@ -1629,7 +1629,7 @@
           },
           "published": {
             "low": 258394,
-            "high": 322000
+            "high": 321750
           },
           "perSqft": {
             "low": 216,
@@ -1665,7 +1665,7 @@
           },
           "published": {
             "low": 134200,
-            "high": 166000
+            "high": 165100
           },
           "perSqft": {
             "low": 112,
@@ -1680,7 +1680,7 @@
           },
           "published": {
             "low": 242000,
-            "high": 298000
+            "high": 297710
           },
           "perSqft": {
             "low": 202,
@@ -1695,7 +1695,7 @@
           },
           "published": {
             "low": 308000,
-            "high": 379000
+            "high": 378880
           },
           "perSqft": {
             "low": 257,
@@ -1710,7 +1710,7 @@
           },
           "published": {
             "low": 407000,
-            "high": 501000
+            "high": 500640
           },
           "perSqft": {
             "low": 340,
@@ -1746,7 +1746,7 @@
           },
           "published": {
             "low": 178934,
-            "high": 221000
+            "high": 220120
           },
           "perSqft": {
             "low": 112,
@@ -1761,7 +1761,7 @@
           },
           "published": {
             "low": 322667,
-            "high": 397000
+            "high": 396920
           },
           "perSqft": {
             "low": 202,
@@ -1776,7 +1776,7 @@
           },
           "published": {
             "low": 410667,
-            "high": 506000
+            "high": 505150
           },
           "perSqft": {
             "low": 257,
@@ -1791,7 +1791,7 @@
           },
           "published": {
             "low": 542667,
-            "high": 668000
+            "high": 667540
           },
           "perSqft": {
             "low": 340,
@@ -1827,7 +1827,7 @@
           },
           "published": {
             "low": 223667,
-            "high": 276000
+            "high": 275140
           },
           "perSqft": {
             "low": 112,
@@ -1842,7 +1842,7 @@
           },
           "published": {
             "low": 403334,
-            "high": 497000
+            "high": 496150
           },
           "perSqft": {
             "low": 202,
@@ -1857,7 +1857,7 @@
           },
           "published": {
             "low": 513334,
-            "high": 632000
+            "high": 631440
           },
           "perSqft": {
             "low": 257,
@@ -1872,7 +1872,7 @@
           },
           "published": {
             "low": 678334,
-            "high": 835000
+            "high": 834390
           },
           "perSqft": {
             "low": 340,
@@ -1908,7 +1908,7 @@
           },
           "published": {
             "low": 268400,
-            "high": 331000
+            "high": 330160
           },
           "perSqft": {
             "low": 112,
@@ -1923,7 +1923,7 @@
           },
           "published": {
             "low": 484000,
-            "high": 596000
+            "high": 595370
           },
           "perSqft": {
             "low": 202,
@@ -1938,7 +1938,7 @@
           },
           "published": {
             "low": 616000,
-            "high": 758000
+            "high": 757720
           },
           "perSqft": {
             "low": 257,
@@ -1953,7 +1953,7 @@
           },
           "published": {
             "low": 814000,
-            "high": 1002000
+            "high": 1001270
           },
           "perSqft": {
             "low": 340,
@@ -1989,7 +1989,7 @@
           },
           "published": {
             "low": 335500,
-            "high": 413000
+            "high": 412700
           },
           "perSqft": {
             "low": 112,
@@ -2004,7 +2004,7 @@
           },
           "published": {
             "low": 605000,
-            "high": 745000
+            "high": 744190
           },
           "perSqft": {
             "low": 202,
@@ -2019,7 +2019,7 @@
           },
           "published": {
             "low": 770000,
-            "high": 948000
+            "high": 947150
           },
           "perSqft": {
             "low": 257,
@@ -2034,7 +2034,7 @@
           },
           "published": {
             "low": 1017500,
-            "high": 1252000
+            "high": 1251570
           },
           "perSqft": {
             "low": 340,
@@ -2072,7 +2072,7 @@
           },
           "published": {
             "low": 50875,
-            "high": 65000
+            "high": 64150
           },
           "perSqft": {
             "low": 255,
@@ -2087,7 +2087,7 @@
           },
           "published": {
             "low": 63709,
-            "high": 81000
+            "high": 80330
           },
           "perSqft": {
             "low": 319,
@@ -2102,7 +2102,7 @@
           },
           "published": {
             "low": 76542,
-            "high": 97000
+            "high": 96490
           },
           "perSqft": {
             "low": 383,
@@ -2117,7 +2117,7 @@
           },
           "published": {
             "low": 94875,
-            "high": 120000
+            "high": 119600
           },
           "perSqft": {
             "low": 475,
@@ -2155,7 +2155,7 @@
           },
           "published": {
             "low": 69209,
-            "high": 88000
+            "high": 87250
           },
           "perSqft": {
             "low": 231,
@@ -2170,7 +2170,7 @@
           },
           "published": {
             "low": 88459,
-            "high": 112000
+            "high": 111490
           },
           "perSqft": {
             "low": 295,
@@ -2185,7 +2185,7 @@
           },
           "published": {
             "low": 107709,
-            "high": 136000
+            "high": 135770
           },
           "perSqft": {
             "low": 360,
@@ -2200,7 +2200,7 @@
           },
           "published": {
             "low": 135209,
-            "high": 171000
+            "high": 170420
           },
           "perSqft": {
             "low": 451,
@@ -2238,7 +2238,7 @@
           },
           "published": {
             "low": 87542,
-            "high": 111000
+            "high": 110350
           },
           "perSqft": {
             "low": 219,
@@ -2253,7 +2253,7 @@
           },
           "published": {
             "low": 113209,
-            "high": 143000
+            "high": 142700
           },
           "perSqft": {
             "low": 284,
@@ -2268,7 +2268,7 @@
           },
           "published": {
             "low": 138875,
-            "high": 176000
+            "high": 175040
           },
           "perSqft": {
             "low": 348,
@@ -2283,7 +2283,7 @@
           },
           "published": {
             "low": 175542,
-            "high": 222000
+            "high": 221230
           },
           "perSqft": {
             "low": 439,
@@ -2331,7 +2331,7 @@
           },
           "published": {
             "low": 197909,
-            "high": 250000
+            "high": 249430
           }
         },
         "high": {
@@ -2342,7 +2342,7 @@
           },
           "published": {
             "low": 241909,
-            "high": 305000
+            "high": 304880
           }
         },
         "luxury": {
@@ -2353,7 +2353,7 @@
           },
           "published": {
             "low": 322575,
-            "high": 407000
+            "high": 406500
           }
         }
       }
@@ -2386,7 +2386,7 @@
           },
           "published": {
             "low": 229992,
-            "high": 290000
+            "high": 289830
           }
         },
         "mid": {
@@ -2397,7 +2397,7 @@
           },
           "published": {
             "low": 313775,
-            "high": 396000
+            "high": 395410
           }
         },
         "high": {
@@ -2408,7 +2408,7 @@
           },
           "published": {
             "low": 409530,
-            "high": 517000
+            "high": 516050
           }
         },
         "luxury": {
@@ -2454,7 +2454,7 @@
           },
           "published": {
             "low": 4807,
-            "high": 5200
+            "high": 5150
           },
           "perSqft": {
             "low": 10,
@@ -2469,7 +2469,7 @@
           },
           "published": {
             "low": 6219,
-            "high": 6700
+            "high": 6670
           },
           "perSqft": {
             "low": 13,
@@ -2484,7 +2484,7 @@
           },
           "published": {
             "low": 7672,
-            "high": 8300
+            "high": 8220
           },
           "perSqft": {
             "low": 16,
@@ -2499,7 +2499,7 @@
           },
           "published": {
             "low": 9610,
-            "high": 11000
+            "high": 10290
           },
           "perSqft": {
             "low": 20,

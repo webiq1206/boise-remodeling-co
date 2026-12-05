@@ -67,7 +67,7 @@ export function tierName(tier: P5Tier): string {
   return entry('kitchen-replace-medium', tier).label;
 }
 
-/** The published range at one finish level: "$58,238 to $63,000". */
+/** The published range at one finish level: "$48,754 to $52,210". */
 export function p5Range(key: P5FigureKey, tier: P5Tier = 'mid'): string {
   const { low, high } = entry(key, tier).published;
   return `${money(low)} to ${money(high)}`;
@@ -100,7 +100,7 @@ export function p5Label(key: P5FigureKey): string {
 
 /**
  * A range with its basis, ready for a sentence:
- * "$48,754 to $53,000 for a medium kitchen (about 150 sq ft) with new cabinets
+ * "$48,754 to $52,210 for a medium kitchen (about 150 sq ft) with new cabinets
  * and finishes in the same layout, at the Signature level".
  */
 export function p5Cite(key: P5FigureKey, tier: P5Tier = 'mid'): string {

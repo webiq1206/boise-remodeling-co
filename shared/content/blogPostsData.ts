@@ -117,7 +117,7 @@ export const WAVE1_COST_CLUSTERS: BlogPostData[] = [
     'Home Addition Cost Boise',
     'Home Addition Cost Boise Treasure Valley',
     'Room addition cost in Boise, Eagle, and Kuna: foundation, structure, permits, and matching existing architecture to your home.',
-    `Our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, before design, engineering, permits and fees.`,
+    `Our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, including design, engineering and permit fees.`,
     ['addition', 'cost', 'eagle', 'kuna'],
   ),
   makeCostCluster(
