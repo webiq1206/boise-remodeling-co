@@ -7,7 +7,7 @@ import { P5_AS_OF, p5Span, p5Range } from './p5Figures';
 const KITCHEN_BASIS = `That is our instant estimate's preliminary range for a medium kitchen of about 150 sq ft with new cabinets and finishes in the same layout, at the Signature level, as of ${P5_AS_OF}.`;
 const BATH_BASIS = `That is our instant estimate's preliminary range for a hall or guest bath remodeled to the studs in the same layout, from the Essential to the Luxury level, as of ${P5_AS_OF}.`;
 const WHOLE_HOME_BASIS = `That is our instant estimate's preliminary range for a 2,000 sq ft whole-home renovation from the Signature to the Premium level, before structural changes, design and permits, as of ${P5_AS_OF}.`;
-const ADDITION_BASIS = `That is our instant estimate's preliminary range for a 300 sq ft room addition from the Essential to the Luxury level, before design, engineering, permits and fees, as of ${P5_AS_OF}.`;
+const ADDITION_BASIS = `That is our instant estimate's preliminary range for a 300 sq ft room addition from the Essential to the Luxury level, including design, engineering and permit fees, as of ${P5_AS_OF}.`;
 const BASEMENT_BASIS = `That is our instant estimate's preliminary range for 800 sq ft of basement from the Essential to the Luxury level, before egress windows, design and permits, as of ${P5_AS_OF}.`;
 
 export interface CityServiceCopy {

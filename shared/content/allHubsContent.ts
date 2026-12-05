@@ -152,7 +152,7 @@ export const ADDITION_PILLAR = buildPillarGuide({
   hubSlug: 'home-additions',
   tags: ['addition', 'adu'],
   quickAnswer:
-    `Our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, before design, engineering, permits and fees - second stories run higher.`,
+    `Our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, including design, engineering and permit fees - second stories run higher.`,
   takeaways: [
     'Feasibility starts with setbacks, soil, and HOA rules.',
     'Roof and exterior tie-ins should be resolved in design.',

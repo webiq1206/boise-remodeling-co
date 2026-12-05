@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import data from '../shared/content/p5PublishedFigures.json';
@@ -36,17 +37,80 @@ test('figures are priced at the labor rate the live estimator bills', () => {
   assert.match(script, /settings: SETTINGS/);
 });
 
-test('published figures are the exact estimator minimum with an upper bound rounded up', () => {
+test('every published range matches the shared estimator to the dollar', () => {
+  // Owner instruction, 4 December 2026 (t2161u). The generator runs
+  // priceEstimate() then customerEstimate() at a Boise address and records
+  // that customer range as `estimator`. The page publishes the same dollars.
+  // Boise Handyman Co and Boise Construction Co do this with no ceiling.
+  const script = readFileSync(path.resolve(import.meta.dirname, '../scripts/pricing/p5-published-figures.mts'), 'utf8');
+  assert.doesNotMatch(script, /roundUp|Math\.ceil\(n \/ step/);
+  assert.match(script, /published: \{ low, high \}/);
+  assert.match(script, /address: ADDRESS/);
+  assert.equal(data.source.rounding.includes('to the dollar'), true);
   assert.ok(Object.keys(FIGURES).length >= 20);
+  const shown = new Set<string>();
   for (const [key, figure] of Object.entries(FIGURES)) {
     for (const [tier, t] of Object.entries(figure.tiers)) {
-      const step = (n: number) => (n >= 10_000 ? 1_000 : 100);
-      assert.ok(t.published.low === t.estimator.low, `${key} ${tier}: low is not below the estimator`);
-      assert.ok(t.published.high >= t.estimator.high, `${key} ${tier}: high is not above the estimator`);
       assert.equal(t.published.low, t.estimator.low, `${key} ${tier} low`);
-      assert.equal(t.published.high, Math.ceil(t.estimator.high / step(t.estimator.high)) * step(t.estimator.high), `${key} ${tier} high`);
+      assert.equal(t.published.high, t.estimator.high, `${key} ${tier} high`);
+      assert.equal(Number.isInteger(t.published.low) && Number.isInteger(t.published.high), true, `${key} ${tier}`);
+      shown.add(`${money(t.estimator.low)} to ${money(t.estimator.high)}`);
     }
   }
+  const text = publishedText();
+  const missing: string[] = [];
+  for (const range of [
+    'kitchen-replace-medium',
+    'bath-hall-full',
+    'basement-800',
+    'whole-home-2000',
+    'addition-room-300',
+  ]) {
+    const mid = FIGURES[range].tiers.mid;
+    const exact = `${money(mid.estimator.low)} to ${money(mid.estimator.high)}`;
+    if (!text.includes(exact)) missing.push(`${range} ${exact}`);
+  }
+  assert.deepEqual(missing, [], 'a page figure does not show the estimator range');
+  assert.equal(shown.has('$48,754 to $52,210'), true, 'medium Signature kitchen');
+  assert.equal(text.includes('$48,754 to $53,000'), false);
+  assert.equal(text.includes('$22,728 to $25,000'), false);
+
+  // Recompute every case with priceEstimate() and customerEstimate() when the
+  // shared estimator checkout is present (the same run as pricing:p5-figures:check).
+  const root = path.resolve(import.meta.dirname, '..');
+  const candidates = [process.env.P5_HOME_CO, path.resolve(root, '..', 'p5-home-co')].filter((dir): dir is string => Boolean(dir));
+  const checkout = candidates.find((dir) => existsSync(path.join(dir, 'app/lib/estimator/price.ts')));
+  if (checkout) {
+    execFileSync('node', ['--experimental-strip-types', '--no-warnings', 'scripts/pricing/p5-published-figures.mts', '--check'], {
+      cwd: root,
+      env: { ...process.env, P5_HOME_CO: checkout },
+      stdio: 'pipe',
+    });
+  }
+});
+
+test('the phrase before design, engineering, permits no longer appears', () => {
+  const root = path.resolve(import.meta.dirname, '..');
+  const files = [
+    ...sourceFiles(path.join(root, 'shared')),
+    ...sourceFiles(path.join(root, 'app')).filter((f) => !f.includes(`${path.sep}api${path.sep}`) && !f.includes(`${path.sep}admin`)),
+    ...sourceFiles(path.join(root, 'components')),
+    path.join(root, 'public/llms.txt'),
+    path.join(root, 'public/llms-full.txt'),
+  ];
+  const found: string[] = [];
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8');
+    if (/before design, engineering, permits/i.test(text)) found.push(path.relative(root, file));
+  }
+  assert.deepEqual(found, []);
+  const pages = publishedText();
+  assert.equal(/before design, engineering, permits/i.test(pages), false);
+  assert.match(pages, /design, engineering and permit fees/);
+  for (const city of ['boise', 'caldwell', 'eagle', 'kuna', 'meridian', 'middleton', 'nampa', 'star']) {
+    assert.equal(CITY_SERVICE_COPY[`room-addition/${city}`].faqs.some((faq) => /design, engineering and permit fees/.test(faq.answer)), true, city);
+  }
+  assert.match(JSON.stringify(SERVICE_SEO_CONTENT['room-addition']), /design, engineering and permit fees/);
 });
 
 // Every "$A to $B" style range in the published copy must be one the JSON

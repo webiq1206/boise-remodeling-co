@@ -131,7 +131,7 @@ export const ROOM_ADDITION_PAGE: OwnershipPage = {
       heading: 'Bump-outs and conversions we build',
       paragraphs: [
         'Extending a kitchen or bathroom a few feet is the most economical way to gain space, sometimes cantilevered to avoid a full foundation. A great room or kitchen bump-out opens a cramped floor plan, and converting existing space such as a garage or basement is the most affordable way to add a bedroom. A legal bedroom needs egress, a window, a minimum size and usually a closet.',
-        `As of ${P5_AS_OF}, our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, before design, engineering, permits and fees, and ${p5Range('addition-room-200', 'builder')} for a 200 sq ft room at Essential. These are preliminary ranges, not bids; we confirm yours in a written scope after the free in-home visit.`,
+        `As of ${P5_AS_OF}, our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, including design, engineering and permit fees, and ${p5Range('addition-room-200', 'builder')} for a 200 sq ft room at Essential. These are preliminary ranges, not bids; we confirm yours in a written scope after the free in-home visit.`,
       ],
       links: [
         { label: 'Boise home addition costs (2026)', href: '/blog/home-addition-cost-boise' },
@@ -166,7 +166,7 @@ export const ROOM_ADDITION_PAGE: OwnershipPage = {
     {
       question: 'How much does a room addition cost in Boise?',
       answer:
-        `Our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, before design, engineering, permits and fees. A primary suite addition shows ${p5Range('addition-suite')} at the Signature level, and smaller rooms sit lower.`,
+        `Our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, including design, engineering and permit fees. A primary suite addition shows ${p5Range('addition-suite')} at the Signature level, and smaller rooms sit lower.`,
     },
     {
       question: 'Can I stay in my home during an addition?',

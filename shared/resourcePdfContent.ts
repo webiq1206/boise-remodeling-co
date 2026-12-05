@@ -41,7 +41,7 @@ export const BUDGET_WORKSHEET_BLOCKS: PdfBlock[] = [
   },
   {
     type: 'paragraph',
-    text: 'Preliminary ranges from our instant estimate at boiseremodeling.co/instant-estimate, from the Essential to the Luxury finish level. Whole-home, addition and basement ranges leave out design and permits; the kitchen leaves out appliances. ADU conversions, decks and aging-in-place work are priced after a free visit.',
+    text: 'Preliminary ranges from our instant estimate at boiseremodeling.co/instant-estimate, from the Essential to the Luxury finish level. Whole-home and basement ranges leave out design and permits. An addition range includes design, engineering and permit fees. The kitchen leaves out appliances. ADU conversions, decks and aging-in-place work are priced after a free visit.',
   },
   { type: 'heading', text: '3. Budget line items (separate buckets)' },
   {

@@ -166,7 +166,7 @@ const additionExtra: ContentSection[] = [
   {
     h2: 'Room addition cost ranges in the Treasure Valley',
     paragraphs: [
-      `For a 300 sq ft room addition, our instant estimate shows ${p5Span('addition-room-300')} from Essential to Luxury, including foundation, framing, MEP and finish but not design, engineering, permits or fees. A second-story addition shows ${p5Span('addition-second')}.`,
+      `For a 300 sq ft room addition, our instant estimate shows ${p5Span('addition-room-300')} from Essential to Luxury, including foundation, framing, MEP, finish, design, engineering and permit fees. A second-story addition shows ${p5Span('addition-second')}.`,
     ],
   },
   {
@@ -355,7 +355,7 @@ export const COST_CLUSTER_CONTENT: Record<
   'home-addition-cost-boise': {
     html: buildSectionsHtml(clusterSections('home addition cost', additionExtra)),
     quickAnswer:
-      `Our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, before design, engineering, permits and fees, as of ${P5_AS_OF} - with second stories higher.`,
+      `Our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, including design, engineering and permit fees, as of ${P5_AS_OF} - with second stories higher.`,
     takeaways: [
       'Site and foundation conditions move price early.',
       'HOA review adds time in many Eagle neighborhoods.',

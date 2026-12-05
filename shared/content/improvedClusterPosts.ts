@@ -199,7 +199,7 @@ export const IMPROVED_CLUSTER_POSTS: Record<string, ImprovedClusterPost> = {
       {
         h2: 'What an addition costs to plan',
         paragraphs: [
-          `As of ${P5_AS_OF}, our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, before design, engineering, permits and fees. A primary suite addition shows ${p5Span('addition-suite')} and a second-story addition ${p5Span('addition-second')}. These are preliminary ranges, not bids: foundation, roof tie-in and whether plumbing is included drive the number.`,
+          `As of ${P5_AS_OF}, our instant estimate shows ${p5Span('addition-room-300')} for a 300 sq ft room addition from Essential to Luxury, including design, engineering and permit fees. A primary suite addition shows ${p5Span('addition-suite')} and a second-story addition ${p5Span('addition-second')}. These are preliminary ranges, not bids: foundation, roof tie-in and whether plumbing is included drive the number.`,
         ],
       },
       {
