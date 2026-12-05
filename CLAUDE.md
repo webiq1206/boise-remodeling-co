@@ -1180,3 +1180,13 @@ line by line (`components/P5CostEditor.tsx`) instead of as raw text.
   edit it here; run the script again when the app blocks change there. Every
   rule is scoped to that wrapper, so no other page on this site changes.
 * The cost fields keep `data-clarity-mask="true"`.
+
+## Shared estimator files stay in step with p5-home-co (owner, 5 December 2026)
+
+Owner: "All of them have to be in sync ... Everything has to run off the P5 cost book." This overrides every older note in this file that says shared files "were copied on their own, not by a full sync".
+
+* The shared estimator (`lib/p5`, the `P5*` components, `app/api/p5-estimator`, `app/admin/p5-estimators/page.tsx`, the `tests/p5-*` and `scripts/p5-*` files named in `lib/p5/shared-manifest.json`) is published from p5-home-co with a FULL sync: `node scripts/p5-sync.mjs --all` there. Never edit one of those files here, and never copy a few on their own.
+* A shared change in p5-home-co is not finished until this site has the same files, is merged and is republished. From p5-home-co, `node scripts/p5-sync.mjs --all --dry` must print "0 copied" for this site.
+* Two files here are this site's own and must follow a shared change by hand, because the shared code calls them: `lib/p5/intakeDeliveryRuntime.ts` (exports `processIntakeDeliveries(limit, options)` and `deliverSavedIntake()`) and `lib/googleAdsConversion.ts` (`trackGoogleAdsLeadConversion(context, key, { accepted })`: a project request counts as a lead only when it was accepted). `npx tsc --noEmit -p .` shows what is missing after a sync.
+* A project request named "[QA]" is delivered like any other (team email, P5 lead, HubSpot deal, the marker kept on the name) so a test can be found and deleted. Only the customer confirmation to `@example.invalid` is skipped.
+* Every price this site can show comes from the P5 cost book: the instant estimator framed from p5homeco.com, and the shared document estimator on the release fetched from p5homeco.com. Nothing else here computes a price.

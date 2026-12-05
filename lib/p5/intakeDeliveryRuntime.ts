@@ -6,9 +6,8 @@ import {ESTIMATOR_BRAND} from './brand.ts';
 import {intakeSite} from './intakePolicy.ts';
 import {intakeDeliveryWorker,type IntakeTransport} from './intakeDelivery.ts';
 import {INTAKE_RUNTIME_PROOF} from './intakeDeliveryPolicy.ts';
-import {suppressSyntheticEstimateNotifications} from './estimatorNotifications.ts';
 import {qaOperationContext} from './qaOperationContext.ts';
-import {p5LeadIntakeTransport} from './p5LeadIntake.ts';
+import {crmDeliveryEnabled,p5LeadIntakeTransport} from './p5LeadIntake.ts';
 
 /**
  * How a saved project request leaves boiseremodeling.co. Existing adapters only: configuration
@@ -26,7 +25,7 @@ import {p5LeadIntakeTransport} from './p5LeadIntake.ts';
  *   - On only while `P5_CRM_DELIVERY` is `on` (`crm-disabled` otherwise), and only for requests
  *     saved since the lead system began taking them (`PROJECT_REQUEST_LEADS_SINCE` there;
  *     `P5_REQUEST_LEADS_SINCE`, an ISO moment, brings older ones in on purpose).
- *   - A synthetic QA request is never posted, and a failed post is retried with the same id, so
+ *   - A [QA] request is delivered like any other (only the customer confirmation to a reserved test mailbox is skipped), and a failed post is retried with the same id, so
  *     P5 keeps one lead.
  *
  * The canonical review receiver (canonicalReview*.ts) is not used here. It stays in the
@@ -41,11 +40,23 @@ export async function runtimeIntakeTransports():Promise<Record<'customer'|'team'
   send:async envelope=>{if(!envelope.email)throw new Error('payload-review');const {sendEmail}=await import('./deliveryAdapter.ts');return sendEmail({...envelope.email,attachments:envelope.email.attachments.map(f=>({filename:f.filename,content:Buffer.from(f.base64,'base64'),contentType:f.contentType})),key:envelope.key});},
  };
  // No credential: the P5 lead intake is public, and the post names this request by its lead key.
- const crm=p5LeadIntakeTransport({enabled:process.env.P5_CRM_DELIVERY==='on',since:process.env.P5_REQUEST_LEADS_SINCE});
+ const crm=p5LeadIntakeTransport({enabled:crmDeliveryEnabled(),since:process.env.P5_REQUEST_LEADS_SINCE});
  return {customer:email,team:email,crm};
 }
-export async function processIntakeDeliveries(limit=2){
+export async function processIntakeDeliveries(limit=2,options?:{budgetMs?:number;timeoutMs?:number}){
  if(qaOperationContext())return {processed:0};
  const site=intakeSite(ESTIMATOR_BRAND.id);if(!site)return {processed:0};
- return intakeDeliveryWorker({query,site,transports:await runtimeIntakeTransports(),suppressed:suppressSyntheticEstimateNotifications}).run(limit);
+ return intakeDeliveryWorker({query,site,transports:await runtimeIntakeTransports(),budgetMs:options?.budgetMs,timeoutMs:options?.timeoutMs}).run(limit);
+}
+/** How long the save request itself may spend delivering before the background driver takes over. */
+export const INTAKE_INLINE_BUDGET_MS=8_000;
+/**
+ * Deliver during the save, then keep the self-triggered driver as the fallback.
+ * A channel that finished is not sent again. A channel this pass did not start stays pending for the driver.
+ */
+export async function deliverSavedIntake():Promise<void>{
+ try{await processIntakeDeliveries(3,{budgetMs:INTAKE_INLINE_BUDGET_MS,timeoutMs:7_000});}
+ catch(error){console.error(`[p5-intake] inline delivery stopped: ${error instanceof Error?error.message:error}`);}
+ const {kickDriver}=await import('./estimateDriver.ts');
+ kickDriver('intake-saved');
 }

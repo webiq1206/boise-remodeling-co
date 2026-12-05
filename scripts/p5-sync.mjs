@@ -24,7 +24,7 @@ const SIBLINGS=['boise-remodeling-co','boise-construction-co','boise-handyman-co
 function siblingPath(name){const candidates=[name,name.split('-').map(part=>part[0].toUpperCase()+part.slice(1)).join('-')].map(dir=>path.resolve(root,'..',dir));return candidates.find(dir=>existsSync(dir))||candidates[0];}
 
 /** Files each brand owns. They are never copied, never listed in the manifest and never retired. */
-export const BRAND_OWNED=['lib/p5/brand.ts','lib/p5/deliveryAdapter.ts','lib/p5/intakeDeliveryRuntime.ts','lib/p5/intakeCrmValidation.ts','tests/p5-intake-local-crm.test.ts','lib/p5/database.ts','lib/p5/adminAuth.ts','lib/p5/progress.ts','lib/p5/projectIntent.ts','lib/p5/typedAlternatives.ts','lib/p5/crmRecords.ts','lib/p5/shared-manifest.json',
+export const BRAND_OWNED=['lib/p5/brand.ts','lib/p5/deliveryAdapter.ts','lib/p5/intakeDeliveryRuntime.ts','lib/p5/intakeCrmValidation.ts','lib/p5/brandEmail.ts','tests/p5-intake-local-crm.test.ts','lib/p5/database.ts','lib/p5/adminAuth.ts','lib/p5/progress.ts','lib/p5/projectIntent.ts','lib/p5/typedAlternatives.ts','lib/p5/crmRecords.ts','lib/p5/shared-manifest.json',
   // Database preservation tooling and the pricing recovery harness follow each site's own schema and document service.
   'scripts/p5-schema-statements.mjs','scripts/p5-prepare-database.mjs','tests/p5-database-safety.test.mjs','scripts/test-p5-pricing-recovery.mts'];
 /** Modules that exist only in p5-home-co: its QA continuation service, the document service and
@@ -32,6 +32,8 @@ export const BRAND_OWNED=['lib/p5/brand.ts','lib/p5/deliveryAdapter.ts','lib/p5/
 export const P5_ONLY=[
   // P5 Ads destination and live-host contract are site-specific.
   'tests/p5-google-ads-conversion.test.ts',
+  // These read this site's own privacy page.
+  'tests/p5-privacy-ads-disclosure.test.ts','tests/p5-privacy-section-5.test.ts',
   // P5 marketing search tests import P5 app identity, quote services and sitemap.
   'tests/p5-search-phase1.test.ts','lib/p5/canonicalReviewHttp.ts','lib/p5/canonicalReviewHubspot.ts','lib/p5/canonicalReviewStore.ts','tests/p5-canonical-receiver.test.ts','lib/p5/qaContinuation.ts','lib/p5/qaContinuationEndpoint.ts','lib/p5/qaOrigin.ts','lib/p5/qaSavedEstimate.ts','lib/p5/qaSavedEstimateEndpoint.ts','lib/p5/qaSavedReadingEndpoint.ts',
   'components/P5QaContinuation.tsx','components/P5QaSavedEstimate.tsx','components/P5QaSavedReading.tsx',
@@ -41,8 +43,10 @@ export const P5_ONLY=[
   'tests/p5-project-local-pages.test.ts','tests/p5-project-page-evidence.test.ts','tests/p5-project-record.test.ts','tests/p5-project-source-contract.test.ts',
   // The pricing ledger is active by default on P5 alone, and saved-analysis reuse is a P5 path.
   'tests/p5-pricing-production-errors.test.ts','tests/p5-saved-analysis-handler.test.ts',
+  // Reads this site's admin stylesheet to write the brand sites' copy of the app blocks.
+  'scripts/p5-admin-app-css.mjs',
   // Prices the guided estimator and the scope platform, which exist only in this repo.
-  'tests/p5-cost-book-v2-calculators.test.ts'];
+  'tests/p5-cost-book-v2-calculators.test.ts','tests/p5-net-pricing-policy.test.ts'];
 /** Site modules every brand provides at the same path, so shared files may import them. */
 const SITE_MODULES=['lib/googleAdsConversion.ts','lib/brand-page-metadata.ts'];
 /** Shared files a brand may be missing on purpose (never deleted, never required). */
