@@ -150,8 +150,8 @@ test('the video hero preserves the family template copy, action and sourced proo
   assert.match(html, /Written scope before any price/);
   assert.match(html, /One-year workmanship warranty/);
   assert.doesNotMatch(html, /two-year|2-year|two years/i);
-  const kitchen = SERVICES.find((service) => service.slug === 'kitchen-remodel');
-  assert.match(html, new RegExp(`Kitchen remodels planning from \\${kitchen?.planningFrom}`));
+  assert.match(html, /Kitchen remodels: see your price range in minutes/);
+  assert.doesNotMatch(html, /planning from\s+\$/i);
 });
 
 // The approved poster stays in server HTML, with no optimizer or video request

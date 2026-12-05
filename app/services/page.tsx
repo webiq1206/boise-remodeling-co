@@ -15,6 +15,7 @@ import { getBaseUrl } from '@/lib/seo';
 import { servicePath } from '@/lib/seo-routes';
 import { CITY_HERO_IMAGES } from '@/shared/cityServiceImages';
 import { SERVICE_AREA_CITIES,SERVICES } from '@/shared/contentData';
+import { liveCopy, shownFrom } from '@/server/publishedRanges';
 import { CTA_PRIMARY,CTA_SECONDARY } from '@/shared/ctaCopy';
 import { contentImageAlt } from '@/shared/contentImageAlt';
 import { distinctHeroImage } from '@/shared/landingImages';
@@ -55,7 +56,7 @@ const SERVICES_HERO = distinctHeroImage(
   ['/images/blog/whole-home-remodel-cost-boise.webp'],
 );
 
-export default function ServicesIndexPage() {
+export default async function ServicesIndexPage() {
   const base = getBaseUrl().replace(/\/$/, '');
 
   const breadcrumbSchema = generateBreadcrumbSchema([
@@ -97,7 +98,7 @@ export default function ServicesIndexPage() {
       </InteriorHero>
 
       {/* Approved photo-led service directory. */}
-      <section className="interior-service-grid" aria-label="All services">{SERVICES.map(service=><Link className="interior-service-card" href={servicePath(service.slug)} key={service.slug}><img src={getServiceBackground(service.slug)} alt={contentImageAlt(getServiceBackground(service.slug))} width={900} height={675} loading="lazy"/><div><h2>{toSentenceCase(service.name)}</h2><ArrowRight size={18} aria-hidden="true"/></div><p>{service.shortDescription}</p><p className="interior-price">{service.planningFrom ? `Planning from ${service.planningFrom}` : 'Priced after a free in-home visit'}</p></Link>)}</section>
+      <section className="interior-service-grid" aria-label="All services">{(await liveCopy(SERVICES)).map(service=>{ const from = shownFrom(service.planningFrom); return <Link className="interior-service-card" href={servicePath(service.slug)} key={service.slug}><img src={getServiceBackground(service.slug)} alt={contentImageAlt(getServiceBackground(service.slug))} width={900} height={675} loading="lazy"/><div><h2>{toSentenceCase(service.name)}</h2><ArrowRight size={18} aria-hidden="true"/></div><p>{service.shortDescription}</p><p className="interior-price">{from ? `Planning from ${from}` : 'Priced after a free in-home visit'}</p></Link>; })}</section>
 
       <EstimatePromptBand
         title={

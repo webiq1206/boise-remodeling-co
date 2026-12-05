@@ -1,5 +1,5 @@
 import type { BlogPostData } from '../../blogContent';
-import { P5_AS_OF, p5Low, p5PerSqft, p5Range, p5Span } from '../p5Figures';
+import { P5_AS_OF, p5PerSqft, p5Range, p5Span } from '../p5Figures';
 
 /**
  * Bespoke, comprehensive replacement for the thin factory cost cluster.
@@ -38,7 +38,7 @@ export const kitchenRemodelCostBoise: BlogPostData = {
   quickAnswer:
     `As of ${P5_AS_OF}, our instant estimate shows a preliminary range of ${p5Range('kitchen-replace-medium')} for a medium Boise kitchen (about 150 sq ft) with new cabinets and finishes in the same layout, at the Signature level, and ${p5Span('kitchen-replace-medium')} from Essential to Luxury. A refresh of that kitchen shows ${p5Range('kitchen-refresh-medium')} at Signature, and a large kitchen (about 250 sq ft) in a new layout with an island shows ${p5Range('kitchen-redesign-large')}. Layout changes, cabinetry and finish level move the number more than square footage.`,
   keyTakeaways: [
-    `A medium kitchen with new cabinets in the same layout shows ${p5Span('kitchen-replace-medium')} from Essential to Luxury in our instant estimate; a small kitchen refresh starts at ${p5Low('kitchen-refresh-small', 'builder')}.`,
+    `A medium kitchen with new cabinets in the same layout shows ${p5Span('kitchen-replace-medium')} from Essential to Luxury in our instant estimate.`,
     'Cabinetry is the biggest single line item (30-40% of the budget), followed by labor and countertops.',
     'Layout and structural changes - moving plumbing, removing walls - drive cost more than size alone.',
     'Ada and Canyon County permits are required when you change layout, plumbing, gas, or electrical.',
@@ -67,7 +67,7 @@ export const kitchenRemodelCostBoise: BlogPostData = {
     {
       question: 'How much does a 10x10 kitchen remodel cost?',
       answer:
-        `A 10x10 kitchen is about 100 square feet. Our instant estimate shows ${p5Range('kitchen-replace-small')} for a small kitchen of that size with new cabinets and finishes in the same layout, at the Signature level, and ${p5Range('kitchen-refresh-small')} for a refresh. Adding an island, moving plumbing, or choosing a higher finish level pushes it higher.`,
+        `A 10x10 kitchen is about 100 square feet. Our instant estimate shows ${p5Range('kitchen-replace-small')} for a small kitchen of that size with new cabinets and finishes in the same layout, at the Signature level. Adding an island, moving plumbing, or choosing a higher finish level pushes it higher.`,
     },
     {
       question: 'Do I need a permit to remodel my kitchen in Boise?',

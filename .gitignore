@@ -16,6 +16,10 @@ playwright-report
 .env.local
 .env.production
 
+# Verified pricing-release snapshot used to regenerate published figures.
+# It holds the internal cost book. Never commit it.
+scripts/pricing/.release-snapshot.json
+
 # assets not meant for git
 attached_assets
 .uploads

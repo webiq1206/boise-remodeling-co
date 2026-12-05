@@ -6,18 +6,22 @@ import { SERVICE_SEO_CONTENT } from '../shared/seoContent.ts';
 // price, and prices are the owner's to set. Every figure in both comes from the
 // P5 instant estimator (shared/content/p5PublishedFigures.json, owner,
 // 20 November 2026); tests/p5-published-figures.test.ts checks that side.
-test('every cost tier figure is already in that service cost copy', () => {
+test('every cost tier figure is already in that service cost copy', async () => {
+  const ranges = await import('../server/publishedRanges.ts');
+  const release = (await ranges.loadActiveRelease()) ?? ranges.compiledCatalogForParity();
+  const book = ranges.figuresForRelease(release);
   let tiered = 0;
   for (const [slug, content] of Object.entries(SERVICE_SEO_CONTENT)) {
     if (!content.costTiers) continue;
     tiered++;
     assert.ok(content.costGuidance, `${slug} has tiers but no cost copy`);
-    const copy = content.costGuidance.paragraphs.join(' ');
+    const copy = ranges.materializeFigures(content.costGuidance.paragraphs.join(' '), book);
     assert.ok(content.costTiers.length >= 2 && content.costTiers.length <= 3, `${slug}: two or three tiers fill a row`);
     for (const tier of content.costTiers) {
-      const figures = tier.range.match(/\$[\d,]+/g) ?? [];
-      assert.ok(figures.length > 0, `${slug}: "${tier.label}" names no figure`);
-      for (const figure of figures) assert.ok(copy.includes(figure), `${slug}: ${figure} is not in the cost copy`);
+      assert.match(tier.range, /\{\{p5:/, `${slug}: "${tier.label}" is not an estimator figure`);
+      const shown = ranges.materializeFigures(tier.range, book);
+      assert.equal(shown.includes('{{p5:'), false, slug);
+      assert.ok(copy.includes(shown), `${slug}: ${tier.label} is not in the cost copy`);
       assert.ok(!/\$/.test(tier.note ?? ''), `${slug}: a tier note carries no figure`);
     }
   }

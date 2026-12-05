@@ -25,6 +25,7 @@ import {
   BATHROOM_NEAR_ME_TIMELINE,
 } from '@/shared/content/bathroomNearMePage';
 import { SERVICE_SEO_CONTENT } from '@/shared/seoContent';
+import { liveCopy, shownFrom } from '@/server/publishedRanges';
 import { ADU_CONVERSION_PAGE, ROOM_ADDITION_PAGE } from '@/shared/content/serviceOwnership';
 import { getServiceImageSet } from '@/shared/serviceBackgrounds';
 import { notFound } from 'next/navigation';
@@ -168,14 +169,27 @@ export default async function ServicePage(props: { params: Promise<{ slug: strin
       )
     : sections;
 
+  const view = await liveCopy({
+    overview,
+    faqs,
+    sections: linkedSections,
+    planningFrom: ownership || isBathroomNearMe ? undefined : service.planningFrom,
+    answer: content.answer,
+    benefits: content.benefits,
+    inclusions: ownership?.inclusions ?? content.inclusions,
+    timeline: ownership?.timeline ?? (isBathroomNearMe ? BATHROOM_NEAR_ME_TIMELINE : content.timeline),
+    processSteps: isBathroomNearMe ? BATHROOM_NEAR_ME_PROCESS : content.processSteps,
+  });
+  const planningFrom = shownFrom(view.planningFrom);
+
   const schemas = [
     landingBreadcrumbs([
       { name: 'Home', url: '/' },
       { name: 'Services', url: '/services' },
       { name: crumbName, url: path },
     ]),
-    landingServiceSchema(content.noun ? toSentenceCase(content.noun) : service.name, overview),
-    landingFAQSchema(faqs),
+    landingServiceSchema(content.noun ? toSentenceCase(content.noun) : service.name, view.overview),
+    landingFAQSchema(view.faqs),
     generateSpeakableSchema({ path, name: content.headline }),
   ];
 
@@ -184,32 +198,32 @@ export default async function ServicePage(props: { params: Promise<{ slug: strin
       <JsonLd data={schemas} />
       <LandingPageTemplate
         h1={content.headline}
-        speakableSummary={overview}
-        overview={overview}
+        speakableSummary={view.overview}
+        overview={view.overview}
         heroImageUrl={heroImageUrl}
         heroImageAlt={ownership?.images?.heroAlt ?? SERVICE_SCENES[service.slug]?.alt}
         breatherImageUrl={ownership?.images?.breather ?? images.breather}
         processImageUrl={images.process}
         manifestPath={path}
-        planningFrom={ownership ? undefined : isBathroomNearMe ? undefined : service.planningFrom}
-        planningFromBasis={service.planningFromBasis}
+        planningFrom={planningFrom}
+        planningFromBasis={planningFrom ? service.planningFromBasis : undefined}
         breadcrumbs={[
           { name: 'Home', href: '/' },
           { name: 'Services', href: '/services' },
           { name: crumbName },
         ]}
-        benefits={content.benefits}
-        inclusions={ownership?.inclusions ?? content.inclusions}
-        timeline={ownership?.timeline ?? (isBathroomNearMe ? BATHROOM_NEAR_ME_TIMELINE : content.timeline)}
-        processSteps={isBathroomNearMe ? BATHROOM_NEAR_ME_PROCESS : content.processSteps}
-        sections={linkedSections}
+        benefits={view.benefits}
+        inclusions={view.inclusions}
+        timeline={view.timeline}
+        processSteps={view.processSteps}
+        sections={view.sections}
         featuredProject={featuredProject}
         serviceSlug={ownership ? undefined : service.slug}
         imageSubject={service.slug}
         showEstimatePrompt
-        faqs={faqs}
+        faqs={view.faqs}
         subject={{ noun: content.noun ?? serviceLC }}
-        answer={content.answer}
+        answer={view.answer}
         related={{ variant: 'service', serviceSlug: service.slug }}
       />
     </></InteriorPage>

@@ -163,6 +163,15 @@ test("any tel or sms tap fires outside admin and portal, including a forwarding 
 
 test("Clarity masks the form containers and Meta autoconfig is off before init", () => {
   const root = new URL("../", import.meta.url);
+  // Shared estimator files are copied byte-for-byte from p5-home-co. That copy
+  // does not repeat the attribute. The site script stamps form, input, textarea
+  // and select before Clarity records, which is what covers those files.
+  const shared = new Set(
+    Object.keys(JSON.parse(readFileSync(new URL("../lib/p5/shared-manifest.json", import.meta.url), "utf8")).files as Record<string, string>),
+  );
+  const maskScript = readFileSync(new URL("../lib/clarityMask.ts", import.meta.url), "utf8");
+  assert.match(maskScript, /form,input,textarea,select/);
+  assert.match(readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8"), /clarityFieldMaskScript\(\)/);
   const files = [
     "components/ConsultationForm.tsx",
     "components/P5Estimator.tsx",
@@ -194,16 +203,12 @@ test("Clarity masks the form containers and Meta autoconfig is off before init",
     "app/admin/p5-estimators/page.tsx",
   ];
   for (const file of files) {
+    if (shared.has(file)) continue;
     const source = readFileSync(new URL(file, root), "utf8");
     assert.match(source, /data-clarity-mask="[Tt]rue"/, file);
   }
   const consult = readFileSync(new URL("components/ConsultationForm.tsx", root), "utf8");
   assert.match(consult, /<form\s+data-clarity-mask="true"/);
-  const estimator = readFileSync(new URL("components/P5Estimator.tsx", root), "utf8");
-  assert.match(estimator, /<form id=\{formId\}[^>]*data-clarity-mask="true"/);
-  assert.match(estimator, /styles\.composer\} data-clarity-mask="true"/);
-  const waitEmail = readFileSync(new URL("components/P5ProcessingStatus.tsx", root), "utf8");
-  assert.match(waitEmail, /styles\.waitEmail\} data-clarity-mask="true"/);
   const pixel = readFileSync(new URL("components/MetaPixel.tsx", root), "utf8");
   const setAt = pixel.indexOf("fbq('set','autoConfig',false,'${META_PIXEL_ID}');");
   const initAt = pixel.indexOf("fbq('init','${META_PIXEL_ID}');");

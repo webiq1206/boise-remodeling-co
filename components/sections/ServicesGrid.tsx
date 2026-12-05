@@ -9,6 +9,7 @@ import { SERVICES } from "@/shared/contentData";
 import { servicePath } from "@/lib/seo-routes";
 import { CTA_SECONDARY } from "@/shared/ctaCopy";
 import { getServiceBackground } from "@/shared/serviceBackgrounds";
+import { liveCopy, shownFrom } from "@/server/publishedRanges";
 
 /**
  * Services.
@@ -31,10 +32,11 @@ import { getServiceBackground } from "@/shared/serviceBackgrounds";
  * Deliberately no client JavaScript: the hover states are CSS, so this stays a
  * server component and the section costs nothing on the wire.
  */
-export function ServicesGrid() {
+export async function ServicesGrid() {
   // Homepage shows the primary services; secondary ones (basement, outdoor,
   // aging-in-place) live on their own pages and the full /services hub.
-  const primary = SERVICES.filter((s) => !s.secondary);
+  const priced = (await liveCopy(SERVICES)).map((service) => ({ ...service, planningFrom: shownFrom(service.planningFrom) }));
+  const primary = priced.filter((s) => !s.secondary);
   const [lead, ...rest] = primary;
 
   return (

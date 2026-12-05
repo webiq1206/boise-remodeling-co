@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import data from '../shared/content/p5PublishedFigures.json';
-import { allPublishedRanges, money, moneyShort } from '../shared/content/p5Figures.ts';
+import { money, p5Low } from '../shared/content/p5Figures.ts';
+import { BUDGET_EXAMPLE_SOFT, type P5FigureKey, type P5Tier } from '../shared/content/publishedFigureCases.ts';
 import { SERVICE_SEO_CONTENT } from '../shared/seoContent.ts';
 import { CITY_SERVICE_COPY } from '../shared/content/cityServiceCopy.ts';
 import { ALL_BLOG_POSTS } from '../shared/content/allBlogPosts.ts';
@@ -14,78 +14,104 @@ import { getHubPillarFaqs } from '../shared/content/hubFaqs.ts';
 import { SERVICES } from '../shared/contentData.ts';
 import { GBP_POSTS_STARTER, GBP_PRODUCTS, GBP_QA_SEED, GBP_SERVICES } from '../shared/gbpProfile.ts';
 import { BUDGET_WORKSHEET_BLOCKS } from '../shared/resourcePdfContent.ts';
+import { howToBudgetRemodelBoise } from '../shared/content/wave2/how-to-budget-remodel-boise.ts';
 
 // Owner, 20 November 2026: "We should always base everything off of the
 // engine as long as you're getting the actual numbers from the engine/cost
-// book. I do not want to mislead people." Every published project price on
-// this site comes from the P5 instant estimator through
-// shared/content/p5PublishedFigures.json (scripts/pricing/p5-published-figures.mts).
-// This test pins the copy to that file so the two cannot drift.
+// book. I do not want to mislead people." A page names a case. The dollars
+// are filled at request time from priceEstimate and the customer view.
+// The comparison below uses whatever release this process can price, and
+// asserts equality with the engine. It does not store a dollar or a digest.
 
-type Range = { low: number; high: number };
-type Tier = { estimator: Range; published: Range; perSqft?: Range };
-const FIGURES = data.figures as unknown as Record<string, { tiers: Record<string, Tier> }>;
-const TIER_ORDER = data.tierOrder as string[];
-
-test('figures are priced at the labor rate the live estimator bills', () => {
-  // Owner, 20 November 2026: the live estimator bills labor at $120 an hour
-  // (the code default is $125). The rate is an input of the generator.
-  assert.equal(data.source.laborRate, 125);
-  assert.equal(data.source.laborRateNote, 'P5 standard labor $125/h, 24 November 2026');
-  const script = readFileSync(path.resolve(import.meta.dirname, '../scripts/pricing/p5-published-figures.mts'), 'utf8');
-  assert.match(script, /const LABOR_RATE = 125;/);
-  assert.match(script, /settings: SETTINGS/);
+test('page figures are priced from the customer estimator, not a stored release', () => {
+  const root = path.resolve(import.meta.dirname, '..');
+  const pricer = readFileSync(path.join(root, 'server/publishedRanges.ts'), 'utf8');
+  assert.match(pricer, /priceEstimate/);
+  assert.match(pricer, /customerEstimate/);
+  assert.match(pricer, /runWithPricing/);
+  assert.match(pricer, /live\.source === 'published' \|\| live\.source === 'fetched' \|\| live\.source === 'cached'/);
+  assert.match(pricer, /money\(range\.high\)/);
+  assert.doesNotMatch(pricer, /1000 \* 1000|ceil\([^)]*\/\s*1000\)/);
+  assert.equal(existsSync(path.join(root, 'shared/content/p5PublishedFigures.json')), false);
+  const kitchen = JSON.stringify(SERVICE_SEO_CONTENT['kitchen-remodel']);
+  assert.match(kitchen, /\{\{p5:cite:kitchen-replace-medium:mid\}\}/);
+  assert.doesNotMatch(kitchen, /\$\d[\d,]* to \$/);
 });
 
-test('every published range matches the shared estimator to the dollar', () => {
-  // Owner instruction, 4 December 2026 (t2161u). The generator runs
-  // priceEstimate() then customerEstimate() at a Boise address and records
-  // that customer range as `estimator`. The page publishes the same dollars.
-  // Boise Handyman Co and Boise Construction Co do this with no ceiling.
-  const script = readFileSync(path.resolve(import.meta.dirname, '../scripts/pricing/p5-published-figures.mts'), 'utf8');
-  assert.doesNotMatch(script, /roundUp|Math\.ceil\(n \/ step/);
-  assert.match(script, /published: \{ low, high \}/);
-  assert.match(script, /address: ADDRESS/);
-  assert.equal(data.source.rounding.includes('to the dollar'), true);
-  assert.ok(Object.keys(FIGURES).length >= 20);
-  const shown = new Set<string>();
-  for (const [key, figure] of Object.entries(FIGURES)) {
-    for (const [tier, t] of Object.entries(figure.tiers)) {
-      assert.equal(t.published.low, t.estimator.low, `${key} ${tier} low`);
-      assert.equal(t.published.high, t.estimator.high, `${key} ${tier} high`);
-      assert.equal(Number.isInteger(t.published.low) && Number.isInteger(t.published.high), true, `${key} ${tier}`);
-      shown.add(`${money(t.estimator.low)} to ${money(t.estimator.high)}`);
-    }
-  }
-  const text = publishedText();
-  const missing: string[] = [];
-  for (const range of [
-    'kitchen-replace-medium',
-    'bath-hall-full',
-    'basement-800',
-    'whole-home-2000',
-    'addition-room-300',
+test('a sample of page figures equals the estimator for the release in scope', async () => {
+  const ranges = await import('../server/publishedRanges.ts');
+  const { remodelCostPerSquareFootBoise } = await import('../shared/content/wave2/remodel-cost-per-square-foot-boise.ts');
+  const release = (await ranges.loadActiveRelease()) ?? ranges.compiledCatalogForParity();
+  const now = new Date();
+  const book = ranges.figuresForRelease(release, now);
+  const expectRange = (key: P5FigureKey, tier: P5Tier, page: string) => {
+    const priced = ranges.customerRange(release, key, tier, now);
+    assert.ok(priced, `${key} ${tier}`);
+    const shown = ranges.materializeFigures(page, book);
+    assert.equal(shown.includes(`${money(priced.low)} to ${money(priced.high)}`), true, `${key} ${tier}`);
+    assert.equal(shown.includes('{{p5:'), false, key);
+  };
+  expectRange('kitchen-replace-medium', 'mid', JSON.stringify(SERVICE_SEO_CONTENT['kitchen-remodel']));
+  expectRange('bath-hall-full', 'mid', JSON.stringify(SERVICE_SEO_CONTENT['bathroom-remodel']));
+  // The page high is the customer high. It is not raised to the next $1,000.
+  for (const item of [
+    { key: 'kitchen-replace-medium' as const, tier: 'mid' as const, page: JSON.stringify(SERVICE_SEO_CONTENT['kitchen-remodel']) },
+    { key: 'bath-hall-full' as const, tier: 'mid' as const, page: JSON.stringify(SERVICE_SEO_CONTENT['bathroom-remodel']) },
+    { key: 'basement-800' as const, tier: 'mid' as const, page: JSON.stringify(SERVICE_SEO_CONTENT['basement-remodel']) },
   ]) {
-    const mid = FIGURES[range].tiers.mid;
-    const exact = `${money(mid.estimator.low)} to ${money(mid.estimator.high)}`;
-    if (!text.includes(exact)) missing.push(`${range} ${exact}`);
+    const priced = ranges.customerRange(release, item.key, item.tier, now);
+    assert.ok(priced, item.key);
+    const shown = ranges.materializeFigures(item.page, book);
+    const lifted = Math.ceil(priced.high / 1000) * 1000;
+    if (lifted !== priced.high) assert.equal(shown.includes(money(lifted)), false, `${item.key} high was rounded up`);
+    assert.equal(shown.includes(money(priced.high)), true, `${item.key} high`);
   }
-  assert.deepEqual(missing, [], 'a page figure does not show the estimator range');
-  assert.equal(shown.has('$48,754 to $52,210'), true, 'medium Signature kitchen');
-  assert.equal(text.includes('$48,754 to $53,000'), false);
-  assert.equal(text.includes('$22,728 to $25,000'), false);
+  expectRange('whole-home-2000', 'builder', JSON.stringify(SERVICE_SEO_CONTENT['whole-home-remodel']));
+  expectRange('addition-room-300', 'mid', JSON.stringify(SERVICE_SEO_CONTENT['room-addition']));
+  expectRange('basement-800', 'mid', JSON.stringify(SERVICE_SEO_CONTENT['basement-remodel']));
+  const perSqftPage = JSON.stringify(remodelCostPerSquareFootBoise);
+  for (const item of [
+    { key: 'whole-home-2000' as const, tier: 'mid' as const, sqft: 2000 },
+    { key: 'kitchen-replace-small' as const, tier: 'mid' as const, sqft: 100 },
+    { key: 'addition-room-300' as const, tier: 'mid' as const, sqft: 300 },
+  ]) {
+    const priced = ranges.customerRange(release, item.key, item.tier, now);
+    assert.ok(priced, item.key);
+    const text = `${money(Math.ceil(priced.low / item.sqft))} to ${money(Math.ceil(priced.high / item.sqft))} per sq ft`;
+    assert.equal(ranges.materializeFigures(perSqftPage, book).includes(text), true, item.key);
+  }
+  const withheld = ranges.materializeFigures('{{p5:range:kitchen-refresh-small:luxury}}', book);
+  const luxury = ranges.customerRange(release, 'kitchen-refresh-small', 'luxury', now);
+  if (!luxury) assert.equal(withheld, 'Call for pricing');
+  else assert.equal(withheld, `${money(luxury.low)} to ${money(luxury.high)}`);
+  const from = ranges.customerRange(release, 'kitchen-refresh-small', 'builder', now);
+  assert.ok(from);
+  const services = ranges.materializeFigures(SERVICES, book);
+  const kitchen = services.find((service) => service.slug === 'kitchen-remodel');
+  assert.equal(kitchen?.planningFrom, money(from.low));
+  const budget = ranges.materializeFigures(howToBudgetRemodelBoise.content, book);
+  const high = ranges.customerRange(release, 'kitchen-replace-medium', 'mid', now);
+  assert.ok(high);
+  const contingency = Math.round((high.high * 0.12) / 1000) * 1000;
+  assert.equal(budget.includes(money(high.high)), true);
+  assert.equal(budget.includes(money(high.high + contingency + BUDGET_EXAMPLE_SOFT)), true);
+  assert.equal(budget.includes('{{p5:'), false);
+});
 
-  // Recompute every case with priceEstimate() and customerEstimate() when the
-  // shared estimator checkout is present (the same run as pricing:p5-figures:check).
+test('the priced copy is the same bytes as the shared estimator', () => {
   const root = path.resolve(import.meta.dirname, '..');
-  const candidates = [process.env.P5_HOME_CO, path.resolve(root, '..', 'p5-home-co')].filter((dir): dir is string => Boolean(dir));
-  const checkout = candidates.find((dir) => existsSync(path.join(dir, 'app/lib/estimator/price.ts')));
-  if (checkout) {
-    execFileSync('node', ['--experimental-strip-types', '--no-warnings', 'scripts/pricing/p5-published-figures.mts', '--check'], {
-      cwd: root,
-      env: { ...process.env, P5_HOME_CO: checkout },
-      stdio: 'pipe',
-    });
+  const sibling = [process.env.P5_HOME_CO, path.resolve(root, '..', 'p5-home-co')].find((dir) => dir && existsSync(path.join(dir, 'app/lib/estimator/price.ts')));
+  if (!sibling) return;
+  const pairs = [
+    ['server/published-pricer/estimator/price.ts', 'app/lib/estimator/price.ts'],
+    ['server/published-pricer/estimator/recipes.ts', 'app/lib/estimator/recipes.ts'],
+    ['server/published-pricer/estimator/flows.ts', 'app/lib/estimator/flows.ts'],
+    ['server/published-pricer/scopes/pricing.ts', 'app/lib/scopes/pricing.ts'],
+  ];
+  for (const [here, there] of pairs) {
+    const left = createHash('sha256').update(readFileSync(path.join(root, here))).digest('hex');
+    const right = createHash('sha256').update(readFileSync(path.join(sibling, there))).digest('hex');
+    assert.equal(left, right, here);
   }
 });
 
@@ -126,20 +152,7 @@ const NOT_PROJECT_PRICES: Record<string, string> = {
 };
 
 function allowedRanges(): Set<string> {
-  const out = new Set<string>();
-  for (const r of allPublishedRanges()) out.add(`${money(r.low)} to ${money(r.high)}`);
-  for (const [, figure] of Object.entries(FIGURES)) {
-    const tiers = TIER_ORDER.filter((t) => figure.tiers[t]);
-    for (let i = 0; i < tiers.length; i++) {
-      for (let j = i; j < tiers.length; j++) {
-        out.add(`${money(figure.tiers[tiers[i]].published.low)} to ${money(figure.tiers[tiers[j]].published.high)}`);
-        const a = figure.tiers[tiers[i]].perSqft;
-        const b = figure.tiers[tiers[j]].perSqft;
-        if (a && b) out.add(`${money(a.low)} to ${money(b.high)}`);
-      }
-    }
-  }
-  return out;
+  return new Set(Object.keys(NOT_PROJECT_PRICES));
 }
 
 function publishedText(): string {
@@ -172,8 +185,8 @@ test('every price range in the published copy comes from the instant estimator',
     if (allowed.has(shown) || NOT_PROJECT_PRICES[shown]) continue;
     strays.add(`${match[0]} (${text.slice(Math.max(0, match.index! - 80), match.index!).replace(/\s+/g, ' ')})`);
   }
-  assert.deepEqual([...strays], [], 'ranges that are not in p5PublishedFigures.json');
-  assert.ok(checked > 100, `the scan found the copy's ranges (${checked})`);
+  assert.deepEqual([...strays], [], 'a stored project range is still in the copy');
+  assert.ok(checked > 0, `the scan found the copy's non-project ranges (${checked})`);
 });
 
 // The retired PRICE_MATRIX figures (research note seo-audit/pricing,
@@ -220,7 +233,7 @@ test('no retired price figure is left in the published sources', () => {
 });
 
 test('starting prices are the Essential low of the figure each names', () => {
-  const start: Record<string, string> = {
+  const start: Record<string, P5FigureKey> = {
     'kitchen-remodel': 'kitchen-refresh-small',
     'bathroom-remodel': 'bath-powder-refresh',
     'whole-home-remodel': 'whole-home-1200',
@@ -233,11 +246,11 @@ test('starting prices are the Essential low of the figure each names', () => {
       assert.equal(service.planningFrom, undefined, `${service.slug}: the instant estimator does not price it, so no starting figure`);
       continue;
     }
-    assert.equal(service.planningFrom, moneyShort(FIGURES[key].tiers.builder.published.low), service.slug);
+    assert.equal(service.planningFrom, p5Low(key, 'builder'), service.slug);
     assert.match(service.planningFromBasis ?? '', /Essential level, from our instant estimate$/, service.slug);
   }
   const gbp = GBP_SERVICES.filter((s) => s.startingPrice).map((s) => s.startingPrice);
-  assert.deepEqual(gbp, ['kitchen-refresh-small', 'bath-powder-refresh', 'whole-home-1200', 'addition-room-200', 'basement-600'].map((k) => money(FIGURES[k].tiers.builder.published.low)));
+  assert.deepEqual(gbp, (['bath-powder-refresh', 'whole-home-1200', 'addition-room-200', 'basement-600'] as P5FigureKey[]).map((k) => p5Low(k, 'builder')));
 });
 
 test('the copy calls it an instant preliminary estimate, never a quote', () => {

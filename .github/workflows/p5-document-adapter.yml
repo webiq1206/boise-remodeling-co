@@ -33,13 +33,13 @@ jobs:
       - name: Saved-file, source coverage, duplicate-upload and retry regression
         run: |
           set -o pipefail
-          node --import tsx scripts/test-p5-document-adapter.mts 2>&1 | tee document-adapter-verification/adapter-integration.log
+          P5_COMPILED_BOOK=test node --import tsx scripts/test-p5-document-adapter.mts 2>&1 | tee document-adapter-verification/adapter-integration.log
       - name: Existing estimator regressions
         run: |
           set -o pipefail
           node --import tsx --test --test-concurrency=1 tests/p5-*.test.ts 2>&1 | tee document-adapter-verification/estimator-tests.log
       - name: Saved pricing timeout recovery
-        run: node --import tsx scripts/test-p5-pricing-recovery.mts
+        run: P5_COMPILED_BOOK=test node --import tsx scripts/test-p5-pricing-recovery.mts
       - name: TypeScript verification
         run: npx tsc --noEmit
       - name: Production build with remote mode disabled

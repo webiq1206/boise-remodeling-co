@@ -20,6 +20,7 @@ import { getHubBySlug,guidePath } from '@/shared/contentHubs';
 import { GUIDE_PAGES,getGuideBySlug } from '@/shared/guideContent';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { liveCopy } from '@/server/publishedRanges';
 
 export async function generateStaticParams() {
   return GUIDE_PAGES.map((guide) => ({ slug: guide.slug }));
@@ -73,8 +74,9 @@ function formatDate(dateString: string): string {
 
 export default async function GuidePage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
-  const guide = getGuideBySlug(params.slug);
-  if (!guide) notFound();
+  const found = getGuideBySlug(params.slug);
+  if (!found) notFound();
+  const guide = await liveCopy(found);
 
   const hub = getHubBySlug(guide.hubSlug);
   const path = guidePath(guide.slug);

@@ -16,13 +16,15 @@ import { getBlogHeroImage,getBlogImageAlt } from "@/shared/blogImages";
 import { ArrowRight } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
+import { liveCopy } from "@/server/publishedRanges";
 
 export const metadata: Metadata = withBrandPageMetadata((buildPageMetadata({
   kind: "blog",
   path: "/blog",
 })), "/blog");
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await liveCopy(blogIndexPosts());
   const schemas = [
     generateBreadcrumbSchema([
       { name: "Home", url: "/" },
@@ -66,7 +68,7 @@ export default function BlogPage() {
         </Link>
       </PageHeroBand>
 
-      <BlogIndexClient posts={blogIndexPosts()} />
+      <BlogIndexClient posts={posts} />
 
       <EstimatePromptBand
         eyebrow="Ready to plan"
