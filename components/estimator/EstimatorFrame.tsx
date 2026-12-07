@@ -34,6 +34,11 @@ const EVENT_NAME = /^estimator_[a-z_]{1,40}$/;
 export type EstimatorEventDetail = { name: string; brand: string; project: string };
 
 /** Campaign details this site already remembered for the visit, if it keeps them. */
+function rememberedTrackingAllowed(): boolean {
+  try { return window.sessionStorage.getItem("p5_analytics_disabled") !== "1"; }
+  catch { return false; }
+}
+
 function remembered(key: string): Record<string, unknown> {
   try {
     const value = JSON.parse(window.sessionStorage.getItem(key) ?? "{}") as unknown;
@@ -66,19 +71,29 @@ export default function EstimatorFrame({ brand, project = null, title, headerOff
     const query = new URLSearchParams({ brand });
     const chosen = project ?? here.get("project");
     if (chosen && /^[a-z0-9-]{1,40}$/.test(chosen)) query.set("project", chosen);
-    // A visitor usually lands on another page first, where the site's analytics
-    // bootstrap remembered the campaign for the visit. This page's own address
-    // wins; what was remembered fills the gaps.
-    const latest = remembered("p5_attribution_latest_v1");
-    const first = remembered("p5_attribution_first_v1");
+    // Do not blend the previous ad's click ID with a new campaign.
+    const consent = (window as Window & { p5Consent?: Record<string, string> }).p5Consent;
+    const allowed = consent?.ad_storage !== "denied" && consent?.ad_user_data !== "denied" &&
+      consent?.analytics_storage !== "denied" && rememberedTrackingAllowed();
+    const current = CAMPAIGN_KEYS.some((key) => here.has(key));
+    const latest: Record<string, unknown> = allowed && !current ? remembered("p5_attribution_latest_v1") : {};
+    const first: Record<string, unknown> = allowed ? remembered("p5_attribution_first_v1") : {};
+    const safe = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9._~:-]{1,300}$/.test(value);
     for (const key of CAMPAIGN_KEYS) {
-      const value = here.get(key) ?? (typeof latest[key] === "string" ? (latest[key] as string) : null);
-      if (value) query.set(key, value.slice(0, 300));
-      if (key !== "fbclid" && typeof first[key] === "string" && first[key]) query.set(`first_${key}`, (first[key] as string).slice(0, 300));
+      if (!allowed) break;
+      const value = current ? here.get(key) : latest[key];
+      if (safe(value)) query.set(key, value);
+      const initial = first[key];
+      if (key !== "fbclid" && safe(initial)) query.set(`first_${key}`, initial);
     }
     query.set("landing_page", window.location.pathname.slice(0, 300));
     const referrer = typeof latest.referrer === "string" && latest.referrer ? latest.referrer : document.referrer;
-    if (referrer && !referrer.startsWith(window.location.origin)) query.set("referrer", referrer.slice(0, 300));
+    if (allowed && referrer) {
+      try {
+        const source = new URL(referrer);
+        if (/^https?:$/.test(source.protocol) && source.origin !== window.location.origin) query.set("referrer", source.origin);
+      } catch { /* Ignore invalid referrers. */ }
+    }
     setSrc(`${ESTIMATOR_ORIGIN}/estimator/embed?${query.toString()}`);
   }, [brand, project]);
 
