@@ -1,4 +1,5 @@
-import { marketingConsent } from "@/lib/p5/marketingAttribution";
+import { hasTrackingConsent, isTrackingTestSuppressed } from "@/lib/trackingConsent";
+import { trackEvent } from "@/lib/analytics";
 
 /**
  * Google Ads conversion helpers shared by every lead path on this site.
@@ -90,6 +91,7 @@ const pendingLeadKeys = new Set<string>();
  */
 export function trackGoogleAdsLeadConversion(ctx: LeadContext = {}, dedupeKey?: string, retryOrAcceptance: number | { accepted?: boolean } = 0): boolean {
   if (typeof window === "undefined") return false;
+  if (!hasTrackingConsent("advertising") || isTrackingTestSuppressed()) return false;
   // The shared estimator passes whether the request was accepted. Only an accepted one counts as a lead.
   const retryCount = typeof retryOrAcceptance === "number" ? retryOrAcceptance : 0;
   const estimatorKey = !!dedupeKey && (dedupeKey.startsWith("intake:") || dedupeKey.startsWith("estimator:"));
@@ -122,7 +124,7 @@ export function trackGoogleAdsLeadConversion(ctx: LeadContext = {}, dedupeKey?: 
   }
   gtag("event", "conversion", googleAdsLeadParams(ctx, dedupeKey));
   const ga4Lead = estimatorLeadGa4Params(ctx, dedupeKey);
-  if (ga4Lead) gtag("event", "generate_lead", ga4Lead);
+  if (ga4Lead) trackEvent("generate_lead", ga4Lead);
   return true;
 }
 
@@ -131,15 +133,9 @@ const clickedEvents = new WeakSet<object>();
 /** Same gates as the Google tag bootstrap, plus a denied marketing consent. */
 function googleTagAllowed(): boolean {
   if (typeof window === "undefined") return false;
-  if (typeof navigator !== "undefined" && navigator.webdriver === true) return false;
-  try {
-    if (window.sessionStorage?.getItem("p5_analytics_disabled") === "1") return false;
-  } catch {
-    /* A blocked store does not by itself stop the tag. */
-  }
   const host = window.location?.hostname?.toLowerCase() ?? "";
   if (host !== "boiseremodeling.co" && host !== "www.boiseremodeling.co") return false;
-  return marketingConsent() !== "denied";
+  return hasTrackingConsent("advertising") && !isTrackingTestSuppressed();
 }
 
 export function trackGoogleAdsContactClick(method: "call" | "text", retryCount = 0): boolean {

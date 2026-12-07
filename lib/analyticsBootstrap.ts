@@ -1,4 +1,4 @@
-/** Gate vendor loading by the actual browser host, including production builds used in QA. */
+/** Gate Google tags behind an explicit choice, even in production builds used in QA. */
 export function googleTagBootstrap(options: {
   hostname: string;
   measurementId: string;
@@ -11,31 +11,88 @@ export function googleTagBootstrap(options: {
   var config = ${config};
   var host = window.location.hostname.toLowerCase();
   if (host !== config.hostname && host !== 'www.' + config.hostname) return;
-  if (navigator.webdriver === true) return;
-  try { if (sessionStorage.getItem('p5_analytics_disabled') === '1') return; } catch (e) {}
-  if (document.getElementById('p5-google-tag')) return;
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-  window.gtag('js', new Date());
-  window.gtag('config', config.measurementId);
-  window.gtag('config', config.adsId);
-  if (config.phoneConversionLabel && config.phoneNumber) {
-    window.gtag('config', config.adsId + '/' + config.phoneConversionLabel, { phone_conversion_number: config.phoneNumber });
-  }
-  try { if (!sessionStorage.getItem('p5_entry_path')) sessionStorage.setItem('p5_entry_path', window.location.pathname); } catch (e) {}
-  // Retain a privacy-bounded first and latest campaign touch for real visitors.
-  // This is acquisition metadata only, never a lead or a conversion event.
+  var state = function () { return window.__BRC_TRACKING_CONSENT__ || { analytics: false, advertising: false }; };
+  var isSuppressed = function () {
+    if (navigator.webdriver === true || window.__BRC_TRACKING_TEST_MODE__ === true) return true;
+    try { return sessionStorage.getItem('p5_analytics_disabled') === '1'; } catch (e) { return false; }
+  };
+  var clearAttribution = function () {
+    try {
+      sessionStorage.removeItem('p5_entry_path');
+      sessionStorage.removeItem('p5_attribution_first_v1');
+      sessionStorage.removeItem('p5_attribution_latest_v1');
+    } catch (e) {}
+  };
+  var configured = {};
+  var initialized = false;
+  var update = function () {
+    var consent = state();
+    var allowed = !isSuppressed();
+    var analytics = allowed && consent.analytics === true;
+    var advertising = allowed && consent.advertising === true;
+    if (!analytics && !advertising) {
+      clearAttribution();
+      if (initialized && typeof window.gtag === 'function') {
+        window.gtag('consent', 'update', {
+          analytics_storage: 'denied', ad_storage: 'denied',
+          ad_user_data: 'denied', ad_personalization: 'denied'
+        });
+      }
+      return;
+    }
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    if (!initialized) {
+      window.gtag('js', new Date());
+      window.gtag('consent', 'default', {
+        analytics_storage: 'denied', ad_storage: 'denied',
+        ad_user_data: 'denied', ad_personalization: 'denied'
+      });
+      initialized = true;
+    }
+    window.gtag('consent', 'update', {
+      analytics_storage: analytics ? 'granted' : 'denied',
+      ad_storage: advertising ? 'granted' : 'denied',
+      ad_user_data: advertising ? 'granted' : 'denied',
+      ad_personalization: advertising ? 'granted' : 'denied'
+    });
+    if (analytics && !configured.analytics) {
+      window.gtag('config', config.measurementId);
+      configured.analytics = true;
+    }
+    if (advertising && !configured.advertising) {
+      window.gtag('config', config.adsId);
+      if (config.phoneConversionLabel && config.phoneNumber) {
+        window.gtag('config', config.adsId + '/' + config.phoneConversionLabel, { phone_conversion_number: config.phoneNumber });
+      }
+      configured.advertising = true;
+    }
+    if (analytics || advertising) {
+      try {
+        var path = window.location.pathname || '/';
+        if (/@|\\d{7,}/.test(path)) path = '/';
+        if (!sessionStorage.getItem('p5_entry_path')) sessionStorage.setItem('p5_entry_path', path);
+      } catch (e) {}
+    }
+    if (advertising) rememberCampaign();
+    else clearAttribution();
+    if (!document.getElementById('p5-google-tag')) {
+      var script = document.createElement('script');
+      script.id = 'p5-google-tag';
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(analytics ? config.measurementId : config.adsId);
+      document.head.appendChild(script);
+    }
+  };
+  // Retain first/latest campaign touches only after affirmative advertising consent.
   function rememberCampaign() {
     try {
-      var consent = window.p5Consent || {};
-      if (consent.ad_storage === 'denied' || consent.ad_user_data === 'denied' || consent.analytics_storage === 'denied') {
-        sessionStorage.removeItem('p5_attribution_first_v1');
-        sessionStorage.removeItem('p5_attribution_latest_v1');
-        return;
-      }
+      if (state().advertising !== true || isSuppressed()) { clearAttribution(); return; }
       var query = new URLSearchParams(window.location.search || '');
       var allowed = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
-      var touch = { landing_page: window.location.pathname || '/' };
+      var path = window.location.pathname || '/';
+      if (/@|\\d{7,}/.test(path)) path = '/';
+      var touch = { landing_page: path };
       var hasCampaign = false;
       for (var i = 0; i < allowed.length; i++) {
         var key = allowed[i];
@@ -53,12 +110,10 @@ export function googleTagBootstrap(options: {
       if (hasCampaign || !sessionStorage.getItem(latestKey)) sessionStorage.setItem(latestKey, JSON.stringify(touch));
     } catch (e) { /* No storage or invalid campaign data must never block a form. */ }
   }
-  if (window.addEventListener) window.addEventListener('p5:consent', rememberCampaign);
-  rememberCampaign();
-  var script = document.createElement('script');
-  script.id = 'p5-google-tag';
-  script.async = true;
-  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(config.measurementId);
-  document.head.appendChild(script);
+  if (window.addEventListener) {
+    window.addEventListener('brc:tracking-consent-change', update);
+    window.addEventListener('p5:consent', update);
+  }
+  update();
 })();`;
 }

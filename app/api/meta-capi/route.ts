@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { createHash } from 'crypto';
 
 /**
  * Meta Conversions API (server-side) endpoint.
@@ -19,27 +18,7 @@ export const dynamic = 'force-dynamic';
 
 const GRAPH_VERSION = 'v21.0';
 
-const sha256 = (v: string) => createHash('sha256').update(v).digest('hex');
-
-/** Meta requires PII normalized (trim/lowercase) then SHA-256 hashed. */
-function hashEmail(email?: unknown): string | undefined {
-  if (typeof email !== 'string') return undefined;
-  const e = email.trim().toLowerCase();
-  return e ? sha256(e) : undefined;
-}
-function hashPhone(phone?: unknown): string | undefined {
-  if (typeof phone !== 'string') return undefined;
-  const p = phone.replace(/\D/g, '');
-  return p ? sha256(p) : undefined;
-}
-
 export async function POST(req: Request) {
-  const token = process.env.META_CAPI_ACCESS_TOKEN;
-  const datasetId = process.env.META_DATASET_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID;
-  if (!token || !datasetId) {
-    return NextResponse.json({ ok: true, skipped: 'capi-not-configured' });
-  }
-
   let body: Record<string, unknown>;
   try {
     body = await req.json();
@@ -47,36 +26,77 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: 'bad-json' }, { status: 400 });
   }
 
-  const eventName = typeof body.eventName === 'string' ? body.eventName : '';
-  if (!eventName) return NextResponse.json({ ok: false, error: 'missing-event' }, { status: 400 });
+  const gpc = req.headers.get('sec-gpc') === '1';
+  const dnt = req.headers.get('dnt') === '1';
+  const qaSuppressed = process.env.NODE_ENV !== 'production' ||
+    body.testMode === true ||
+    req.headers.get('x-brc-test-mode') === '1';
+  if (gpc || dnt || qaSuppressed || body.advertisingConsent !== true) {
+    return NextResponse.json({ ok: true, skipped: 'consent-or-test-suppressed' });
+  }
 
-  const userDataIn = (body.userData ?? {}) as { email?: unknown; phone?: unknown };
+  const token = process.env.META_CAPI_ACCESS_TOKEN;
+  const datasetId = process.env.META_DATASET_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID;
+  if (!token || !datasetId) {
+    return NextResponse.json({ ok: true, skipped: 'capi-not-configured' });
+  }
+
+  if (body.eventName !== 'Lead') return NextResponse.json({ ok: false, error: 'unsupported-event' }, { status: 400 });
+  const eventId = typeof body.eventId === 'string' && /^[A-Za-z0-9._:-]{1,200}$/.test(body.eventId)
+    ? body.eventId
+    : '';
+  if (!eventId) return NextResponse.json({ ok: false, error: 'invalid-event-id' }, { status: 400 });
+
   const ipRaw = req.headers.get('x-forwarded-for') || '';
   const clientIp = ipRaw.split(',')[0].trim() || undefined;
   const clientUa = req.headers.get('user-agent') || undefined;
 
   const user_data: Record<string, unknown> = {};
-  const em = hashEmail(userDataIn.email);
-  const ph = hashPhone(userDataIn.phone);
-  if (em) user_data.em = [em];
-  if (ph) user_data.ph = [ph];
   if (clientIp) user_data.client_ip_address = clientIp;
   if (clientUa) user_data.client_user_agent = clientUa;
-  if (typeof body.fbp === 'string' && body.fbp) user_data.fbp = body.fbp;
-  if (typeof body.fbc === 'string' && body.fbc) user_data.fbc = body.fbc;
+  for (const key of ['fbp', 'fbc'] as const) {
+    const value = body[key];
+    if (typeof value === 'string' && /^[A-Za-z0-9._-]{1,300}$/.test(value)) user_data[key] = value;
+  }
 
+  let eventSourceUrl = 'https://boiseremodeling.co/';
+  if (typeof body.eventSourceUrl === 'string') {
+    try {
+      const source = new URL(body.eventSourceUrl);
+      if (
+        source.protocol === 'https:' &&
+        ['boiseremodeling.co', 'www.boiseremodeling.co'].includes(source.hostname) &&
+        !source.username && !source.password && !source.search && !source.hash
+      ) {
+        eventSourceUrl = /@|\d{7,}/.test(source.pathname)
+          ? source.origin
+          : `${source.origin}${source.pathname}`;
+      }
+    } catch {}
+  }
   const event: Record<string, unknown> = {
-    event_name: eventName,
+    event_name: 'Lead',
     event_time: Math.floor(Date.now() / 1000),
-    action_source: typeof body.actionSource === 'string' ? body.actionSource : 'website',
+    action_source: 'website',
     user_data,
+    event_id: eventId,
+    event_source_url: eventSourceUrl,
   };
-  if (typeof body.eventId === 'string' && body.eventId) event.event_id = body.eventId;
-  if (typeof body.eventSourceUrl === 'string' && body.eventSourceUrl) event.event_source_url = body.eventSourceUrl;
-  if (body.customData && typeof body.customData === 'object') event.custom_data = body.customData;
+  if (body.customData && typeof body.customData === 'object' && !Array.isArray(body.customData)) {
+    const input = body.customData as Record<string, unknown>;
+    const customData: Record<string, string> = {};
+    for (const key of ['content_name', 'content_category', 'project_type', 'lead_source']) {
+      const value = input[key];
+      if (
+        typeof value === 'string' &&
+        value.length <= 80 &&
+        /^[A-Za-z0-9 _.-]+$/.test(value)
+      ) customData[key] = value;
+    }
+    if (Object.keys(customData).length) event.custom_data = customData;
+  }
 
   const payload: Record<string, unknown> = { data: [event] };
-  if (process.env.META_CAPI_TEST_EVENT_CODE) payload.test_event_code = process.env.META_CAPI_TEST_EVENT_CODE;
 
   try {
     const res = await fetch(
@@ -88,14 +108,10 @@ export async function POST(req: Request) {
       },
     );
     if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      // Log for debugging; never surface Meta's error (or token) to the client.
-      console.error('[meta-capi]', res.status, text.slice(0, 400));
-      return NextResponse.json({ ok: false }, { status: 200 });
+      return NextResponse.json({ ok: false }, { status: 502 });
     }
     return NextResponse.json({ ok: true });
-  } catch (e) {
-    console.error('[meta-capi] fetch failed', (e as Error).message);
-    return NextResponse.json({ ok: false }, { status: 200 });
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 502 });
   }
 }

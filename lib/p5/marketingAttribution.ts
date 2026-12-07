@@ -90,15 +90,17 @@ let lastObserved='';
 export function marketingConsent():MarketingConsent{
  if(typeof window==='undefined')return 'unknown';
  if((navigator as Navigator&{globalPrivacyControl?:boolean}).globalPrivacyControl||navigator.doNotTrack==='1')return 'denied';
+ const brc=(window as Window&{__BRC_TRACKING_CONSENT__?:{advertising?:boolean}}).__BRC_TRACKING_CONSENT__;
+ if(brc)return brc.advertising===true?'granted':'denied';
  const state:Record<string,unknown>={};
  for(const item of (window as unknown as {dataLayer?:ArrayLike<unknown>[]}).dataLayer||[]){
   if(!item||typeof item!=='object')continue;
   const entry=Array.from(item);
   if(entry[0]==='consent'&&(entry[1]==='default'||entry[1]==='update')&&entry[2]&&typeof entry[2]==='object')Object.assign(state,entry[2]);
  }
- if(['ad_storage','analytics_storage','ad_user_data'].some(k=>state[k]==='denied'))return 'denied';
+  if(['ad_storage','ad_user_data'].some(k=>state[k]==='denied'))return 'denied';
  if(consentOverride)return consentOverride;
- return ['ad_storage','analytics_storage','ad_user_data'].every(k=>state[k]==='granted')?'granted':'unknown';
+  return ['ad_storage','ad_user_data'].every(k=>state[k]==='granted')?'granted':'unknown';
 }
 export function setMarketingConsent(consent:MarketingConsent){
  consentOverride=consent;lastObserved='';captureMarketingAttribution();

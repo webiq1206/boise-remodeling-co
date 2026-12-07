@@ -3,19 +3,22 @@
  * @next/third-parties, which exposes window.gtag once ready; if it is not
  * present (GA disabled, blocked, or SSR) the call is a no-op.
  */
+import { hasTrackingConsent, isTrackingTestSuppressed } from "@/lib/trackingConsent";
+
 type GtagParams = Record<string, string | number | boolean | undefined>;
 
 export function trackEvent(name: string, params: GtagParams = {}): void {
   if (typeof window === 'undefined') return;
+  if (!hasTrackingConsent("analytics") || isTrackingTestSuppressed()) return;
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
   if (typeof gtag !== 'function') return;
-  gtag('event', name, params);
-}
-
-/** Optional first-party identifiers for Conversions API match quality. */
-export interface MetaUserData {
-  email?: string;
-  phone?: string;
+  const safeParams: GtagParams = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (/email|phone|address|message|customer_name|full_name|inquiry_id/i.test(key)) continue;
+    if (typeof value === "string" && value.length > 300) continue;
+    safeParams[key] = value;
+  }
+  gtag('event', name, safeParams);
 }
 
 function readCookie(name: string): string | undefined {
@@ -31,50 +34,69 @@ function readCookie(name: string): string | undefined {
  * otherwise strip from the browser). The Pixel is set up via components/MetaPixel:
  * the fbq stub exists from hydration, so a call made before fbevents.js has
  * loaded (it loads at the window load event) is queued and
- * sent when it arrives. Both paths are best-effort no-ops when unavailable:
- * fbq is guarded, and /api/meta-capi silently skips if the CAPI token is unset.
- *
- * Pass a standard event name (e.g. 'Lead'). `userData` (email/phone) is optional
- * but greatly improves server-side match quality; it is hashed on the server and
- * never sent to the Pixel.
+ * sent when it arrives. Both paths require explicit advertising consent and
+ * share one event id for platform deduplication. Customer form fields are not
+ * accepted as event data.
  */
 export function trackMetaEvent(
   name: string,
   params: GtagParams = {},
-  userData?: MetaUserData,
   stableEventId?: string,
-): void {
-  if (typeof window === 'undefined') return;
+): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (!hasTrackingConsent("advertising") || isTrackingTestSuppressed()) return Promise.resolve(false);
 
   const eventId =
     stableEventId ??
     (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
       : `${name}-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  const safeData: GtagParams = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (/email|phone|address|message|name|customer|inquiry_id|lead_id|url/i.test(key)) continue;
+    if (typeof value === "string" && value.length > 120) continue;
+    safeData[key] = value;
+  }
 
   const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
   if (typeof fbq === 'function') {
-    fbq('track', name, params, { eventID: eventId });
+    try { fbq('track', name, safeData, { eventID: eventId }); } catch {}
   }
 
-  // Server-side copy, deduped via eventId. Fire-and-forget; never block or throw.
+  let eventSourceUrl = window.location.origin;
   try {
-    fetch('/api/meta-capi', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      keepalive: true,
-      body: JSON.stringify({
-        eventName: name,
-        eventId,
-        eventSourceUrl: window.location.href,
-        actionSource: 'website',
-        customData: params,
-        userData,
-        fbp: readCookie('_fbp'),
-        fbc: readCookie('_fbc'),
-      }),
-    }).catch(() => {});
-  } catch {
-    /* ignore */
-  }
+    const path = window.location.pathname;
+    eventSourceUrl = /@|\d{7,}/.test(path) ? window.location.origin : `${window.location.origin}${path}`;
+  } catch {}
+
+  const body = JSON.stringify({
+    eventName: name,
+    eventId,
+    eventSourceUrl,
+    actionSource: 'website',
+    customData: safeData,
+    advertisingConsent: true,
+    fbp: readCookie('_fbp'),
+    fbc: readCookie('_fbc'),
+  });
+
+  // Retries reuse the same event id, so a delayed response cannot double count.
+  const send = async (): Promise<boolean> => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (!hasTrackingConsent("advertising") || isTrackingTestSuppressed()) return false;
+      try {
+        const response = await fetch('/api/meta-capi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body,
+        });
+        if (response.ok) return true;
+        if (response.status < 500 && response.status !== 429) return false;
+      } catch {}
+      if (attempt < 2) await new Promise((resolve) => window.setTimeout(resolve, 250 * (attempt + 1)));
+    }
+    return false;
+  };
+  return send();
 }

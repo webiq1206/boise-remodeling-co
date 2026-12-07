@@ -1,12 +1,12 @@
 "use client";
 
 import { trackEvent, trackMetaEvent } from "@/lib/analytics";
-import { googleAdsLeadParams } from "@/lib/googleAdsConversion";
+import { trackGoogleAdsLeadConversion } from "@/lib/googleAdsConversion";
+import { hasTrackingConsent, isTrackingTestSuppressed } from "@/lib/trackingConsent";
 
 const INQUIRY_ID_KEY = "brc_inquiry_id";
 const INQUIRY_STARTED_KEY = "brc_inquiry_started_at";
-const CONVERSION_KEY_PREFIX = "brc_lead_conversion_";
-const emittedInquiries=new Set<string>();
+const emittedInquiries = new Set<string>();
 const INQUIRY_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 export const INQUIRY_ROTATED_EVENT = "brc_inquiry_rotated";
 
@@ -79,47 +79,56 @@ export function trackAcceptedInquiry(
   projectType: string,
   retryCount = 0,
 ): void {
-  if (response.accepted!==true || !response.conversionEligible || typeof window === "undefined") return;
+  if (response.accepted !== true || !response.conversionEligible || typeof window === "undefined") return;
+  if (isTrackingTestSuppressed()) return;
+  const analyticsAllowed = hasTrackingConsent("analytics");
+  const advertisingAllowed = hasTrackingConsent("advertising");
+  if (!analyticsAllowed && !advertisingAllowed) return;
+
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-  // Do not burn the browser marker before the analytics library is ready.
-  // A short retry covers lazy loading without blocking the success UI.
-  if (typeof gtag !== "function") {
-    if (retryCount < 10) {
-      window.setTimeout(() => trackAcceptedInquiry(response, projectType, retryCount + 1), 500);
-    }
-    return;
+
+  if (analyticsAllowed && typeof gtag !== "function" && retryCount < 10) {
+    window.setTimeout(() => trackAcceptedInquiry(response, projectType, retryCount + 1), 500);
   }
 
-  const marker = `${CONVERSION_KEY_PREFIX}${response.inquiryId}`;
-  if(emittedInquiries.has(marker)){acknowledgeConversion(response.inquiryId);return;}
-  try {
-    if (window.localStorage.getItem(marker)) {
-      acknowledgeConversion(response.inquiryId);
-      return;
+  if (analyticsAllowed && typeof gtag === "function") {
+    const key = `brc_lead_analytics_${response.inquiryId}`;
+    if (markOnce(key)) {
+      trackEvent("generate_lead", {
+        project_type: projectType,
+        event_id: response.inquiryId,
+      });
     }
-    window.localStorage.setItem(marker, "1");
+  }
+
+  if (advertisingAllowed) {
+    const adsSent = trackGoogleAdsLeadConversion({ projectType }, response.inquiryId);
+    const metaSent = trackMetaEvent(
+      "Lead",
+      { content_name: projectType, content_category: "project_inquiry" },
+      response.inquiryId,
+    );
+    void metaSent.then((sent) => {
+      if (sent || adsSent) acknowledgeConversion(response.inquiryId);
+    });
+  }
+}
+
+function markOnce(key: string): boolean {
+  if (emittedInquiries.has(key)) return false;
+  try {
+    if (window.localStorage.getItem(key)) return false;
+    window.localStorage.setItem(key, "1");
+    emittedInquiries.add(key);
+    return true;
   } catch {
     try {
-      if (window.sessionStorage.getItem(marker)) { acknowledgeConversion(response.inquiryId);return; }
-      window.sessionStorage.setItem(marker, "1");
-    } catch { /* Strict privacy settings must not break the successful form. */ }
+      if (window.sessionStorage.getItem(key)) return false;
+      window.sessionStorage.setItem(key, "1");
+    } catch {}
+    emittedInquiries.add(key);
+    return true;
   }
-
-  emittedInquiries.add(marker);
-  trackEvent("generate_lead", {
-    project_type: projectType,
-    inquiry_id: response.inquiryId,
-    event_id: response.inquiryId,
-  });
-  // Per-lead value for ROAS reporting (lib/googleAdsConversion.ts); no PII.
-  trackEvent("conversion", googleAdsLeadParams({ projectType }, response.inquiryId));
-  trackMetaEvent(
-    "Lead",
-    { content_name: projectType, content_category: "project_inquiry" },
-    undefined,
-    response.inquiryId,
-  );
-  acknowledgeConversion(response.inquiryId);
 }
 
 function acknowledgeConversion(inquiryId: string): void {

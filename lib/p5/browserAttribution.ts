@@ -1,4 +1,5 @@
 "use client";
+import { hasTrackingConsent } from "@/lib/trackingConsent";
 
 /**
  * Privacy-safe campaign context kept for the duration of a visit. Only known
@@ -12,7 +13,7 @@ const KEYS = ["gclid", "gbraid", "wbraid", "utm_source", "utm_medium", "utm_camp
 
 function clean(value: string | null): string | null {
   const text = value?.trim().slice(0, 300) ?? "";
-  return text ? text : null;
+  return text && /^[A-Za-z0-9._~:+ -]+$/.test(text) ? text : null;
 }
 
 function campaignValues(search: URLSearchParams): Attribution {
@@ -31,7 +32,8 @@ function landingPath(location: Location, search: URLSearchParams): string {
     if (value) safe.set(key, value);
   }
   const query = safe.toString();
-  return `${location.pathname}${query ? `?${query}` : ""}`;
+  const path = /@|\d{7,}/.test(location.pathname) ? "/" : location.pathname;
+  return `${path}${query ? `?${query}` : ""}`;
 }
 
 function externalReferrer(referrer: string, location: Location): string | null {
@@ -80,6 +82,10 @@ export function mergeAttribution(
 
 export function captureAttribution(): Attribution {
   if (typeof window === "undefined") return {};
+  if (!hasTrackingConsent("advertising")) {
+    try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
+    return {};
+  }
   const search = new URLSearchParams(window.location.search);
   const currentCampaign = campaignValues(search);
   const current: Attribution = {
@@ -119,6 +125,7 @@ export function captureAttribution(): Attribution {
 
 export function storedAttribution(): Attribution {
   if (typeof window === "undefined") return {};
+  if (!hasTrackingConsent("advertising")) return {};
   try {
     return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "{}") as Attribution;
   } catch {
