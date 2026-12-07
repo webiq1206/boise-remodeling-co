@@ -1190,3 +1190,13 @@ Owner: "All of them have to be in sync ... Everything has to run off the P5 cost
 * Two files here are this site's own and must follow a shared change by hand, because the shared code calls them: `lib/p5/intakeDeliveryRuntime.ts` (exports `processIntakeDeliveries(limit, options)` and `deliverSavedIntake()`) and `lib/googleAdsConversion.ts` (`trackGoogleAdsLeadConversion(context, key, { accepted })`: a project request counts as a lead only when it was accepted). `npx tsc --noEmit -p .` shows what is missing after a sync.
 * A project request named "[QA]" is delivered like any other (team email, P5 lead, HubSpot deal, the marker kept on the name) so a test can be found and deleted. Only the customer confirmation to `@example.invalid` is skipped.
 * Every price this site can show comes from the P5 cost book: the instant estimator framed from p5homeco.com, and the shared document estimator on the release fetched from p5homeco.com. Nothing else here computes a price.
+
+## Cabinetry is priced from ProCraft Cabinetry (owner, 5 December 2026)
+
+Owner: "ProCraft Cabinetry will be our standard pricing source for all cabinetry-related products across every estimate, quote, and bid." Permanent, on every P5 brand and tool. The full rule is in p5-home-co `CLAUDE.md`; this is what applies here.
+
+* Cabinetry product (kitchen cabinets, vanities, built-ins, laundry, mudroom, office, pantry and storage cabinetry, accessories, hardware, trim, fillers and panels) is priced from a ProCraft dealer quote by SKU, with freight, tax, assembly, delivery and installation, under the existing pricing and margin rules. A ProCraft quote beats a cost book allowance, a past estimate, an industry average and a price per foot. A product ProCraft does not carry is flagged for another source; never guess its cost.
+* Until a job has a ProCraft quote, its cabinetry is priced from the released P5 cost book and the team is told so (price and flag). On this site that is the shared `lib/p5/cabinetSource.ts` and the internal checks of the document estimator (`buildAdminSummary()`); the instant estimator says it in its team email from p5homeco.com. No price changes and nothing is withheld.
+* SKUs, dealer costs and the supplier's name are internal. They never reach a customer view, email, PDF or saved link.
+* This site computes no cabinet price of its own and must not start. Nothing here logs in to the ProCraft portal.
+* Guard: the shared `tests/p5-cabinet-source.test.ts`.
