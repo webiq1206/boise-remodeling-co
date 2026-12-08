@@ -11,6 +11,7 @@ export function googleTagBootstrap(options: {
   var config = ${config};
   var host = window.location.hostname.toLowerCase();
   if (host !== config.hostname && host !== 'www.' + config.hostname) return;
+  if (window.__brcRefreshTag) { window.__brcRefreshTag(); return; }
   var state = function () { return window.__BRC_TRACKING_CONSENT__ || { analytics: false, advertising: false }; };
   var isSuppressed = function () {
     if (navigator.webdriver === true || window.__BRC_TRACKING_TEST_MODE__ === true) return true;
@@ -110,6 +111,7 @@ export function googleTagBootstrap(options: {
       if (hasCampaign || !sessionStorage.getItem(latestKey)) sessionStorage.setItem(latestKey, JSON.stringify(touch));
     } catch (e) { /* No storage or invalid campaign data must never block a form. */ }
   }
+  window.__brcRefreshTag = update;
   if (window.addEventListener) {
     window.addEventListener('brc:tracking-consent-change', update);
     window.addEventListener('p5:consent', update);

@@ -7,9 +7,9 @@ const options = { hostname: 'example.com', measurementId: 'G-EXAMPLE', adsId: 'A
 function browser(hostname: string, webdriver = false, disabled = false) {
   const nodes: Record<string, unknown>[] = [];
   const storage = new Map(disabled ? [['p5_analytics_disabled', '1']] : []);
-  const window = { location: { hostname, pathname: '/quote' }, dataLayer: [['event', 'queued_before_load']] };
+  const window = { __BRC_TRACKING_CONSENT__: { analytics: true, advertising: true }, location: { hostname, pathname: '/quote' }, dataLayer: [['event', 'queued_before_load']] };
   const context = vm.createContext({ window, navigator: { webdriver }, sessionStorage: {
-    getItem: (key: string) => storage.get(key), setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key), getItem: (key: string) => storage.get(key), setItem: (key: string, value: string) => storage.set(key, value),
   }, document: { getElementById: (id: string) => nodes.find(n => n.id === id), createElement: () => ({}), head: { appendChild: (n: Record<string, unknown>) => nodes.push(n) } } });
   return { nodes, window, context, storage };
 }
@@ -78,4 +78,13 @@ test('campaign attribution uses the same tag bootstrap with one business phone',
   const latest = JSON.parse(b.storage.get('p5_attribution_latest_v1') ?? '{}');
   assert.equal(latest.utm_source, 'newsletter');
   assert.equal(latest.gclid, undefined);
+});
+
+test('undecided visitors do not load tags or retain campaign identifiers', () => {
+ const b = browser('example.com');
+ vm.runInContext("delete window.p5Consent; delete window.__BRC_TRACKING_CONSENT__; window.location.search='?gclid=fixture'", b.context);
+ vm.runInContext(googleTagBootstrap(options), b.context);
+ assert.equal(b.nodes.length, 0);
+ assert.equal(b.storage.size, 0);
+ assert.equal(b.window.dataLayer.length, 1);
 });

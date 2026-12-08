@@ -82,7 +82,7 @@ test('existing strict P5 receiver retains namespaced CRM metadata without changi
 test('one primary Ads dispatch per successful lead key, including lazy tag loading and storage refusal',()=>{
  const prior=Object.getOwnPropertyDescriptor(globalThis,'window');
  const calls:unknown[][]=[],timers:Array<()=>void>=[];
- const fake:any={sessionStorage:{getItem:()=>{throw Error();},setItem:()=>{throw Error();}},setTimeout:(f:()=>void)=>timers.push(f)};
+ const fake:any={localStorage:{getItem:(key:string)=>key==='brc_tracking_consent_v1'?JSON.stringify({version:1,savedAt:Date.now(),analytics:true,advertising:true}):null},sessionStorage:{getItem:()=>{throw Error();},setItem:()=>{throw Error();}},setTimeout:(f:()=>void)=>timers.push(f)};
  Object.defineProperty(globalThis,'window',{value:fake,configurable:true});
  try{
   assert.equal(trackGoogleAdsLeadConversion({},'intake:offline-test'),false);
