@@ -159,7 +159,7 @@ export default function TrackingConsentManager() {
               and advertising. You can change these choices later using Privacy settings.
             </p>
             <label className={styles.choice}>
-              <input
+              <input data-clarity-mask="True"
                 type="checkbox"
                 checked={draft.analytics}
                 onChange={(event) => setDraft((value) => ({ ...value, analytics: event.target.checked }))}
@@ -170,7 +170,7 @@ export default function TrackingConsentManager() {
               </span>
             </label>
             <label className={styles.choice}>
-              <input
+              <input data-clarity-mask="True"
                 type="checkbox"
                 checked={draft.advertising && !gpcBlocksAds}
                 disabled={gpcBlocksAds}
