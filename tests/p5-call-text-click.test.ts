@@ -26,6 +26,7 @@ function withBrowser(
   const priorNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
   const calls: unknown[][] = [];
   const fakeWindow = {
+    localStorage:{getItem:(key:string)=>key==='brc_tracking_consent_v1'?JSON.stringify({version:1,savedAt:Date.now(),advertising:!options.denied,analytics:!options.denied}):null},
     location: { hostname: options.hostname ?? "boiseremodeling.co", pathname: options.pathname ?? "/" },
     sessionStorage: {
       getItem: (key: string) => (options.disabled && key === "p5_analytics_disabled" ? "1" : null),
@@ -205,10 +206,10 @@ test("Clarity masks the form containers and Meta autoconfig is off before init",
   const waitEmail = readFileSync(new URL("components/P5ProcessingStatus.tsx", root), "utf8");
   assert.match(waitEmail, /styles\.waitEmail\} data-clarity-mask="true"/);
   const pixel = readFileSync(new URL("components/MetaPixel.tsx", root), "utf8");
-  const setAt = pixel.indexOf("fbq('set','autoConfig',false,'${META_PIXEL_ID}');");
-  const initAt = pixel.indexOf("fbq('init','${META_PIXEL_ID}');");
-  assert.equal(setAt > 0 && initAt > setAt, true);
-  assert.equal(/fbq\('init',\s*'[^']+',\s*\{/.test(pixel), false);
+  const setAt = pixel.indexOf('w.fbq("set", "autoConfig", false, META_PIXEL_ID)');
+  const initAt = pixel.indexOf('w.fbq("init", META_PIXEL_ID)');
+  assert.ok(setAt>0 && initAt>setAt);
+  assert.doesNotMatch(pixel,/fbq\(["']init["'],\s*[^,;)]+,\s*\{/);
 });
 
 test("the existing click listener stays single-bound and GA4 click events stay in place", () => {
