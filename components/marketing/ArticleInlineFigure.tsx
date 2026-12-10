@@ -1,3 +1,5 @@
+import { PhotoView } from '@/components/PhotoView';
+import { versionedSrc } from '@/lib/imageVersion';
 import Image from '@/components/VersionedImage';
 
 export interface ArticleInlineFigureProps {
@@ -18,6 +20,7 @@ export function ArticleInlineFigure({ src, alt, caption }: ArticleInlineFigurePr
           sizes="(max-width: 768px) 100vw, 720px"
           className="object-cover img-brand-grade"
         />
+        <PhotoView photos={[{ src: versionedSrc(src), alt }]} />
       </div>
       {caption && (
         <figcaption className="mt-3 text-xs text-muted-foreground leading-relaxed">

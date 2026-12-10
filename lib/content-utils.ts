@@ -14,24 +14,37 @@ export function slugifyHeading(text: string): string {
     .replace(/^-|-$/g, '');
 }
 
+// Authored fragments are public links. Use the rendered id for both contents
+// menus, including when the author chose a shorter name than the heading.
+function headingId(attributes: string): string | undefined {
+  const match = /\sid\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/i.exec(attributes);
+  return match?.[1] ?? match?.[2] ?? match?.[3];
+}
+
 export function extractHeadingsFromHtml(html: string): TocHeading[] {
   const headings: TocHeading[] = [];
-  const regex = /<h([23])[^>]*>(.*?)<\/h\1>/gi;
-  let match: RegExpExecArray | null;
-  while ((match = regex.exec(html)) !== null) {
+  const regex = /<h([23])\b([^>]*)>([\s\S]*?)<\/h\1>/gi;
+  for (const match of html.matchAll(regex)) {
     const level = Number(match[1]) as 2 | 3;
-    const text = match[2].replace(/<[^>]+>/g, '').trim();
+    const text = match[3].replace(/<[^>]+>/g, '').trim();
     if (!text) continue;
-    headings.push({ id: slugifyHeading(text), text, level });
+    headings.push({ id: headingId(match[2]) ?? slugifyHeading(text), text, level });
   }
   return headings;
 }
 
 export function injectHeadingIds(html: string): string {
-  return html.replace(/<h([23])([^>]*)>(.*?)<\/h\1>/gi, (_full, level, attrs, inner) => {
-    const text = inner.replace(/<[^>]+>/g, '').trim();
-    const id = slugifyHeading(text);
-    if (/\bid=/.test(attrs)) return `<h${level}${attrs}>${inner}</h${level}>`;
+  const reserved = new Set<string>();
+  for (const tag of html.matchAll(/<[a-z][^>]*>/gi)) {
+    const id = headingId(tag[0]);
+    if (id) reserved.add(id);
+  }
+  return html.replace(/<h([23])\b([^>]*)>([\s\S]*?)<\/h\1>/gi, (full, level, attrs, inner) => {
+    if (headingId(attrs)) return full;
+    const base = slugifyHeading(inner.replace(/<[^>]+>/g, '').trim()) || 'section';
+    let id = base;
+    for (let n = 2; reserved.has(id); n++) id = base + '-' + n;
+    reserved.add(id);
     return `<h${level}${attrs} id="${id}">${inner}</h${level}>`;
   });
 }
