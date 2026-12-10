@@ -99,7 +99,7 @@ export function RelatedPostCards({
                 </span>
               )}
               <span className="lx-related-copy">
-                <span className="lx-related-kind">{kind}</span>
+                <span className="lx-related-kind">{kind}</span>{" "}
                 <span className="ed-h4 group-hover:underline group-hover:underline-offset-4">{linkTitle}</span>
               </span>
             </Link>

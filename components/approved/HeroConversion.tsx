@@ -151,7 +151,14 @@ export function HeroConversion({
   }, []);
 
   useEffect(() => {
-    if (done) successRef.current?.focus({ preventScroll: true });
+    const receipt = successRef.current;
+    if (!done || !receipt) return;
+    receipt.focus({ preventScroll: true });
+    // Finish any scroll to the old submit button before it can hide the receipt.
+    const frame = window.requestAnimationFrame(() => {
+      (receipt.parentElement ?? receipt).scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [done]);
 
   function validate(): Errors {
