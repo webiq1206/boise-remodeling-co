@@ -2,7 +2,6 @@
 
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
-import styles from './PhotoView.module.css';
 
 type Photo = { src: string; alt: string; label?: string };
 
@@ -26,7 +25,7 @@ export function PhotoView({ photos, start = 0 }: { photos: Photo[]; start?: numb
 
   return (
     <>
-      <button type="button" ref={trigger} className={styles.open} data-photo-open=""
+      <button type="button" ref={trigger} className="p5-photo-open" data-photo-open=""
         aria-haspopup="dialog" aria-label={`Enlarge photo, ${photos[start].label || photos[start].alt}`}
         onClick={() => {
           setFailed(false);
@@ -36,7 +35,7 @@ export function PhotoView({ photos, start = 0 }: { photos: Photo[]; start?: numb
           <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
         </svg>
       </button>
-      {index !== null && createPortal(<dialog ref={dialog} className={styles.viewer} aria-label="Photo viewer"
+      {index !== null && createPortal(<dialog ref={dialog} className="p5-photo-viewer" aria-label="Photo viewer"
         onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}
         onClose={() => { setIndex(null); trigger.current?.focus({ preventScroll: true }); }}
         onKeyDown={e => {
@@ -44,17 +43,17 @@ export function PhotoView({ photos, start = 0 }: { photos: Photo[]; start?: numb
           e.preventDefault();
           move(e.key === 'ArrowRight' ? 1 : -1);
         }}>
-        <div className={styles.tools}>
+        <div className="p5-photo-tools">
           <span aria-live="polite" aria-atomic="true">
             {multiple && `${(index ?? start) + 1} of ${photos.length} · `}{photo.label || 'Full photo'}
           </span>
           <button type="button" aria-label="Close photo" onClick={() => dialog.current?.close()}>×</button>
         </div>
         {index !== null && (failed
-          ? <p className={styles.image} role="alert">This photo couldn’t load. Close this view to return to the page.</p>
+          ? <p className="p5-photo-image" role="alert">This photo couldn’t load. Close this view to return to the page.</p>
           : /* eslint-disable-next-line @next/next/no-img-element */
-            <img key={photo.src} className={styles.image} src={photo.src} alt={photo.alt} onError={() => setFailed(true)} />)}
-        {multiple && <div className={styles.controls}>
+            <img key={photo.src} className="p5-photo-image" src={photo.src} alt={photo.alt} onError={() => setFailed(true)} />)}
+        {multiple && <div className="p5-photo-controls">
           <button type="button" onClick={() => move(-1)}>Previous</button>
           <button type="button" onClick={() => move(1)}>Next</button>
         </div>}

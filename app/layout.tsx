@@ -21,6 +21,7 @@ import Script from 'next/script'
 import { ConversionTracking } from '@/components/ConversionTracking'
 import { AssistantWidget } from '@/components/assistant/AssistantWidget'
 import './globals.css'
+import './photo-view.css'
 // The shared P5 family editorial layer. Imported after globals so it can build
 // on the site's tokens; identical file in all four brand repositories.
 import './family.css'
