@@ -75,6 +75,10 @@
 }
 
 /* ── Process: one step per card, swiped sideways on phones ── */
+.approved-shell .approved-interior .ed-steps.lx-steps:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
 @media (max-width: 700px) {
   .approved-shell .approved-interior .ed-steps.lx-steps {
     display: flex;
