@@ -59,7 +59,7 @@ export function ApprovedHome({hero}:{hero:ReactNode}){
     </div>
    </div>
    <div className="fr-cards" tabIndex={0} aria-label="Services">
-    {b.services.map((s,i)=><a className="fr-card" key={s.slug} href={s.live || `/services/${s.slug}`} aria-label={s.slug==='kitchen-remodel'?'Kitchen remodeling in Boise':s.name}>
+    {b.services.map((s,i)=><a className="fr-card" key={s.slug} href={s.live || `/services/${s.slug}`}>
      <span className="fr-card-media"><img src={s.image} alt={photoAlt(s.slug)} loading={i<3?'eager':'lazy'} width="1000" height="750"/></span>
      <span className="fr-card-body">
       <h3>{s.name}</h3>
