@@ -89,16 +89,18 @@ export function RelatedPostCards({
       <div className="lx-related">
         {shown.map((link) => {
           const image = linkImage(link);
+          const kind = KIND_LABEL[link.type] ?? "Related";
+          const linkTitle = toSentenceCase(link.anchor);
           return (
-            <Link key={link.url} href={link.url} className="lx-related-card group" aria-label={link.anchor}>
+            <Link key={link.url} href={link.url} className="lx-related-card group" aria-label={`${kind} ${linkTitle}`}>
               {image && (
                 <span className="lx-related-photo">
                   <Image src={image.src} alt={image.alt} fill sizes="(max-width: 700px) 112px, 400px" className="object-cover img-brand-grade" />
                 </span>
               )}
               <span className="lx-related-copy">
-                <span className="lx-related-kind">{KIND_LABEL[link.type] ?? "Related"}</span>
-                <span className="ed-h4 group-hover:underline group-hover:underline-offset-4">{toSentenceCase(link.anchor)}</span>
+                <span className="lx-related-kind">{kind}</span>{" "}
+                <span className="ed-h4 group-hover:underline group-hover:underline-offset-4">{linkTitle}</span>
               </span>
             </Link>
           );
