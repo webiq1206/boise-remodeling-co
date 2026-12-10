@@ -1,3 +1,4 @@
+import { ExpandDetailsOnAnchor } from './ExpandDetailsOnAnchor';
 import { glueHeadingHtml } from '@/components/NoOrphan';
 import { labelTableCells } from '@/lib/tableLabels';
 import {
@@ -103,6 +104,7 @@ export function SectionedArticle({
 
   return (
     <article className="prose-measure space-y-0" data-testid={testId}>
+      <ExpandDetailsOnAnchor />
       {sections.map((section, index) => {
         const isOpen = index < defaultOpenCount;
 

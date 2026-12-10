@@ -193,8 +193,8 @@
   line-height: 1.5;
 }
 .approved-shell .approved-interior .lx-meta > * { display: inline-flex; align-items: center; min-height: var(--touch-min, 44px); color: inherit; }
-.approved-shell .approved-interior .lx-meta > * + *::before { content: "\00b7"; margin-right: var(--space-3, 12px); }
-.approved-shell .approved-interior .lx-meta a { text-decoration: none; }
+.approved-shell .approved-interior .lx-meta > span + span::before { content: "\00b7"; margin-right: var(--space-3, 12px); }
+.approved-shell .approved-interior .lx-meta a { flex-basis: 100%; text-decoration: underline; text-underline-offset: 4px; }
 .approved-shell .approved-interior .lx-meta a:hover { color: var(--color-charcoal); text-decoration: underline; text-underline-offset: 4px; }
 
 /* The photograph runs the full width of the page on a phone. */
@@ -225,6 +225,21 @@
   list-style: none;
 }
 .approved-shell .lx-toc > summary::-webkit-details-marker { display: none; }
+.approved-shell .lx-toc > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+}
+.approved-shell .lx-toc[open] > summary::after { transform: rotate(225deg); }
+.approved-shell .lx-toc > summary { flex-wrap: wrap; padding-block: 12px; gap: 12px; }
+.approved-shell .lx-toc .lx-toc-count { margin-left: auto; }
+.approved-shell .lx-toc li a { overflow-wrap: anywhere; }
+.approved-shell .lx-toc li a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.approved-shell .lx-toc li a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .approved-shell .lx-toc .lx-toc-count { color: var(--ed-muted-ink); font-weight: 400; font-size: 14px; }
 .approved-shell .lx-toc ol { list-style: none; margin: 0; padding: 0 var(--space-4, 16px) var(--space-2, 8px); }
 .approved-shell .lx-toc li { border-top: 1px solid var(--ed-line); }

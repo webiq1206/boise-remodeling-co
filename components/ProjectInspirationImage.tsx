@@ -1,3 +1,5 @@
+import { PhotoView } from '@/components/PhotoView';
+import { versionedSrc } from '@/lib/imageVersion';
 import { localAlt } from '@/shared/localAlt';
 import Image from '@/components/VersionedImage';
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
@@ -34,6 +36,7 @@ export function ProjectInspirationImage({ beforeSrc, afterSrc, afterAlt, caption
         {/* These local WebP assets are already compressed. Serve them directly
             so gallery loading does not depend on an on-demand encoding job. */}
         <Image unoptimized={afterSrc.startsWith("/images/") && afterSrc.endsWith(".webp")} src={afterSrc} alt={localAlt(afterAlt.replace(/^After: /, ""))} fill sizes={sizes} quality={80} className="object-cover" />
+        <PhotoView photos={[{ src: versionedSrc(afterSrc), alt: localAlt(afterAlt.replace(/^After: /, "")) }]} />
       </div>
       )}
       {caption && (
