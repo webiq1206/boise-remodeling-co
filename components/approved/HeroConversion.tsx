@@ -151,7 +151,19 @@ export function HeroConversion({
   }, []);
 
   useEffect(() => {
-    if (done) successRef.current?.focus({ preventScroll: true });
+    const receipt = successRef.current;
+    if (!done || !receipt) return;
+    receipt.focus({ preventScroll: true });
+    // A shorter confirmation can replace a long form above the current scroll position.
+    // Keep a visible receipt still. Reposition only when it would be obscured.
+    const frame = window.requestAnimationFrame(() => {
+      const bounds = (receipt.parentElement ?? receipt).getBoundingClientRect();
+      const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+      if (bounds.top < Math.max(0, headerBottom) + 8 || bounds.bottom > window.innerHeight - 8) {
+        (receipt.parentElement ?? receipt).scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [done]);
 
   function validate(): Errors {
