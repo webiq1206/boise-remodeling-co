@@ -1118,7 +1118,11 @@ last in `app/layout.tsx`); the homepage is untouched.
 - **Reviews**: the two Google reviews of P5 Home Co sit beside the homepage
   request form (`shared/googleReviews.ts`, `components/approved/GoogleReviews.tsx`).
   Verbatim, whole sentences cut only, no stars, no count, no Review or
-  AggregateRating schema. The only local proof the site may cite is "a full
+  AggregateRating schema. They slide as one continuous row of same-size cards
+  (owner, 10 December 2026): `components/ReviewsCarousel.tsx`, the same file as
+  p5homeco.com, colours set on `.fr-reviews .rc`. A card opens the whole review
+  in a dialog; the row stops on hover, focus, an open review or Pause, and does
+  not move with reduced motion. The only local proof the site may cite is "a full
   kitchen and home remodel in Boise's North End", always with that review as
   its source (North End guide).
 - **ADUs**: this site covers ADU conversions (garage, basement, attached);
