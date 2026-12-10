@@ -37,7 +37,6 @@ export function ObfuscatedEmail({
       type="button"
       onClick={handleClick}
       className={className}
-      aria-label="Send us an email"
     >
       {showIcon && <Mail className={iconClassName} />}
       <span>{displayText}</span>

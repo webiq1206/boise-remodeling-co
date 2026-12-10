@@ -537,3 +537,8 @@
   .approved-shell .lx-link-list li { margin-block: 0; }
   .approved-shell .lx-link-list li > a { display: inline-flex; align-items: center; min-height: var(--touch-min, 44px); }
 }
+
+/* Keep the accent readable on its section background. */
+html .fr-request .fr-request-copy h2 > em { color: var(--color-heading-accent-on-bone) !important; }
+html .bg-card .ed-h2-sm.ed-statement-wide > em, html .bg-surface-greige.text-foreground .ed-statement-wide > em { color: var(--color-heading-accent-on-bone) !important; }
+html .ed-on-gradient .ed-split .ed-eyebrow-accent { color: var(--color-paper) !important; }
