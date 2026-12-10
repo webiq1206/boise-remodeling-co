@@ -474,7 +474,12 @@ export function LandingPageTemplate({
                   <Accented text={headings.process} />
                 </h2>
               </Reveal>
-              <div className="ed-steps lx-steps mt-[clamp(32px,4vw,56px)]">
+              <div
+                className="ed-steps lx-steps mt-[clamp(32px,4vw,56px)]"
+                role="group"
+                aria-label="Project steps"
+                tabIndex={0}
+              >
                 {processSteps.map((step, i) => (
                   <Reveal key={step.title} delay={Math.min(i, 5) * 60}>
                     <div className="ed-step">
