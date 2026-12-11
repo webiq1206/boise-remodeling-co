@@ -542,3 +542,9 @@
 html .fr-request .fr-request-copy h2 > em { color: var(--color-heading-accent-on-bone) !important; }
 html .bg-card .ed-h2-sm.ed-statement-wide > em, html .bg-surface-greige.text-foreground .ed-statement-wide > em { color: var(--color-heading-accent-on-bone) !important; }
 html .ed-on-gradient .ed-split .ed-eyebrow-accent { color: var(--color-paper) !important; }
+
+/* Keep navigation below the fixed call and text bar before the estimator measures it. */
+[data-testid="estimate-contact-bar"] ~ * [data-p5-estimator][data-layout="page"],
+[data-testid="estimate-contact-bar"] ~ [data-p5-estimator][data-layout="page"] {
+  top: max(3rem, var(--p5-top, 0px), env(safe-area-inset-top, 0px));
+}
