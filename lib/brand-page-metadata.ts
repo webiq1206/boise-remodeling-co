@@ -19,6 +19,7 @@ const COPY:Record<string,Record<string,Copy>>={
   '/resources':{title:'Home Building Worksheets & Guides',description:'Download home-building budget worksheets and lot evaluation checklists. Compare Ada and Canyon County permit steps before planning your Idaho build.'},
   '/blog':{title:'Idaho Home Building Advice & Guides',description:'Read practical Idaho home-building guides on budgets, land, permits, design choices and construction timelines from the Boise Construction Co team.'}},
  remodeling:{
+  "/areas":{title:"Treasure Valley Remodeling Areas",description:"Find remodeling services near you in Boise, Eagle, Meridian, Nampa and nearby Idaho communities. Explore kitchens, bathrooms and additions by city."},
   "/guides/boise-remodeling-cost-guide":{title:"Boise Remodeling Costs (2026)",description:"Compare Boise kitchen, bathroom, whole-home and addition remodeling budgets. Plan your scope, allowances and contingency, and see what changes the price."},
   "/blog/kitchen-remodel-cost-boise":{title:"Boise Kitchen Remodel Costs (2026)",description:"Compare Boise kitchen remodel costs by scope and finish level. Review cabinet, countertop and labor budgets, project timelines and ways to manage costs."},
   "/blog/bathroom-remodel-cost-boise":{title:"Boise Bathroom Remodel Costs (2026)",description:"Compare Boise bathroom remodel costs for showers, tile, vanities and layout changes. Review planning ranges, cost drivers and questions to ask before starting."},

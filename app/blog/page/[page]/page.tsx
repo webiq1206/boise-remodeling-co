@@ -75,7 +75,10 @@ export default async function BlogPaginatedPage(props: { params: Promise<{ page:
             Remodeling insights &amp; ideas, page {page} of {pages}
           </h1>
           <p className="ed-lede mt-6 max-w-[52ch]">
-            More planning advice for Idaho homeowners. Start from the{' '}
+            {blogPostsForPage(page).slice(0, 1).map(post => (
+              <span key={post.slug}>Featured on this page: <Link className="underline underline-offset-4" href={`/blog/${post.slug}`}>{post.title}</Link>.{' '}</span>
+            ))}
+            See the{' '}
             <Link href="/blog" className="underline underline-offset-4">newest articles</Link> or browse the{' '}
             <Link href="/guides" className="underline underline-offset-4">full remodeling guides</Link>.
           </p>

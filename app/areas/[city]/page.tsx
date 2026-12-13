@@ -43,6 +43,17 @@ export async function generateMetadata(
   })), "/areas/[city]");
 }
 
+const planningQuestions: Record<string, { question: string; answer: string }> = {
+  "boise": {"question": "How should I budget for surprises in an older Boise kitchen?", "answer": "Separate the work you can see from possible repairs behind walls or flooring. Ask the contractor to identify assumptions, price known upgrades and explain how changes will be approved."},
+  "eagle": {"question": "What should I compare in kitchen remodeling bids in Eagle?", "answer": "Compare cabinet construction, island dimensions, countertop area and appliance allowances. Ask each contractor to identify any plumbing moves, floor repairs and finish work excluded from the price."},
+  "meridian": {"question": "Can I keep using my Meridian home during a kitchen remodel?", "answer": "Ask for the dates when the sink, refrigerator and cooking area will be unavailable. Agree on a temporary kitchen, dust barriers and a clear route through the house before demolition."},
+  "kuna": {"question": "Should I remodel both bathrooms at once in my Kuna home?", "answer": "If those are the only bathrooms, ask for a phased schedule that keeps one usable. Compare the extra setup costs with the cost of staying elsewhere during overlapping work."},
+  "nampa": {"question": "Should I open up my Nampa kitchen or extend the house?", "answer": "Start with a layout that uses the existing footprint. Compare the storage and seating it adds with an addition that also requires foundation, roof and exterior work."},
+  "star": {"question": "How can I compare adding a bedroom with repurposing an existing room in Star?", "answer": "Sketch both layouts with furniture, storage and circulation. Check bedroom requirements for the property and compare the cost of adapting the existing space with expanding the footprint."},
+  "middleton": {"question": "What should a phased whole-home remodel in Middleton include?", "answer": "Map the finished layout before starting a single room. Plan shared flooring, trim and utility changes together so later phases do not undo completed work."},
+  "caldwell": {"question": "How can I compare bathroom layouts in my Caldwell home?", "answer": "Mark door swings, shower entry and vanity drawers on a measured drawing. Price a layout that keeps the drain locations alongside one that moves fixtures for more clearance."},
+};
+
 export default async function AreaPage(props: { params: Promise<{ city: string }> }) {
   const params = await props.params;
   const city = getCityBySlug(params.city);
@@ -134,7 +145,7 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
   const h1 = new Set(['eagle', 'boise', 'nampa', 'kuna', 'meridian']).has(city.slug)
     ? `Remodeling contractors in ${city.name}, Idaho`
     : `Remodeling contractor in ${city.name}, Idaho`;
-  const faqs = cityCopy?.faqs ?? [
+  const existingFaqs = cityCopy?.faqs ?? [
     ...AREA_PAGE_FAQS,
     {
       question: `Do you serve ${city.name}, Idaho?`,
@@ -142,6 +153,8 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
     },
   ];
 
+  const planning = planningQuestions[city.slug];
+  const faqs = planning ? [planning, ...existingFaqs] : existingFaqs;
   const schemas = [
     landingBreadcrumbs([
       { name: 'Home', url: '/' },

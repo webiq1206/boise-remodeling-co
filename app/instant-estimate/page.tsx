@@ -124,7 +124,7 @@ export default async function InstantEstimatePage(props: {
                 The instant estimate is a preliminary price range to help you budget. It is not a final price.
               </p>
               <p>
-                A firm written proposal follows a site visit, measurements and your selections.
+                A firm written proposal follows a site visit, measurements and your selections. For a Boise remodel, compare the cost of keeping the current layout with moving plumbing or walls. Ask for each change to be priced separately.
               </p>
             </div>
           </div>
