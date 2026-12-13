@@ -1,3 +1,4 @@
+import ProjectNextStep from "@/components/ProjectNextStep";
 import { InteriorPage } from '@/components/approved/InteriorLayout';
 import { BlogPostLayout } from "@/components/marketing/BlogPostLayout";
 import { withBrandPageMetadata } from '@/lib/brand-page-metadata';
@@ -140,6 +141,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
         />
       )}
       <BlogPostLayout post={post} formatDate={formatDate} />
+      <ProjectNextStep topic={post.slug} />
     </></InteriorPage>
   );
 }

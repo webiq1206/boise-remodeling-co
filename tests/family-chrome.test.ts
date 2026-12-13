@@ -126,25 +126,31 @@ test('the footer renders the family row, NAP, hours and one registration link, w
   assert.match(html, /<a href="https:\/\/www\.google\.com\/search\?kgmid=\/g\/11ntl1t7dc" rel="noopener" target="_blank" data-testid="link-footer-google">P5 Home Co on Google<\/a>/);
 });
 
-test('the video hero preserves the family template copy, action and sourced proof', () => {
+test('the gallery preserves a first-response photo, local headline, estimate and sourced proof', () => {
   const html = renderToStaticMarkup(React.createElement(ApprovedHomeHero));
+  const hero = html.split('</section>')[0];
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-  assert.match(html, /<h1 class="fam-hero-title" id="family-hero-title">Boise home remodeling\. <span class="fam-hero-accent">One team, start to finish\.<\/span><\/h1>/);
-  assert.match(html, /Design-build remodeling in Boise/);
-  const cta = html.match(/<a [^>]*data-hero-cta="primary"[^>]*>([^<]+)<\/a>/);
+  assert.ok(hero.includes('Home Remodeling <em>in Boise, Idaho</em>'));
+  const cta = hero.match(/<a [^>]*data-hero-cta="primary"[^>]*>([^<]+)<\/a>/);
   assert.ok(cta, 'hero primary CTA');
-  // Owner decision, 13 November 2026: the hero's action is the central estimator.
+  // Owner decision, 13 November 2026: the hero action is the central estimator.
   assert.match(cta[0], /href="\/instant-estimate"/);
-  assert.match(cta[0], /fam-btn--hero fam-btn--lg/);
   assert.equal(cta[1], 'Get an instant estimate');
-  assert.match(html, /data-fit="viewport"/);
-  assert.doesNotMatch(html, /class="fam-hero-link"/);
-  assert.match(html, /data-video-hero=""/);
-  assert.match(html, /<div class="fam-hero-media" aria-hidden="true"><picture>/);
-  assert.match(html, /<img [^>]*class="fam-hero-img"[^>]*fetchPriority="high"/);
-  // Support line: 14 words at most.
-  const support = html.match(/<p class="fam-hero-support">([^<]+)<\/p>/)?.[1] ?? '';
-  assert.ok(support.split(/\s+/).length <= 14, support);
+  assert.equal((hero.match(/data-hero-cta="primary"/g) ?? []).length, 1);
+  assert.match(hero,/data-fit="viewport"/);
+  assert.match(hero,/aria-roledescription="carousel"/);
+  const slides = hero.match(/<img [^>]+>/g) ?? [];
+  assert.equal(slides.length,4);
+  assert.ok(slides[0].includes('/p5-collection/black-island.webp'));
+  assert.match(slides[0],/fetchPriority="high"/i);
+  assert.match(slides[0],/data-active="true"/);
+  assert.match(slides[0],/loading="eager"/);
+  for(const img of slides.slice(1)) assert.match(img,/loading="lazy"/);
+  for(const img of slides) assert.match(img,/alt="[^"]+"/);
+  for(const label of ['Previous image','Play slideshow','Next image']) assert.ok(hero.includes('aria-label="'+label+'"'));
+  assert.doesNotMatch(hero, /<video\b|Concept design imagery|Representative imag/);
+  const support = hero.match(/<p class="p5-intro">([^<]+)<\/p>/)?.[1] ?? '';
+  assert.ok(support && support.split(/\s+/).length <= 14, support);
   // Proof: only facts already published on the site.
   assert.match(html, /Idaho Registered Contractor #8381215/);
   assert.match(html, /Written scope before any price/);
@@ -154,17 +160,11 @@ test('the video hero preserves the family template copy, action and sourced proo
   assert.match(html, new RegExp(`Kitchen remodels planning from \\${kitchen?.planningFrom}`));
 });
 
-// The approved poster stays in server HTML, with no optimizer or video request
-// before hydration selects the correct viewport source.
-test('the homepage serves the approved poster directly before any video source', () => {
-  const html = renderToStaticMarkup(React.createElement(ApprovedHomeHero));
-  assert.equal(html.includes('/_next/image'), false);
-  assert.match(html, /<img [^>]*src="\/media\/remodeling\/boise-remodeling-co-poster\.jpg"/);
-  assert.match(html, /<video [^>]*muted=""[^>]*loop=""[^>]*playsinline=""[^>]*preload="none"/i);
-  assert.doesNotMatch(html, /<video [^>]* src=/);
-  assert.match(html, /<video [^>]*autoplay=""/i);
-  assert.doesNotMatch(html, /<video [^>]*\bcontrols(?:=|\s|>)/i);
-  assert.doesNotMatch(html, /<(?:button|input)\b|(?:Play|Pause|Stop) background video/);
+test('gallery fallback stays usable before hydration and offers direct estimate access', () => {
+  const out = renderToStaticMarkup(React.createElement(ApprovedHomeHero));
+  assert.ok(out.includes('href="/instant-estimate"'));
+  assert.ok(out.includes('data-active="true"'));
+  assert.ok(out.includes('hidden="" role="group" class="p5-rotation"'));
 });
 
 test('HeroPhoto still goes through the optimizer unless a file opts out', () => {
