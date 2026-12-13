@@ -156,3 +156,8 @@ html:has([data-family-bar]) .p5-cover { --p5-bar: calc(var(--bar-height,0px) + e
   html .p5-cover .p5-actions {margin-top:12px}
   .p5-cover .p5-rotation {bottom:12px}
 }
+
+/* Keep next-image and floating chat distinct at the desktop breakpoint. */
+@media (min-width:1180px) {
+  html .p5-cover .p5-rotation {right:max(100px, var(--p5-edge))}
+}
