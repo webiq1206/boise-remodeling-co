@@ -75,6 +75,7 @@ export default function AdaCanyonPermitFlowPage() {
           <p className="text-xs font-normal uppercase tracking-wider text-accent-legible mb-3">
             Visual guide
           </p>
+          <p className="text-sm text-muted-foreground mb-4">By Boise Remodeling Co · Published <time dateTime="2026-05-01">May 1, 2026</time></p>
 
           <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
             A step-by-step view of how remodeling permits move through review and inspections in
