@@ -161,3 +161,11 @@ html:has([data-family-bar]) .p5-cover { --p5-bar: calc(var(--bar-height,0px) + e
 @media (min-width:1180px) {
   html .p5-cover .p5-rotation {right:max(100px, var(--p5-edge))}
 }
+
+/* Fit all seven links and the contact controls on smaller desktop screens. */
+@media (min-width:1180px) and (max-width:1319px) {
+  .fam-header[data-family-header][data-desktop-from="1180"] .fam-header-inner {padding-inline:24px;gap:8px}
+  .fam-header[data-family-header][data-desktop-from="1180"] .fam-header-logo {flex:0 1 240px}
+  .fam-header[data-family-header][data-desktop-from="1180"] .fam-header-link {padding-inline:8px}
+  .fam-header[data-family-header][data-desktop-from="1180"] .fam-header-cta {margin-left:0}
+}
