@@ -20,6 +20,8 @@ import {
 
 function formatDate(dateString: string): string {
   return new Date(dateString).toLocaleDateString("en-US", {
+    // Publication dates are calendar days. Keep the server and Boise browser on the same day.
+    timeZone: "UTC",
     year: "numeric",
     month: "long",
     day: "numeric",

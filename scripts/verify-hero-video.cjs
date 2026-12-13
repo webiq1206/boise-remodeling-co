@@ -49,7 +49,20 @@ async function verify(engine,dims){
    await page.emulateMedia({reducedMotion:'no-preference'});
    await page.waitForFunction(src=>document.querySelector('.p5-slides img[data-active="true"]').getAttribute('src')!==src,first,{timeout:15000});
    await get('Pause slideshow').click();
-   await page.locator('.p5-cover a[href="#project-planner"]').click();
+   await page.locator('.p5-cover a[href="#studio"]').click();
+   await page.locator('.p5-study[data-active="true"] #studio').waitFor();
+   const planner=page.locator('.p5-study .workbench');
+   await planner.scrollIntoViewIfNeeded();
+   await page.locator('[data-family-bar][data-state="hidden"]').waitFor({state:'attached'});
+   const options=planner.locator('[data-space],[data-set="Style"]');
+   assert.ok(await options.count() >= 3);
+   for(const option of await options.all()){
+     await option.click();
+     assert.equal(await option.getAttribute('aria-pressed'),'true');
+   }
+   const secondary=page.locator('details.p5-extra').filter({has:page.locator('#project-planner')});
+   await secondary.locator(':scope > summary').click();
+   await secondary.locator('#project-planner').waitFor();
    for(const btn of await page.locator('.p5-choices button').all()){
      await btn.click();assert.equal(await btn.getAttribute('aria-pressed'),'true');
      assert.match(await page.locator('.p5-planner [data-cta="instant-estimate"]').getAttribute('href'),/^\/instant-estimate\?project=[a-z-]+$/);

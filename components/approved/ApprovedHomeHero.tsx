@@ -1,3 +1,5 @@
+import ProjectStudio from "@/components/studio/ProjectStudio";
+import planningPage from "@/components/studio/remodeling.json";
 import ProjectCover, { ProjectPlanner } from "@/components/ProjectCover";
 import { ProofStrip } from "@/components/family/ProofStrip";
 import { DOPL_LICENSE_SEARCH, REGISTRATION_LINE } from "@/components/RegistrationLine";
@@ -10,6 +12,9 @@ export function ApprovedHomeHero() {
   return (
     <>
       <ProjectCover brand="remodeling" />
+      <ProjectStudio page={planningPage} />
+      <details className="p5-extra">
+        <summary>Remodeling services, estimates and credentials</summary>
       {/* Facts already published on this site, nothing new: the DOPL-linked registration,
           the written scope, the warranty term and the kitchen planning-from figure. */}
       <ProofStrip
@@ -29,6 +34,7 @@ export function ApprovedHomeHero() {
         ]}
       />
       <ProjectPlanner brand="remodeling" />
+      </details>
     </>
   );
 }
