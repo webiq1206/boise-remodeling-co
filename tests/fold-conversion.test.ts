@@ -28,13 +28,14 @@ const homePage = readFileSync("app/page.tsx", "utf8");
 // request moved from under the hero to the final CTA band, where #request and #request-form
 // still hold it. Owner decision, 13 November 2026: the primary CTA (hero, header, bar) is the
 // central estimator at /instant-estimate; "Request a quote" links still land on that form.
-test("the first screen is the video and headline, and the short request is the final ask", () => {
+test("the first screen is the gallery and headline, and the short request is the final ask", () => {
   assert.equal(hero.includes("use client"), false);
-  assert.match(hero, /<ApprovedVideoHero/);
+  assert.match(hero, /<ProjectCover brand="remodeling"/);
   assert.match(hero, /<ProofStrip/);
   assert.equal(hero.includes("HeroConversion"), false);
   assert.equal(hero.includes("fold-form"), false);
-  assert.match(hero, /primary=\{\{ label: CTA_PRIMARY, href: FAMILY_BRAND\.cta\.href \}\}/);
+  assert.ok(readFileSync('components/projectCollection.ts','utf8').includes('"estimate": "/instant-estimate"'));
+  assert.ok(readFileSync('components/ProjectCover.tsx','utf8').includes('data-hero-cta="primary" data-cta="primary" href={brief.estimate}'));
   assert.match(brand, /cta: \{ label: 'Instant estimate', href: '\/instant-estimate' \}/);
   assert.match(homePage, /<div id="request"/);
   assert.match(homePage, /<HeroConversion \/>/);

@@ -322,15 +322,17 @@ test('phase-2 NAP, sister row, and RE-10 links', () => {
   assert.equal(layout.includes('hs-scripts.com'), false);
   assert.equal(existsSync('components/HubSpotScript.tsx'), false);
   const hero = readFileSync('components/approved/ApprovedHomeHero.tsx', 'utf8');
+  const gallery = readFileSync('components/projectCollection.ts', 'utf8');
   assert.equal(hero.includes('use client'), false);
   assert.match(readFileSync('components/family/HeroPhoto.tsx', 'utf8'), /fetchPriority="high"/);
   // Phase 2 hero (intended change): the October 8 composition on the shared HeroPhoto. The
   // SEO phrase moves to the eyebrow; the accent line is still not "Love where you live." (#108).
-  assert.match(hero, /eyebrow="Design-build remodeling in Boise"/);
-  assert.match(hero, /title="Boise home remodeling\."/);
-  assert.match(hero, /We design, price and build kitchens, baths and whole-home remodels\./);
+  assert.match(gallery, /"eyebrow": "Design and construction"/);
+  assert.match(hero, /<ProjectCover brand="remodeling"/);
+  assert.match(gallery, /"title": "Home Remodeling"/);
+  assert.match(gallery, /Kitchens, bathrooms, additions and whole-home remodeling across the Treasure Valley/);
   // Owner decision, 13 November 2026: the hero action is the central estimator, with the in-page label.
-  assert.match(hero, /label: CTA_PRIMARY, href: FAMILY_BRAND\.cta\.href/);
+  assert.ok(gallery.includes('"estimate": "/instant-estimate"'));
   assert.equal(hero.includes('Love where you live'), false);
   assert.equal(hero.includes('<em>Love where you live.</em>'), false);
   const home = readFileSync('app/page.tsx', 'utf8');

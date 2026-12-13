@@ -1,6 +1,6 @@
 import { collection } from "./projectCollection";
 
-const topics = ["kitchen|countertop|backsplash|pantry", "bath|shower|tub|vanity|accessible|aging-in-place", "room-addition|home-addition|second-story|expand|extension", "whole-home|remodeling|renovation"].map(source => new RegExp(source, "i"));
+const topics = ["kitchen|countertop|backsplash|pantry", "bath|shower|tub|vanity|accessible|aging-in-place", "addition|second-story|expand|extension", "whole-home|remodeling|renovation"].map(source => new RegExp(source, "i"));
 const planning = collection.remodeling;
 
 /** Only add the matching step. Keep unrelated guides and their own calls to action intact. */

@@ -4,9 +4,11 @@ import test from 'node:test';
 
 test('home keywords and the current ungated planning calculator survive phone polish', () => {
   const hero = readFileSync('components/approved/ApprovedHomeHero.tsx', 'utf8');
+  const gallery = readFileSync('components/projectCollection.ts', 'utf8');
   const ranges = readFileSync('components/approved/PlanningRangeExplorer.tsx', 'utf8');
-  assert.match(hero, /title="Boise home remodeling\."/);
-  assert.match(hero, /titleAccent="One team, start to finish\."/);
+  assert.match(hero, /<ProjectCover brand="remodeling"/);
+  assert.match(gallery, /"title": "Home Remodeling"/);
+  assert.match(gallery, /"place": "in Boise, Idaho"/);
   assert.match(ranges, /Your remodel\.<br \/><em>A clearer starting point\.<\/em>/);
   assert.match(ranges, /calculateEstimate\(input, 0\)/);
   assert.match(ranges, /See a modeled budget immediately, without sharing contact details/);
