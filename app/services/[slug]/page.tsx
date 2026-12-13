@@ -1,3 +1,4 @@
+import ProjectNextStep from "@/components/ProjectNextStep";
 import { SERVICE_SCENES } from '@/shared/serviceSceneImages';
 import { InteriorPage } from '@/components/approved/InteriorLayout';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -212,6 +213,7 @@ export default async function ServicePage(props: { params: Promise<{ slug: strin
         answer={content.answer}
         related={{ variant: 'service', serviceSlug: service.slug }}
       />
+      <ProjectNextStep topic={service.slug} />
     </></InteriorPage>
   );
 }

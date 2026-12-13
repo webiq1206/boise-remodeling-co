@@ -1,3 +1,4 @@
+import ProjectNextStep from "@/components/ProjectNextStep";
 import { InteriorPage } from '@/components/approved/InteriorLayout';
 import { GuidePageLayout } from '@/components/marketing/GuidePageLayout';
 import { withBrandPageMetadata } from '@/lib/brand-page-metadata';
@@ -133,6 +134,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
         />
       )}
       <GuidePageLayout guide={guide} formatDate={formatDate} />
+      <ProjectNextStep topic={guide.slug} />
     </></InteriorPage>
   );
 }
