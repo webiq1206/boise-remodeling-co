@@ -443,6 +443,10 @@ export function generateArticleSchema(article: {
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
+    '@id': `${baseUrl}/${prefix}/${article.slug}` + '#article',
+    url: `${baseUrl}/${prefix}/${article.slug}`,
+    inLanguage: 'en-US',
+    isPartOf: { '@id': WEBSITE_ID },
     headline: article.title,
     description: article.description,
     image: article.image,
@@ -495,6 +499,9 @@ export function generateCollectionPageSchema(page: {
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
+    '@id': `${baseUrl}${page.url}`,
+    inLanguage: 'en-US',
+    isPartOf: { '@id': WEBSITE_ID },
     name: page.title,
     description: page.description,
     url: `${baseUrl}${page.url}`,
@@ -523,6 +530,8 @@ export function generateWebPageSchema(page: {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
+    '@id': `${baseUrl}${page.url}`,
+    inLanguage: 'en-US',
     name: page.title,
     description: page.description,
     url: `${baseUrl}${page.url}`,
@@ -531,11 +540,13 @@ export function generateWebPageSchema(page: {
       : {}),
     isPartOf: {
       '@type': 'WebSite',
+      '@id': WEBSITE_ID,
       name: BUSINESS_INFO.name,
       url: baseUrl,
     },
     publisher: {
       '@type': 'Organization',
+      '@id': ORG_ID,
       name: BUSINESS_INFO.name,
     },
   };
@@ -553,6 +564,9 @@ export function generateSpeakableSchema(page: {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
+    '@id': `${baseUrl}${pagePath.startsWith('/') ? pagePath : `/${pagePath}`}`,
+    inLanguage: 'en-US',
+    isPartOf: { '@id': WEBSITE_ID },
     name: page.name,
     speakable: {
       '@type': 'SpeakableSpecification',
