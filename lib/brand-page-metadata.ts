@@ -19,11 +19,6 @@ const COPY:Record<string,Record<string,Copy>>={
   '/resources':{title:'Home Building Worksheets & Guides',description:'Download home-building budget worksheets and lot evaluation checklists. Compare Ada and Canyon County permit steps before planning your Idaho build.'},
   '/blog':{title:'Idaho Home Building Advice & Guides',description:'Read practical Idaho home-building guides on budgets, land, permits, design choices and construction timelines from the Boise Construction Co team.'}},
  remodeling:{
-  "/areas/eagle":{title:"Kitchen & Home Remodeling in Eagle, ID",description:"Planning a kitchen remodel in Eagle? Compare layout changes, cabinet options and project scope with our team. Request a free in-home visit."},
-  "/areas/boise":{title:"Boise Kitchen, Bath & Home Remodeling",description:"Plan a Boise remodel from the kitchen to the whole house. Explore project examples, compare scope and get a preliminary budget before a site visit."},
-  "/areas/meridian":{title:"Home Remodeling in Meridian, Idaho",description:"Compare kitchen, bathroom and whole-home remodeling options in Meridian. Plan the layout, finishes and construction sequence with one design-build team."},
-  "/areas/kuna":{title:"Kitchen & Bathroom Remodeling in Kuna",description:"Explore kitchen layouts, bathroom updates and additions in Kuna, Idaho. Start with a project range and request a written scope for your home."},
-  "/areas/nampa":{title:"Home Remodeling in Nampa, Idaho",description:"Renovate a kitchen, bathroom or entire Nampa home. Compare design choices and project costs, then request an in-home visit to confirm the scope."},
   "/areas":{title:"Treasure Valley Remodeling Areas",description:"Find remodeling services near you in Boise, Eagle, Meridian, Nampa and nearby Idaho communities. Explore kitchens, bathrooms and additions by city."},
   "/guides/boise-remodeling-cost-guide":{title:"Boise Remodeling Costs (2026)",description:"Compare Boise kitchen, bathroom, whole-home and addition remodeling budgets. Plan your scope, allowances and contingency, and see what changes the price."},
   "/blog/kitchen-remodel-cost-boise":{title:"Boise Kitchen Remodel Costs (2026)",description:"Compare Boise kitchen remodel costs by scope and finish level. Review cabinet, countertop and labor budgets, project timelines and ways to manage costs."},
