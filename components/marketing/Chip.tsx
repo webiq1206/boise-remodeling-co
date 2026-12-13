@@ -14,6 +14,7 @@ export function Chip({ children, active, className, onClick }: ChipProps) {
     <Comp
       type={onClick ? "button" : undefined}
       onClick={onClick}
+      aria-pressed={onClick ? active : undefined}
       className={cn(
         "inline-flex items-center rounded-sm px-3 py-1 text-xs font-normal tracking-wide transition-colors duration-200 ease-out",
         active

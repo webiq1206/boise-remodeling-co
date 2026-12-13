@@ -45,6 +45,8 @@ export function ApprovedHome({hero}:{hero:ReactNode}){
 
  return <div className={`family-site family-${b.id}`} style={{'--f-accent':b.accent} as CSSProperties}>
   {hero}
+  <details className="p5-extra">
+   <summary>Remodeling options, our process and service areas</summary>
 
   {/* The central estimator, sold right under the hero (owner decision, 13 November 2026). */}
   <InstantEstimateBand />
@@ -148,6 +150,7 @@ export function ApprovedHome({hero}:{hero:ReactNode}){
    <nav className="fr-cities" aria-label="Service area cities">{cities.map(city=><a key={city} href={`/areas/${city.toLowerCase().replaceAll(" ","-")}`} aria-label={`Remodeling contractors in ${city}`}>{city}</a>)}</nav>
   </ServiceArea>
 
+  </details>
   <FAQSection/>
  </div>;
 }
