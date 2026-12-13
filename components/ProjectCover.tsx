@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { collection } from "./projectCollection";
 
@@ -77,7 +78,7 @@ export default function ProjectCover({ brand }: { brand: Brand }) {
         <p className="p5-intro">{brief.intro}</p>
         <div className="p5-actions">
           <a data-hero-cta="primary" data-cta="primary" href={brief.estimate}>Get an instant estimate</a>
-          <a href="#project-planner">{brief.action}</a>
+          <Link href="#project-planner">{brief.action}</Link>
         </div>
       </div>
       <div hidden={!interactive} role="group" className="p5-rotation" aria-label="Slideshow controls"
@@ -125,7 +126,7 @@ export function ProjectPlanner({ brand }: {brand: Brand}) {
         </div>
         <div className="p5-actions">
           <a data-cta="instant-estimate" href={option.estimate}>{option.cta}</a>
-          <a href={brief.request}>Request a quote</a>
+          <Link href={brief.request}>Request a quote</Link>
         </div>
       </div>
     </section>
