@@ -138,8 +138,8 @@ html .p5-step a {display:flex;min-height:48px;align-items:center;color:#20231f;t
   html .p5-cover p.p5-kicker {margin-bottom:10px}
 }
 
-html:has([data-family-bar][data-state="visible"]) .p5-cover { --p5-bar: calc(var(--bar-height,0px) + env(safe-area-inset-bottom,0px)); }
-@media (min-width:1180px) { html:has([data-family-bar][data-state="visible"]) .p5-cover { --p5-bar:0px; } }
+html:has([data-family-bar]) .p5-cover { --p5-bar: calc(var(--bar-height,0px) + env(safe-area-inset-bottom,0px)); }
+@media (min-width:1180px) { html:has([data-family-bar]) .p5-cover { --p5-bar:0px; } }
 
 .p5-planner .p5-plan-panel {scroll-margin-top:8px}
 .p5-plan-panel .p5-choices[data-count="5"] {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
