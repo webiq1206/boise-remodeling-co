@@ -1351,3 +1351,35 @@ html:has(.p5-study dialog[open]){overflow:hidden}
  .p5-study :is(#studio,#companies,#guide,[id^="team-"],#planning,#rental),
  .p5-study[data-brand="0"] #studio {scroll-margin-top:calc(108px + env(safe-area-inset-top))}
 }
+
+/* Explicit surface colors prevent global heading rules overriding dark panels. */
+.p5-study { --on-dark-accent:#ebd2b6; }
+.p5-study[data-brand="1"] { --on-dark-accent:#f0ce97; }
+.p5-study[data-brand="2"] { --on-dark-accent:#c2dabe; }
+.p5-study[data-brand="3"] { --on-dark-accent:#acdfdc; }
+.p5-study[data-brand="4"] { --on-dark-accent:#ffc4a9; }
+.p5-study[data-brand="5"] { --on-dark-accent:#efc0d5; }
+.p5-study :is(#founder,#reviews) :is(h2,h3,blockquote) { color:#fffdf5; }
+.p5-study :is(#founder,#reviews) :is(h2,h3) em { color:var(--on-dark-accent); }
+.p5-study #idea-title em { color:var(--accent-ink); }
+.p5-study #reviews .quote-controls button { border-color:#b9c2b7; }
+.p5-study #reviews .quote-controls button:not(:hover) { color:#fffdf5; }
+.p5-study :is(#reviews,#founder) :focus-visible { outline-color:#fffdf5; }
+.p5-study :is(.field input,.field select,#room-select,.search-guides input,#idea-note):not(:focus,[aria-invalid="true"]) { border-color:#71756e; }
+.p5-study :is(.search-guides input,#idea-note)::placeholder { color:#565d54; opacity:1; }
+.p5-study :is(.switches,.options,.color-choices) button:not([aria-pressed="true"],:hover),
+.p5-study :is(.circle,.paging):not(:hover) { border-color:#73776e; }
+
+/* Keep field hints distinct from entries on both light and dark forms. */
+main :is(.fold-field,.hm-form-field,.estimate-quote-form,#quote-request-form-page,.dv-search) :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=file]),textarea),
+main input[type=search] {
+  color:#242923 !important;
+  background-color:#fff !important;
+  color-scheme:light;
+}
+main :is(.fold-field,.hm-form-field,.estimate-quote-form,#quote-request-form-page,.dv-search) :is(input,textarea):not(:focus,[aria-invalid="true"]),
+main input[type=search]:not(:focus) { border-color:#71756e !important; }
+main :is(.fold-field,.hm-form-field,.estimate-quote-form,#quote-request-form-page,.dv-search) :is(input,textarea)::placeholder,
+main input[type=search]::placeholder { color:#535951 !important; opacity:1 !important; }
+
+main .fr-mosaic figcaption { color:#fff; background:linear-gradient(to top,rgba(17,21,18,.91),rgba(17,21,18,.76) 85%,transparent); }
