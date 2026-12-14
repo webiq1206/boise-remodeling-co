@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react"
 import { useToast } from "@/hooks/use-toast"
 
 const load = () => import("@/components/ui/toaster").then((m) => m.Toaster)
-const Toaster = dynamic(load, { ssr: false })
+// A transient failure gets one retry on demand. Do not start a speculative
+// import for a navigation that may immediately unload this document.
+const Toaster = dynamic(() => load().catch(() => load()), { ssr: false })
 
 /**
  * The toast viewport, with the Radix toaster loaded only when a toast is raised.
@@ -15,9 +17,7 @@ const Toaster = dynamic(load, { ssr: false })
  * re-render, and React then flushed every passive effect on the page in the
  * same long task. Until the first toast this renders the same empty
  * "Notifications (F8)" region the viewport rendered, F8 still moves focus to
- * it, and the toaster code loads on the first interaction so a toast raised
- * by a submit does not wait for it. Toasts are kept by the store, so one
- * raised before the toaster mounts is shown when it does.
+ * it. The store retains any toast raised while its viewport loads.
  */
 export function DeferredToaster() {
   const { toasts } = useToast()
@@ -33,17 +33,8 @@ export function DeferredToaster() {
     const focusOnHotkey = (event: KeyboardEvent) => {
       if (event.code === "F8") list.current?.focus()
     }
-    const preload = () => {
-      void load()
-    }
     document.addEventListener("keydown", focusOnHotkey)
-    window.addEventListener("pointerdown", preload, { once: true, passive: true })
-    window.addEventListener("keydown", preload, { once: true })
-    return () => {
-      document.removeEventListener("keydown", focusOnHotkey)
-      window.removeEventListener("pointerdown", preload)
-      window.removeEventListener("keydown", preload)
-    }
+    return () => document.removeEventListener("keydown", focusOnHotkey)
   }, [active])
 
   if (active) return <Toaster />

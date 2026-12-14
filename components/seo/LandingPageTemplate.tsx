@@ -349,6 +349,18 @@ export function LandingPageTemplate({
         <li><strong>Free in-home visit</strong><span>60 to 90 minutes, with planning guidance and no obligation</span></li>
         <li><strong>One written scope</strong><span>Agreed before construction begins, with one accountable team</span></li>
       </ul>
+      {manifestPath === "/areas/eagle" && (
+        <aside className="p5-step" aria-label="Eagle kitchen planning">
+          <div>
+            <h2>Can I change my kitchen without moving the plumbing?</h2>
+            <p>Keeping the sink and dishwasher together lets you compare new cabinets and counters in the existing layout. For a sink in the island, ask how the supply, drain and vent will reach it. Compare the extra work in the <a style={{display:"inline",color:"inherit"}} href="/guides/boise-remodeling-cost-guide">remodeling cost guide</a>.</p>
+          </div>
+          <div>
+            <a href="/instant-estimate?project=kitchen-remodel">Estimate my kitchen</a>
+            <a href="/services/kitchen-remodel/eagle">Kitchen remodeling in Eagle</a>
+          </div>
+        </aside>
+      )}
       {(heroCopy.rest || planningFrom) && (
         <div className="interior-hero-more lx-hero-more">
           <div className="ed-shell">

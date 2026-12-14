@@ -4,12 +4,11 @@ process.env.WS_NO_BUFFER_UTIL = '1';
 process.env.WS_NO_UTF_8_VALIDATE = '1';
 
 /** @type {import('next').NextConfig} */
-const { execSync } = require("node:child_process");
-// Release identity: the commit, its tree (unchanged by Replit's empty "Published
-// your App" marker commits) and whether the build ran from a modified workspace.
+// Include build-time file differences and source hashes in the release record.
+// Only digests, tracked paths and lockfile key names are included.
+const { buildReleaseIdentity } = require("./scripts/p5-release-identity.mjs");
 function p5Release() {
-  const git = (args) => { try { return execSync("git " + args, { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return ""; } };
-  return JSON.stringify({ sha: git("rev-parse HEAD"), tree: git("log -1 --format=%T"), dirty: git("status --porcelain --untracked-files=no") !== "", builtAt: new Date().toISOString() });
+  return JSON.stringify(buildReleaseIdentity());
 }
 const nextConfig = {
   env: { NEXT_PUBLIC_P5_RELEASE: p5Release() },

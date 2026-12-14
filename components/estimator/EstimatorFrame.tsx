@@ -107,7 +107,25 @@ export default function EstimatorFrame({ brand, project = null, title, headerOff
       if (event.origin !== ESTIMATOR_ORIGIN || event.source !== frame.current?.contentWindow) return;
       const data = event.data as { type?: unknown; height?: unknown; name?: unknown; project?: unknown } | null;
       if (!data || typeof data !== "object") return;
-      if (data.type === "p5-estimator-ready") {
+      // The studio leaves an expiring, same-tab selection on explicit navigation.
+      // Never transfer project notes, visit dates, photos or contact fields.
+      if (data.type === "p5-plan-ready" || data.type === "p5-plan-cleared") {
+        if (window.location.hash !== "#from-studio") return;
+        try {
+          const key = "p5:estimate-plan";
+          const saved = JSON.parse(sessionStorage.getItem(key) ?? "null");
+          if (!saved || !Number.isFinite(saved.at) || Math.abs(Date.now() - saved.at) > 900000) return;
+          if (data.type === "p5-plan-cleared") {
+            sessionStorage.removeItem(key);
+            return;
+          }
+          const selected = project ?? new URLSearchParams(window.location.search).get("project");
+          if (!selected || selected !== data.project || selected !== saved.project) return;
+          const values: unknown = saved.values;
+          if (!Array.isArray(values) || values.length > 4 || !values.every(n => Number.isInteger(n) && n >= 0 && n <= 3600)) return;
+          frame.current?.contentWindow?.postMessage({ type: "p5-plan", project: selected, values }, ESTIMATOR_ORIGIN);
+        } catch { /* Let visitors answer the normal questions without storage. */ }
+      } else if (data.type === "p5-estimator-ready") {
         sendRoom();
       } else if (data.type === "p5-estimator-height" && typeof data.height === "number" && Number.isFinite(data.height)) {
         setHeight(Math.min(20000, Math.max(480, Math.ceil(data.height))));
@@ -131,7 +149,7 @@ export default function EstimatorFrame({ brand, project = null, title, headerOff
       window.removeEventListener("message", onMessage);
       window.removeEventListener("resize", sendRoom);
     };
-  }, [brand, headerOffset]);
+  }, [brand, headerOffset, project]);
 
   return (
     <div data-estimator-frame={brand} style={{ width: "100%", minHeight: height }}>
