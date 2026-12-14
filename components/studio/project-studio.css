@@ -1426,7 +1426,7 @@ main .fr-mosaic figcaption { color:#fff; background:linear-gradient(to top,rgba(
 .p5-study .scope-options .scope-inner .btn{margin:0}
 
 .p5-study .p-feature h2,.p5-study #guide-title{min-width:0;overflow-wrap:anywhere;hyphens:auto}
-.p5-study .completed-rooms .room-proof{width:min(760px,100%);margin:16px auto 24px;color:#383837}
+.p5-study .room-compare .room-proof{width:min(760px,100%);margin:16px auto 24px;color:#383837}
 .p5-study .room-proof [hidden]{display:none!important}
 .p5-study .room-proof label{font:600 17px/1.4 var(--sans);display:block}
 .p5-study .room-proof select,.p5-study .room-proof input{display:block;width:100%;min-height:46px;accent-color:#4d6249;margin:6px 0 12px;font:inherit}
@@ -1438,3 +1438,15 @@ main .fr-mosaic figcaption { color:#fff; background:linear-gradient(to top,rgba(
 .p5-study .room-actions button{font:600 16px/1.4 var(--sans);min-height:46px;padding:0 4px;color:#4d6249;text-decoration:underline}
 .p5-study .room-actions button[aria-pressed=true]{color:#383837;text-decoration:none;border-bottom:3px solid #4d6249}
 .p5-study .room-proof p{margin-block:12px}
+
+.p5-study .room-compare{scroll-margin-top:90px}
+.p5-study .room-proof p[role=status]:empty{display:none}
+.p5-study .room-stage::after{position:absolute;content:"";top:0;bottom:0;left:var(--reveal,50%);width:2px;background:white;box-shadow:0 0 4px #38383788;pointer-events:none}
+.p5-study .idea-stage{aspect-ratio:3/2}
+.p5-study .room-stage.idea-stage img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.p5-study .room-stage.idea-stage img+img{object-position:center bottom}
+.p5-study .room-proof .room-stage+*+label{display:block;margin-top:6px}
+.p5-study .room-proof label:has(input[type=range]){font-size:0}
+.p5-study .room-proof input[type=range]{margin-block:0;cursor:ew-resize}
+.p5-study .room-proof .room-actions button:focus-visible,.p5-study .room-proof input:focus-visible{outline:3px solid #4d6249;outline-offset:2px}
+@media(max-width:540px){.p5-study .room-proof .btn{width:100%;margin:0}.p5-study .room-compare .room-proof{margin-top:2px}.p5-study .room-proof p{font-size:16px;line-height:1.45}}
