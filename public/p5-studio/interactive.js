@@ -415,12 +415,12 @@ function mountRoomComparison(records,preview=false){
  const reveal=n=>{
    slider.value=String(n);
    stage.style.setProperty('--reveal',n+'%');
-   after.style.clipPath='inset(0 '+(100-n)+'% 0 0)';
-   slider.setAttribute('aria-valuetext',n===0?'Before':n===100?'After':n+'% after');
-   all('button',actions).forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i*50)));
+   before.style.clipPath='inset(0 '+(100-n)+'% 0 0)';
+   slider.setAttribute('aria-valuetext',n===0?'After':n===100?'Before':n+'% before');
+   all('button',actions).forEach((b,i)=>b.setAttribute('aria-pressed',String(n===100-i*50)));
  };
  slider.oninput=()=>reveal(+slider.value);
- all('button',actions).forEach((b,i)=>b.onclick=()=>reveal(i*50));
+ all('button',actions).forEach((b,i)=>b.onclick=()=>reveal(100-i*50));
  let seq=0;
  async function loadProject(){
    const p=projects[name.selectedIndex],ticket=++seq;
@@ -440,7 +440,13 @@ function mountRoomComparison(records,preview=false){
    }catch{if(seq===ticket)notice.textContent='This photo pair is unavailable. You can still ask about your project.'}
  }
  name.onchange=loadProject;
- panel.ontoggle=()=>{if(panel.open&&!before.hasAttribute('src'))loadProject()};
+ panel.ontoggle=()=>{
+   if(!panel.open)return;
+   if(!before.hasAttribute('src'))loadProject();
+   const controls=one('.room-proof',panel);
+   if(panel.getBoundingClientRect().top<78||controls.getBoundingClientRect().top>145)
+     (innerHeight<680?controls:panel).scrollIntoView({block:'start',behavior:'instant'});
+ };
  gallery.append(panel);
  if(preview&&location.hash==='#design-comparisons'){
    panel.open=true;

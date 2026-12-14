@@ -1439,9 +1439,10 @@ main .fr-mosaic figcaption { color:#fff; background:linear-gradient(to top,rgba(
 .p5-study .room-actions button[aria-pressed=true]{color:#383837;text-decoration:none;border-bottom:3px solid #4d6249}
 .p5-study .room-proof p{margin-block:12px}
 
-.p5-study .room-compare{scroll-margin-top:90px}
+.p5-study .room-compare,.p5-study .room-proof{scroll-margin-top:4px}
 .p5-study .room-proof p[role=status]:empty{display:none}
-.p5-study .room-stage::after{position:absolute;content:"";top:0;bottom:0;left:var(--reveal,50%);width:2px;background:white;box-shadow:0 0 4px #38383788;pointer-events:none}
+.p5-study .room-stage img:first-child{position:relative;z-index:1}
+.p5-study .room-stage::after{z-index:2;position:absolute;content:"";top:0;bottom:0;left:var(--reveal,50%);width:2px;background:white;box-shadow:0 0 4px #38383788;pointer-events:none}
 .p5-study .idea-stage{aspect-ratio:3/2}
 .p5-study .room-stage.idea-stage img{width:100%;height:100%;object-fit:cover;object-position:center top}
 .p5-study .room-stage.idea-stage img+img{object-position:center bottom}
@@ -1450,3 +1451,5 @@ main .fr-mosaic figcaption { color:#fff; background:linear-gradient(to top,rgba(
 .p5-study .room-proof input[type=range]{margin-block:0;cursor:ew-resize}
 .p5-study .room-proof .room-actions button:focus-visible,.p5-study .room-proof input:focus-visible{outline:3px solid #4d6249;outline-offset:2px}
 @media(max-width:540px){.p5-study .room-proof .btn{width:100%;margin:0}.p5-study .room-compare .room-proof{margin-top:2px}.p5-study .room-proof p{font-size:16px;line-height:1.45}}
+
+@media(max-height:680px){.p5-study .room-compare>summary{padding-block:10px}.p5-study .room-proof select{margin:0 0 4px;min-height:44px;padding-block:4px}.p5-study .room-proof input[type=range]{min-height:44px}.p5-study .room-proof label:has(input[type=range]){margin-top:0}.p5-study .room-proof .room-actions button{min-height:44px}}
