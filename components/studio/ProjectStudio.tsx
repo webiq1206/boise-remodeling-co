@@ -26,6 +26,8 @@ export default function ProjectStudio({ page }: {
       event.preventDefault();
       router.push("/#request", { scroll: false });
       form.scrollIntoView({ block: "start", behavior: "instant" });
+      if (!form.hasAttribute("tabindex")) form.tabIndex = -1;
+      form.focus({ preventScroll: true });
     };
     host.addEventListener("click", openRequest);
     host.append(script);
