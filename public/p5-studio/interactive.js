@@ -390,7 +390,10 @@ const verifiedPairs=[];
 const designIdeas=[
  {title:'Kitchen · Stone island',project:'kitchen-remodel',image:'kitchen',beforeAlt:'Oak cabinets and a tiled floor beside a kitchen peninsula.',afterAlt:'A waterfall stone island with fluted wood panels, brass pendants and a sculpted range hood.',description:'A freestanding island replaces the peninsula. Walnut cabinetry wraps around the refrigerator, and the veined stone continues up the backsplash.'},
  {title:'Bath · Spa wet room',project:'bathroom-remodel',image:'bath',beforeAlt:'A beige tub surround beside an oak vanity.',afterAlt:'A marble wet room with a ceiling rain shower, stone bench and floating wood vanity.',description:'The tub gives way to a full-width rain shower with a built-in bench. Concealed lighting highlights the marble and the floating vanity.'},
- {title:'Living room · Vaulted ceiling',project:'living',image:'living',beforeAlt:'Red brick fireplace, dark wall paneling and beige carpet.',afterAlt:'A vaulted ceiling with exposed oak beams above a linear fireplace and illuminated built-ins.',description:'Vaulting the ceiling opens up the room above the original picture window. A linear fireplace and walnut built-ins replace the brick wall.'}
+ {title:'Living room · Vaulted ceiling',project:'living',image:'living',beforeAlt:'Red brick fireplace, dark wall paneling and beige carpet.',afterAlt:'A vaulted ceiling with exposed oak beams above a linear fireplace and illuminated built-ins.',description:'Vaulting the ceiling opens up the room above the original picture window. A linear fireplace and walnut built-ins replace the brick wall.'},
+ {title:'Basement · Media lounge',project:'basement-finish',image:'lower',beforeAlt:'Pine paneling and carpet below two high basement windows.',afterAlt:'Navy media cabinets opposite an open oak stair rail, with a walnut beverage bar under the windows.',description:'Opening up the stair rail lets daylight reach the steps. The bar fits beneath the existing windows, leaving the long wall for a TV and built-in storage.'},
+ {title:'Laundry · Mudroom bench',project:'laundry',image:'laundry',beforeAlt:'A wire shelf above mismatched laundry machines and shoes beside the back door.',afterAlt:'Green cabinets frame a folding counter beside oak cubbies and a bench on a herringbone brick floor.',description:'Front-loading machines make room for a folding counter. An oak bench gives everyone a place to sit and take off muddy boots by the back door.'},
+ {title:'Bedroom · Walnut built-ins',project:'bedroom',image:'suite',beforeAlt:'A bulky oak headboard, pink carpet and vertical blinds overlooking the foothills.',afterAlt:'Walnut wardrobes flank a softly lit plaster arch and two floating nightstands.',description:'Full-height wardrobes add storage on both sides of the bed. Reading lights tuck into the arch, keeping the nightstands clear.'}
 ];
 function mountRoomComparison(records,preview=false){
  const kinds=['kitchen-remodel','bathroom-remodel','whole-home','addition'];
@@ -426,8 +429,9 @@ function mountRoomComparison(records,preview=false){
    const p=projects[name.selectedIndex],ticket=++seq;
    stage.hidden=true;actions.hidden=true;slider.parentElement.hidden=true;
    caption.textContent=p.description;
-   estimate.href=p.project==='living'?'/#request':'/instant-estimate?project='+p.project;
-   estimate.textContent=p.project==='living'?'Request a living room quote':p.project==='kitchen-remodel'?'Estimate my kitchen':p.project==='bathroom-remodel'?'Estimate my bathroom':'Estimate a similar project';
+   const quoteRoom={living:'living room',laundry:'laundry room',bedroom:'bedroom'}[p.project];
+   estimate.href=quoteRoom?'/#request':'/instant-estimate?project='+p.project;
+   estimate.textContent=quoteRoom?'Request a '+quoteRoom+' quote':p.project==='basement-finish'?'Estimate my basement':p.project==='kitchen-remodel'?'Estimate my kitchen':p.project==='bathroom-remodel'?'Estimate my bathroom':'Estimate a similar project';
    notice.textContent='Loading both photos…';
    before.alt=p.beforeAlt;after.alt=p.afterAlt;if(preview){before.src=after.src='/p5-studio/assets/ideas-'+p.image+'.webp?v=2'}
    else{before.src=p.before;after.src=p.after}
