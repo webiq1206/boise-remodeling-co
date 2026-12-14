@@ -339,6 +339,51 @@ function useQuote(){
 }
 
 const optionsPanel=field('scope-options');
+// Planning is opt-in. Only predefined selections and public inspiration images travel.
+const hub=document.createElement('a');
+const tools=['Compare project budgets','Plan a build within budget','Compare remodeling choices','Measure and plan cabinets','Plan a repair visit','Check ADU fit and financing'];
+hub.textContent=tools[brand]+' ↗';
+hub.href='https://p5homeco.com/my-project#team='+brand;
+hub.style.cssText='display:flex;align-items:center;min-height:48px;margin:12px 0;color:var(--accent-ink);text-decoration:underline;text-underline-offset:4px;font-weight:600';
+optionsPanel.after(hub);
+const planSave=document.createElement('a');
+planSave.className='text-link';planSave.textContent='My Project at P5 ↗';
+planSave.href=hub.href;
+planSave.onclick=()=>{
+ const params=new URLSearchParams({team:String(brand)});
+ const add=(project,answers={})=>params.append('option',JSON.stringify({project,answers,tier:'mid'}));
+ if(!brand){
+   const entries=trades().ids.map(i=>['custom-home','bathroom-remodel','kitchen-cabinets',null,'adu','kitchen-remodel'][i]).filter(Boolean);
+   if(entries.length)params.set('compare',JSON.stringify(entries.map(project=>({project,tier:'mid',answers:{}}))));
+ }
+ if(brand===1)add('custom-home',{sqft:Number(value('sqft'))});
+ if(brand===2)add(['kitchen-remodel','bathroom-remodel','whole-home','addition'][plan.space||0],plan.space?{}:{scope:[null,'refresh','replace','redesign'][optionIndex('kitchen-scope')]});
+ if(brand===3)add('kitchen-cabinets',{size:[null,'small','medium','large'][optionIndex('run-size')]});
+ if(brand===4){
+   const counts=transferOptions('handyman');
+   if(counts)add('handyman',{tasks:Object.fromEntries(['door-adjust','shelf','faucet','patch-small'].map((id,i)=>[id,counts[i]]))});
+ }
+ if(brand===5&&plan.Size===1)add('adu',{type:'detached'});
+ for(const i of plan.fav.slice(0,10))params.append('image',location.origin+'/p5-studio/assets/'+images[i][0]+'.webp');
+ planSave.href='https://p5homeco.com/my-project#'+params;
+};
+one('[data-download]').parentElement.append(planSave);
+const caption=document.createElement('small');
+caption.textContent='Only options and inspiration transfer.';
+one('[data-download]').parentElement.after(caption);
+const choices=document.createElement('details');
+choices.className='scope-options wrap';choices.id='room-changes';
+choices.innerHTML='<summary>What changes in each remodel?</summary><div class="scope-inner"><label>Project<select><option>Kitchen</option><option>Bathroom</option></select></label><label>Scope<select><option>Refresh</option><option>Replace in place</option><option>Move fixtures</option></select></label><p role="status"></p><a class="btn dark">Estimate this scope</a></div>';
+hub.after(choices);
+function roomOptions(){
+ const [room,change]=all('select',choices).map(x=>x.selectedIndex);
+ const scope=[['Paint existing cabinets and update counters, backsplash and hardware.','Replace cabinets and finishes while keeping appliances in place.','Move the sink, range or lighting and plan for utility changes.'],['Update fixtures, vanity, toilet, lighting and paint.','Replace surfaces and fixtures without moving the plumbing layout.','Reposition the shower, toilet or vanity and check access to plumbing.']][room][change];
+ one('p',choices).textContent=scope;
+ const target=one('a',choices),project=room?'bathroom-remodel':'kitchen-remodel';
+ target.href='/instant-estimate?project='+project;
+ target.onclick=()=>{try{sessionStorage.setItem('p5:estimate-plan',JSON.stringify({project,at:Date.now(),values:[change+1]}));target.hash='from-studio'}catch{}};
+}
+choices.onchange=roomOptions;roomOptions();
 function alignOptions(){
  if(!optionsPanel.open)return;
  const box=optionsPanel.getBoundingClientRect();

@@ -15,7 +15,7 @@ export default function ProjectStudio({ page }: {
     const host = root.current;
     if (!host) return;
     const script = document.createElement("script");
-    script.src = "/p5-studio/interactive.js?v=20261213p1";
+    script.src = "/p5-studio/interactive.js?v=20261214b";
     // The editorial link is static HTML. Route normal activation through Next
     // so returning from Services restores the correct page and quote section.
     const openRequest = (event: MouseEvent) => {
