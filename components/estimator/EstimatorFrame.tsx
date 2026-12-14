@@ -94,7 +94,7 @@ export default function EstimatorFrame({ brand, project = null, title, headerOff
         if (/^https?:$/.test(source.protocol) && source.origin !== window.location.origin) query.set("referrer", source.origin);
       } catch { /* Ignore invalid referrers. */ }
     }
-    setSrc(`${ESTIMATOR_ORIGIN}/estimator/embed?${query.toString()}`);
+    setSrc(`${ESTIMATOR_ORIGIN}/estimator/embed?${query.toString()}${window.location.hash==="#from-studio"?"#newPlan":""}`);
   }, [brand, project]);
 
   useEffect(() => {
