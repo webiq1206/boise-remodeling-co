@@ -1424,3 +1424,5 @@ main .fr-mosaic figcaption { color:#fff; background:linear-gradient(to top,rgba(
 
 .p5-study .scope-options .scope-inner .field{border:0;padding:0;background:none}
 .p5-study .scope-options .scope-inner .btn{margin:0}
+
+.p5-study .p-feature h2,.p5-study #guide-title{min-width:0;overflow-wrap:anywhere;hyphens:auto}
