@@ -388,9 +388,9 @@ choices.onchange=roomOptions;roomOptions();
 // identifying data removed. Keep the release record private. No user input.
 const verifiedPairs=[];
 const designIdeas=[
- {title:'Kitchen · Shaker cabinets',project:'kitchen-remodel',image:'kitchen',beforeAlt:'Oak cabinets and a tiled floor beside a kitchen peninsula.',afterAlt:'Ivory Shaker cabinets, pale counters and seating at the same peninsula.',description:'Keep the sink, range and windows in place. Add seating at the peninsula and bring the cabinets up to the ceiling.'},
- {title:'Bath · Walk-in shower',project:'bathroom-remodel',image:'bath',beforeAlt:'A beige tub surround beside an oak vanity.',afterAlt:'A walk-in shower with green tile and a clear glass panel beneath the same window.',description:'Replace the tub with a walk-in shower. Keep the daylight from the high window and use a glass panel to open up the room.'},
- {title:'Living room · Fireplace',project:'living',image:'living',beforeAlt:'Red brick fireplace, dark wall paneling and beige carpet.',afterAlt:'A light stone surround, oak flooring and a wood mantel beside the same picture window.',description:'Lighten the fireplace surround and replace carpet with oak. The windows and hallway stay in place.'}
+ {title:'Kitchen · Stone island',project:'kitchen-remodel',image:'kitchen',beforeAlt:'Oak cabinets and a tiled floor beside a kitchen peninsula.',afterAlt:'A waterfall stone island with fluted wood panels, brass pendants and a sculpted range hood.',description:'A freestanding island replaces the peninsula. Walnut cabinetry wraps around the refrigerator, and the veined stone continues up the backsplash.'},
+ {title:'Bath · Spa wet room',project:'bathroom-remodel',image:'bath',beforeAlt:'A beige tub surround beside an oak vanity.',afterAlt:'A marble wet room with a ceiling rain shower, stone bench and floating wood vanity.',description:'The tub gives way to a full-width rain shower with a built-in bench. Concealed lighting highlights the marble and the floating vanity.'},
+ {title:'Living room · Vaulted ceiling',project:'living',image:'living',beforeAlt:'Red brick fireplace, dark wall paneling and beige carpet.',afterAlt:'A vaulted ceiling with exposed oak beams above a linear fireplace and illuminated built-ins.',description:'Vaulting the ceiling opens up the room above the original picture window. A linear fireplace and walnut built-ins replace the brick wall.'}
 ];
 function mountRoomComparison(records,preview=false){
  const kinds=['kitchen-remodel','bathroom-remodel','whole-home','addition'];
@@ -429,7 +429,7 @@ function mountRoomComparison(records,preview=false){
    estimate.href=p.project==='living'?'/#request':'/instant-estimate?project='+p.project;
    estimate.textContent=p.project==='living'?'Request a living room quote':p.project==='kitchen-remodel'?'Estimate my kitchen':p.project==='bathroom-remodel'?'Estimate my bathroom':'Estimate a similar project';
    notice.textContent='Loading both photos…';
-   before.alt=p.beforeAlt;after.alt=p.afterAlt;if(preview){before.src=after.src='/p5-studio/assets/ideas-'+p.image+'.webp'}
+   before.alt=p.beforeAlt;after.alt=p.afterAlt;if(preview){before.src=after.src='/p5-studio/assets/ideas-'+p.image+'.webp?v=2'}
    else{before.src=p.before;after.src=p.after}
    try{
      await Promise.all([before.decode(),after.decode()]);
