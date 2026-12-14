@@ -12,7 +12,7 @@ import {
   PDF_FOOTERS,
 } from '../shared/resourcePdfContent';
 
-const OUT_DIR = path.join(process.cwd(), 'public', 'downloads');
+const OUT_DIR = process.env.P5_BUILD_DOWNLOADS || path.join(process.cwd(), 'public', 'downloads');
 
 const FILES = [
   {
