@@ -384,6 +384,53 @@ function roomOptions(){
  target.onclick=()=>{try{sessionStorage.setItem('p5:estimate-plan',JSON.stringify({project,at:Date.now(),values:[change+1]}));target.hash='from-studio'}catch{}};
 }
 choices.onchange=roomOptions;roomOptions();
+// Only add owner-approved pairs of the same room, same angle, with all
+// identifying data removed. Keep the release record private. No user input.
+const verifiedPairs=[];
+function mountCompletedRooms(records){
+ const kinds=['kitchen-remodel','bathroom-remodel','whole-home','addition'];
+ const safe=src=>typeof src==='string'&&/^\/images\/completed\/[a-z0-9-]+\.webp$/.test(src);
+ const projects=records.filter(p=>p?.approvedForPublicUse===true&&p.sameRoomVerified===true&&
+   p.alignmentReviewed===true&&kinds.includes(p.project)&&safe(p.before)&&safe(p.after)&&p.before!==p.after&&
+   [p.title,p.description,p.beforeAlt,p.afterAlt].every(t=>typeof t==='string'&&t.trim().length));
+ const gallery=one('#gallery');
+ if(!gallery||!projects.length)return;
+ const panel=document.createElement('details');
+ panel.className='scope-options wrap completed-rooms';
+ panel.innerHTML='<summary>Completed remodels · Before and after</summary><div class="room-proof"><label>Choose a project<select></select></label><div class="room-stage" hidden><img alt=""><img alt=""></div><p role="status"></p><label>Compare photos<input type="range" min="0" max="100" value="50"></label><div class="room-actions"><button type="button">Before</button><button type="button">Split view</button><button type="button">After</button></div><p></p><a class="btn dark">Estimate a similar project</a></div>';
+ const [name,slider,stage,notice,actions,caption,estimate]=['select','input','.room-stage','[role=status]','.room-actions','p:last-of-type','a'].map(s=>one(s,panel));
+ const [before,after]=all('img',stage);
+ for(const [i,p] of projects.entries())name.add(new Option(p.title,String(i)));
+ const reveal=n=>{
+   slider.value=String(n);
+   after.style.clipPath='inset(0 '+(100-n)+'% 0 0)';
+   slider.setAttribute('aria-valuetext',n===0?'Before':n===100?'After':n+'% after');
+   all('button',actions).forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i*50)));
+ };
+ slider.oninput=()=>reveal(+slider.value);
+ all('button',actions).forEach((b,i)=>b.onclick=()=>reveal(i*50));
+ let seq=0;
+ async function loadProject(){
+   const p=projects[name.selectedIndex],ticket=++seq;
+   stage.hidden=true;actions.hidden=true;slider.parentElement.hidden=true;
+   caption.textContent=p.description;estimate.href='/instant-estimate?project='+p.project;
+   notice.textContent='Loading both photos…';
+   before.alt=p.beforeAlt;after.alt=p.afterAlt;before.src=p.before;after.src=p.after;
+   try{
+     await Promise.all([before.decode(),after.decode()]);
+     if(seq!==ticket)return;
+     if(Math.abs(before.naturalWidth/before.naturalHeight-after.naturalWidth/after.naturalHeight)>.01)throw Error();
+     stage.hidden=false;actions.hidden=false;slider.parentElement.hidden=false;
+     notice.textContent='Use the slider or choose a view.';reveal(50);
+   }catch{if(seq===ticket)notice.textContent='This photo pair is unavailable. You can still estimate a similar project.'}
+ }
+ name.onchange=loadProject;
+ panel.ontoggle=()=>{if(panel.open&&!before.hasAttribute('src'))loadProject()};
+ gallery.append(panel);
+ disposals.push(()=>{seq++;panel.remove()});
+}
+mountCompletedRooms(verifiedPairs);
+
 function alignOptions(){
  if(!optionsPanel.open)return;
  const box=optionsPanel.getBoundingClientRect();

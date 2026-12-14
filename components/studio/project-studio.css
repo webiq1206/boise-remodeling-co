@@ -1426,3 +1426,15 @@ main .fr-mosaic figcaption { color:#fff; background:linear-gradient(to top,rgba(
 .p5-study .scope-options .scope-inner .btn{margin:0}
 
 .p5-study .p-feature h2,.p5-study #guide-title{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+.p5-study .completed-rooms .room-proof{width:min(760px,100%);margin:16px auto 24px;color:#383837}
+.p5-study .room-proof [hidden]{display:none!important}
+.p5-study .room-proof label{font:600 17px/1.4 var(--sans);display:block}
+.p5-study .room-proof select,.p5-study .room-proof input{display:block;width:100%;min-height:46px;accent-color:#4d6249;margin:6px 0 12px;font:inherit}
+.p5-study .room-proof select{padding:8px;color:#383837;background:white;border:1px solid #706859;border-radius:4px}
+.p5-study .room-stage{position:relative;overflow:hidden}
+.p5-study .room-stage img{display:block;width:100%;height:auto}
+.p5-study .room-stage img+img{position:absolute;inset:0;height:100%;object-fit:contain}
+.p5-study .room-actions{display:flex;gap:4px;justify-content:space-between;flex-wrap:wrap}
+.p5-study .room-actions button{font:600 16px/1.4 var(--sans);min-height:46px;padding:0 4px;color:#4d6249;text-decoration:underline}
+.p5-study .room-actions button[aria-pressed=true]{color:#383837;text-decoration:none;border-bottom:3px solid #4d6249}
+.p5-study .room-proof p{margin-block:12px}
