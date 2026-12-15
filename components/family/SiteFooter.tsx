@@ -99,9 +99,6 @@ export function SiteFooter({ hideRegistration = false, brandExtra }: SiteFooterP
                   </a>
                 </li>
               ) : null}
-              <li>
-                <a href="https://p5homeco.com/portal" data-testid="link-p5-client-portal">P5 client portal</a>
-              </li>
               {brand.parentInstagram?.href ? (
                 <li>
                   <a href={brand.parentInstagram.href} rel="noopener" target="_blank" data-testid="link-footer-instagram">
