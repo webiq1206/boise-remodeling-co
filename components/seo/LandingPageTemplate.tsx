@@ -1,3 +1,5 @@
+import { ReadingCopy } from '@/components/marketing/GuideContentBlocks';
+import { ExpandDetailsOnAnchor } from '@/components/marketing/ExpandDetailsOnAnchor';
 import { NoOrphan } from '@/components/NoOrphan';
 import { toSentenceCase } from '@/shared/sentenceCase';
 import { InteriorHeroActions } from '@/components/approved/InteriorHeroActions';
@@ -383,7 +385,7 @@ export function LandingPageTemplate({
           </div>
         </Section>
       )}
-<div className="interior-detail-body lx-detail"><div><p className="interior-eyebrow">A CLEAR SCOPE</p><h2><Accented text={headings.scope} /></h2>{inclusions&&inclusions.length>0&&<ul className="interior-scope-list">{inclusions.map((item,i)=><li key={item}><span>{String(i+1).padStart(2,'0')}</span>{item}</li>)}</ul>}</div><InteriorProjectAside heading={<Accented text={headings.start} />}>{timeline&&<p className="ed-body mt-6">{timeline}</p>}</InteriorProjectAside></div>
+<div className="interior-detail-body lx-detail"><div><p className="interior-eyebrow">A CLEAR SCOPE</p><h2><Accented text={headings.scope} /></h2>{inclusions&&inclusions.length>0&&<ul className="interior-scope-list">{inclusions.map((item,i)=><li key={item}><span>{String(i+1).padStart(2,'0')}</span>{item}</li>)}</ul>}</div><InteriorProjectAside heading={<Accented text={headings.start} />} /></div>
 
       {/* ─── Cost and timeline expectation ───
           Cost guidance follows the concise scope and estimate sidebar. */}
@@ -405,7 +407,7 @@ export function LandingPageTemplate({
               </div>
               <Reveal delay={60}>
                 {costGuidance.paragraphs.map((p, i) => (
-                  <p key={i} className={i === 0 ? 'ed-lede' : 'ed-body mt-5'}>{p}</p>
+                  <p key={i} className={i === 0 ? 'ed-lede' : 'ed-body mt-5'}><ReadingCopy text={p} /></p>
                 ))}
                 {costGuidance.links && costGuidance.links.length > 0 && (
                   <ul className="mt-8 flex list-none flex-wrap gap-x-8 gap-y-3 p-0">
@@ -558,7 +560,7 @@ export function LandingPageTemplate({
           <div className="ed-shell">
             <div className="mx-auto grid max-w-3xl gap-10">
               {/* Keep the guide index above centered copy at every width. */}
-              <aside aria-label="In this guide" className="lx-guide-index">
+              <aside aria-label="In this guide" data-reading-index="" className="lx-guide-index">
                 <Reveal>
                   <p className="ed-eyebrow">In this guide</p>
                   <ol className="m-0 list-none border-t p-0" style={line}>
@@ -576,7 +578,8 @@ export function LandingPageTemplate({
                   </ol>
                 </Reveal>
               </aside>
-              <div className="space-y-[clamp(48px,6vw,88px)]">
+              <div className="reading-topics reading-planning">
+                <ExpandDetailsOnAnchor label="Project details" />
                 {sections.map((section, i) => {
                   const slot = breatherIndices.indexOf(i);
                   const breatherSrc = slot >= 0 ? imageSlots.sectionBreathers[slot] : undefined;
@@ -589,63 +592,64 @@ export function LandingPageTemplate({
                         />
                       )}
                       <Reveal delay={Math.min(i, 4) * 60}>
-                        <h2 id={sectionId(section.heading)} className="ed-h2-sm ed-statement-wide scroll-mt-28"><NoOrphan text={section.heading} /></h2>
-                        {section.tiers && section.tiers.length > 0 && (
-                          <ul className="lx-tiers" style={{ ['--lx-tier-cols' as string]: section.tiers.length }}>
-                            {section.tiers.map((tier) => (
-                              <li key={tier.label}>
-                                <span className="lx-tier-label">{tier.label}</span>
-                                <strong>{tier.range}</strong>
-                                {tier.note ? <span className="lx-tier-note">{tier.note}</span> : null}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                        {(() => {
-                          const rendered = (section.paragraphs ?? []).map((p, j) => (
-                          <p key={j} className={i === 0 && j === 0 && !costGuidance ? 'ed-lede mt-6 max-w-[52ch]' : j === 0 ? 'ed-body mt-6 max-w-[62ch]' : 'ed-body mt-4 max-w-[62ch]'}>
-                            {typeof p === 'string' ? p : (
-                              <>
-                                {p.text}{' '}
-                                <Link href={p.link.href} className="underline underline-offset-2 transition-colors hover:[color:var(--ed-accent)]">{p.link.label}</Link>
-                                {p.after ?? '.'}
-                              </>
-                            )}
-                          </p>
-                        ));
-                          // Tier cards already carry the figures, so on phones the whole cost prose folds.
-                          if (section.tiers && section.tiers.length > 0 && rendered.length > 0) return <ReadMore label="Read the cost detail">{rendered}</ReadMore>;
-                          if (rendered.length < 2) return rendered;
-                          return <>{rendered[0]}<ReadMore>{rendered.slice(1)}</ReadMore></>;
-                        })()}
-                        {section.subsections?.map((sub) => (
-                          <div key={sub.heading} className="mt-8 border-t pt-6" style={line}>
-                            <h3 className="ed-h4"><NoOrphan text={sub.heading} /></h3>
-                            {sub.paragraphs.map((p, k) => (
-                              <p key={k} className="ed-body mt-3 max-w-[62ch]">{p}</p>
-                            ))}
-                          </div>
-                        ))}
-                        {section.links && section.links.length > 0 && (() => {
-                          // A run of "<service> in <city>" links: on phones each shows its city in two
-                          // columns, and the full anchor text stays in the HTML for search and screen readers.
-                          const cityRun = section.links.length >= 4 && section.links.every((link) => / in [A-Z][A-Za-z ]+$/.test(link.label));
-                          return (
-                            <ul className={cityRun ? 'ed-rule-list lx-city-links mt-8' : 'ed-rule-list mt-8'}>
-                              {section.links.map((link) => {
-                                const at = link.label.lastIndexOf(' in ');
-                                return (
-                                  <li key={link.href}>
-                                    <Link href={link.href} className="ed-rule-link">
-                                      {cityRun ? <span><span className="lx-city-prefix">{toSentenceCase(link.label.slice(0, at + 4))}</span>{link.label.slice(at + 4)}</span> : toSentenceCase(link.label)}
-                                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                                    </Link>
+                        <details
+                          className="guide-section-details reading-topic"
+                          open={sections.length === 1 || Boolean(section.tiers?.length) || /\b(costs?|pricing|permits?|safety|warnings?|emergency|hazards?)\b/i.test(section.heading)}
+                        >
+                          <summary className="guide-section-summary"><h2 id={sectionId(section.heading)} className="ed-h2-sm ed-statement-wide scroll-mt-28"><NoOrphan text={section.heading} /></h2></summary>
+                          <div className="reading-copy">
+                            {section.tiers && section.tiers.length > 0 && (
+                              <ul className="lx-tiers" style={{ ['--lx-tier-cols' as string]: section.tiers.length }}>
+                                {section.tiers.map((tier) => (
+                                  <li key={tier.label}>
+                                    <span className="lx-tier-label">{tier.label}</span>
+                                    <strong>{tier.range}</strong>
+                                    {tier.note ? <span className="lx-tier-note">{tier.note}</span> : null}
                                   </li>
-                                );
-                              })}
-                            </ul>
-                          );
-                        })()}
+                                ))}
+                              </ul>
+                            )}
+                            {section.paragraphs?.map((p, j) => (
+                              <p key={j} className={i === 0 && j === 0 && !costGuidance ? 'ed-lede mt-6 max-w-[52ch]' : j === 0 ? 'ed-body mt-6 max-w-[62ch]' : 'ed-body mt-4 max-w-[62ch]'}>
+                                {typeof p === 'string' ? p : (
+                                  <>
+                                    {p.text}{' '}
+                                    <Link href={p.link.href} className="underline underline-offset-2 transition-colors hover:[color:var(--ed-accent)]">{p.link.label}</Link>
+                                    {p.after ?? '.'}
+                                  </>
+                                )}
+                              </p>
+                            ))}
+                            {section.subsections?.map((sub) => (
+                              <div key={sub.heading} className="mt-8 border-t pt-6" style={line}>
+                                <h3 className="ed-h4"><NoOrphan text={sub.heading} /></h3>
+                                {sub.paragraphs.map((p, k) => (
+                                  <p key={k} className="ed-body mt-3 max-w-[62ch]">{p}</p>
+                                ))}
+                              </div>
+                            ))}
+                            {section.links && section.links.length > 0 && (() => {
+                              // A run of "<service> in <city>" links: on phones each shows its city in two
+                              // columns, and the full anchor text stays in the HTML for search and screen readers.
+                              const cityRun = section.links.length >= 4 && section.links.every((link) => / in [A-Z][A-Za-z ]+$/.test(link.label));
+                              return (
+                                <ul className={cityRun ? 'ed-rule-list lx-city-links mt-8' : 'ed-rule-list mt-8'}>
+                                  {section.links.map((link) => {
+                                    const at = link.label.lastIndexOf(' in ');
+                                    return (
+                                      <li key={link.href}>
+                                        <Link href={link.href} className="ed-rule-link">
+                                          {cityRun ? <span><span className="lx-city-prefix">{toSentenceCase(link.label.slice(0, at + 4))}</span>{link.label.slice(at + 4)}</span> : toSentenceCase(link.label)}
+                                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                        </Link>
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              );
+                            })()}
+                          </div>
+                        </details>
                       </Reveal>
                     </div>
                   );
@@ -724,8 +728,8 @@ export function LandingPageTemplate({
             {/* Native disclosure: every answer stays in the HTML for search and
                 assistive technology, and one question is open at a time. */}
             <div className="lx-faq w-full border-t" style={line}>
-              {faqs.map((faq, i) => (
-                <details key={faq.question} name="landing-faq" open={i === 0} className="border-b" style={line}>
+              {faqs.map((faq) => (
+                <details key={faq.question} name="landing-faq" className="border-b" style={line}>
                   <summary><h3 className="ed-h4 text-left">{faq.question}</h3></summary>
                   <p className="ed-body text-[0.9375rem]"><RegistrationText text={faq.answer} /></p>
                 </details>

@@ -45,6 +45,13 @@ export function ApprovedHome({hero}:{hero:ReactNode}){
 
  return <div className={`family-site family-${b.id}`} style={{'--f-accent':b.accent} as CSSProperties}>
   {hero}
+  {/* Keep the quote link outside the optional reading sections so it works with the router and keyboard. */}
+  <section className="fr-cta-strip" aria-label="Request a quote">
+   <div className="f-container">
+    <div><h2>Planning a remodel?</h2><p>Request a free in-home visit and a written scope.</p></div>
+    <div className="fr-cta-strip-actions"><Link className="f-button f-dark" href="/#request">Request a quote</Link><a className="f-link" href="/contact">Call or text us <Arrow/></a></div>
+   </div>
+  </section>
   <details className="p5-extra">
    <summary>Remodeling options, our process and service areas</summary>
 
@@ -125,14 +132,6 @@ export function ApprovedHome({hero}:{hero:ReactNode}){
      <blockquote>&ldquo;Work hard. Keep your word. Treat people right.&rdquo;</blockquote>
      <p><a className="f-link" href="/about">Read Nick&apos;s story <Arrow/></a></p>
     </div>
-   </div>
-  </section>
-
-  {/* 7. A quiet ask halfway down, for the reader who is already convinced. */}
-  <section className="fr-cta-strip" aria-label="Request a quote">
-   <div className="f-container">
-    <div><h2>Ready to talk about your home?</h2><p>A free in-home visit, a written scope, and a firm price. No pressure to decide on the spot.</p></div>
-    <div className="fr-cta-strip-actions"><Link className="f-button f-dark" href="/#request">Request a quote</Link><a className="f-link" href="/contact">Call or text us <Arrow/></a></div>
    </div>
   </section>
 
