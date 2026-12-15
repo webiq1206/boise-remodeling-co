@@ -24,16 +24,14 @@ export function GuideContentBlocks({
       )}
 
       {keyTakeaways && keyTakeaways.length > 0 && (
-        <div className="key-takeaways rounded-lg border border-border bg-muted/30 p-5 md:p-6">
-          <p className="text-xs font-normal uppercase tracking-wider text-muted-foreground mb-3">
-            Key takeaways
-          </p>
+        <details className="key-takeaways reading-points" open={!quickAnswer}>
+          <summary>Key takeaways ({keyTakeaways.length})</summary>
           <ul className="space-y-2 text-sm md:text-base text-foreground list-disc pl-5">
             {keyTakeaways.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-        </div>
+        </details>
       )}
 
       {children}

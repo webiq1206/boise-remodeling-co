@@ -20,8 +20,6 @@ interface SectionedArticleProps {
   /** How many sections stay expanded by default (long articles). */
   defaultOpenCount?: number;
   testId?: string;
-  /** When true, never collapse - render the full article inline (guides). */
-  forceExpanded?: boolean;
   /** Optional editorial figures inserted between H2 sections. */
   inlineFigures?: ArticleInlineFigurePlacement[];
 }
@@ -65,18 +63,19 @@ function renderSectionBody(
 
 export function SectionedArticle({
   html,
-  defaultOpenCount = 99,
+  defaultOpenCount = 0,
   testId = 'article-content',
-  forceExpanded = false,
   inlineFigures = [],
 }: SectionedArticleProps) {
   // A focusable region makes wide comparisons usable with keyboard and touch.
   html = labelTableCells(html).replace(/<table\b/gi, '<div role="region" aria-label="Scrollable comparison table" tabindex="0" class="article-table-scroll"><table')
     .replace(/<\/table>/gi, '</table></div>');
   const sections = splitHtmlByH2(html);
+  const groupByTopic = shouldUseCollapsibleSections(sections.length) ||
+    (sections.filter(section => section.headingHtml).length >= 3 && html.length > 2200);
   const hasInlineFigures = inlineFigures.length > 0;
 
-  if (!hasInlineFigures && (forceExpanded || !shouldUseCollapsibleSections(sections.length))) {
+  if (!hasInlineFigures && !groupByTopic) {
     return (
       <article className="blog-content prose-measure" data-testid={testId}>
         <div dangerouslySetInnerHTML={{ __html: html }} />
@@ -84,7 +83,7 @@ export function SectionedArticle({
     );
   }
 
-  if (forceExpanded || !shouldUseCollapsibleSections(sections.length)) {
+  if (!groupByTopic) {
     return (
       <article className="blog-content prose-measure space-y-0" data-testid={testId}>
         {sections.map((section, index) => (
@@ -103,10 +102,11 @@ export function SectionedArticle({
   }
 
   return (
-    <article className="prose-measure space-y-0" data-testid={testId}>
+    <article className="prose-measure space-y-0 reading-topics" data-testid={testId}>
       <ExpandDetailsOnAnchor />
       {sections.map((section, index) => {
-        const isOpen = index < defaultOpenCount;
+        const isOpen = index < defaultOpenCount ||
+          /\b(safety|warnings?|hazards?|emergenc(?:y|ies)|when to stop|before you start)\b/i.test(section.headingText);
 
         if (!section.headingHtml) {
           return (
@@ -127,9 +127,6 @@ export function SectionedArticle({
                 className="blog-content [&_h2]:mt-0 [&_h2]:mb-0 [&_h2]:text-xl md:[&_h2]:text-2xl flex items-start justify-between gap-4"
                 dangerouslySetInnerHTML={{ __html: glueHeadingHtml(section.headingHtml) }}
               />
-              <span className="text-xs text-muted-foreground mt-1 block group-open:hidden">
-                Tap to expand
-              </span>
             </summary>
             <div className="blog-content pb-8 pt-0">
               {renderSectionBody(index, section.bodyHtml, inlineFigures, '')}
