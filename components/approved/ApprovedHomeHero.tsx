@@ -1,6 +1,6 @@
 import ProjectStudio from "@/components/studio/ProjectStudio";
 import planningPage from "@/components/studio/remodeling.json";
-import ProjectCover, { ProjectPlanner } from "@/components/ProjectCover";
+import ProjectCover from "@/components/ProjectCover";
 import { ProofStrip } from "@/components/family/ProofStrip";
 import { DOPL_LICENSE_SEARCH, REGISTRATION_LINE } from "@/components/RegistrationLine";
 import { SERVICES } from "@/shared/contentData";
@@ -33,7 +33,6 @@ export function ApprovedHomeHero() {
             : []),
         ]}
       />
-      <ProjectPlanner brand="remodeling" />
       </details>
     </>
   );

@@ -41,6 +41,7 @@ import './mobile-polish.css'
 import './interior-refinement.css'
 import "./project-cover.css";
 import "@/components/studio/project-studio.css";
+import "@/components/studio/unified.css";
 
 // P5 family typefaces, self-hosted from the same two OFL variable files P5 Home Co serves.
 const manrope = localFont({
