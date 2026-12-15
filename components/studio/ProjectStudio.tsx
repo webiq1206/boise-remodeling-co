@@ -1,5 +1,7 @@
 "use client";
 
+import "./unified.css";
+
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
@@ -15,7 +17,7 @@ export default function ProjectStudio({ page }: {
     const host = root.current;
     if (!host) return;
     const script = document.createElement("script");
-    script.src = "/p5-studio/interactive.js?v=20261214e";
+    script.src = "/p5-studio/interactive.js?v=20261214unified1";
     // The editorial link is static HTML. Route normal activation through Next
     // so returning from Services restores the correct page and quote section.
     const openRequest = (event: MouseEvent) => {
