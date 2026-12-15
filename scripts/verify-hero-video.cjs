@@ -60,13 +60,32 @@ async function verify(engine,dims){
      await option.click();
      assert.equal(await option.getAttribute('aria-pressed'),'true');
    }
-   const secondary=page.locator('details.p5-extra').filter({has:page.locator('#project-planner')});
-   await secondary.locator(':scope > summary').click();
-   await secondary.locator('#project-planner').waitFor();
-   for(const btn of await page.locator('.p5-choices button').all()){
-     await btn.click();assert.equal(await btn.getAttribute('aria-pressed'),'true');
-     assert.match(await page.locator('.p5-planner [data-cta="instant-estimate"]').getAttribute('href'),/^\/instant-estimate\?project=[a-z-]+$/);
+   // One planner owns every choice and its estimate, including optional scope.
+   assert.equal(await page.locator('#planning').count(),1);
+   assert.equal(await page.locator('details.p5-extra .p5-planner').count(),0);
+   const action=planner.locator('[data-start]');
+   assert.equal(await action.count(),1);
+   if(await planner.locator('[data-space]').count()){
+     for(const [room,project] of ['kitchen-remodel','bathroom-remodel','whole-home','addition'].entries()){
+       await planner.locator('[data-space="'+room+'"]').click();
+       assert.equal(await action.getAttribute('data-start'),project);
+       assert.equal(await planner.locator('#scope-options').isVisible(),room<2);
+     }
+     await planner.locator('[data-space="1"]').click();
+     await planner.locator('#scope-options summary').click();
+     await planner.locator('#bathroom-scope').selectOption('3');
+     assert.match(decodeURIComponent(await page.locator('.study-plan a').getAttribute('href')),/relocate/);
+   }else{
+     await planner.locator('#sqft').selectOption('2400');
+     await planner.locator('#scope-options summary').click();
+     await planner.locator('#lot-status').selectOption('1');
+     assert.equal(await action.getAttribute('data-start'),'custom-home');
+     assert.match(decodeURIComponent(await page.locator('.study-plan a').getAttribute('href')),/2400/);
    }
+   await page.locator('.study-plan [data-brief]').click();
+   await page.locator('#brief[open] .plan-data').waitFor();
+   assert.match(await page.locator('#brief .plan-data').innerText(),/Move fixtures|Lot selected/);
+   await page.keyboard.press('Escape');
  }
  assert.deepEqual(errors,[]);await ctx.close();
  }
