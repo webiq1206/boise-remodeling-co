@@ -1,5 +1,15 @@
 import type { TocHeading } from '@/lib/content-utils';
 
+/** A second paragraph gives longer answers a visual pause without changing
+ * prices, unit labels, qualifiers or the order of the source text. */
+export function ReadingCopy({ text }: { text: string }) {
+  if (text.length < 260) return <>{text}</>;
+  const breaks = Array.from(text.matchAll(/[.!?] (?=[A-Z])/g), m => (m.index ?? 0) + 2);
+  const split = breaks.find(offset => offset >= 100 && text.length - offset >= 65);
+  if (!split) return <>{text}</>;
+  return <>{text.slice(0, split)}<span className="reading-sentence">{text.slice(split)}</span></>;
+}
+
 interface GuideContentBlocksProps {
   quickAnswer?: string;
   keyTakeaways?: string[];
@@ -19,7 +29,7 @@ export function GuideContentBlocks({
           data-speakable="summary"
         >
           <p className="text-xs font-normal uppercase tracking-wider text-accent-legible mb-2">Quick answer</p>
-          <p className="text-foreground leading-relaxed">{quickAnswer}</p>
+          <p className="text-foreground leading-relaxed"><ReadingCopy text={quickAnswer} /></p>
         </div>
       )}
 

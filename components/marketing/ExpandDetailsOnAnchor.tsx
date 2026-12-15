@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /** The document stays fully navigable with native headings and details.
  * This control is local to one article or planning group. */
-export function ExpandDetailsOnAnchor() {
+export function ExpandDetailsOnAnchor({ label }: { label?: string } = {}) {
   const control = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [ready, setReady] = useState(false);
@@ -67,6 +67,7 @@ export function ExpandDetailsOnAnchor() {
 
   return (
     <div ref={control} className="reading-controls">
+      {label && <span className="reading-heading">{label}</span>}
       {ready && <button type="button" onClick={() => {
         control.current?.parentElement?.querySelectorAll<HTMLDetailsElement>("details.guide-section-details")
           .forEach(row => { row.open = !expanded; });
