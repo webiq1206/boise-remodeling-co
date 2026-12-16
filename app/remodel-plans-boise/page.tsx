@@ -177,7 +177,7 @@ export default function RemodelPlansPage() {
             {/* Native disclosure: every answer stays in the HTML, one question open at a time. */}
             <div className="lx-faq w-full border-t" style={{ borderColor: "var(--ed-line)" }}>
               {PLANS_FAQS.map((f, i) => (
-                <details key={f.question} name="plans-faq" open={i === 0} className="border-b" style={{ borderColor: "var(--ed-line)" }}>
+                <details key={f.question} name="plans-faq" className="border-b" style={{ borderColor: "var(--ed-line)" }}>
                   <summary><h3 className="ed-h4 text-left">{f.question}</h3></summary>
                   <p className="ed-body text-[0.9375rem]">{f.answer}</p>
                 </details>

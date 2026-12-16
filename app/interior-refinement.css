@@ -413,7 +413,7 @@
   .approved-shell .lx-blog-card .lx-blog-body h2 { margin: 0; font-size: 18px; line-height: 1.25; }
 }
 
-/* ── Read more: secondary paragraphs fold on phones, always open from tablet up ── */
+/* ── Read more: secondary paragraphs are optional at every width ── */
 .approved-shell .lx-more > summary {
   display: inline-flex;
   align-items: center;
@@ -430,12 +430,11 @@
 }
 .approved-shell .lx-more > summary::-webkit-details-marker { display: none; }
 .approved-shell .lx-more > summary::after { content: "+"; color: var(--ed-accent); font: 300 20px/1 var(--font-sans); text-decoration: none; }
-.approved-shell .lx-more[open] > summary { display: none; }
+.approved-shell .lx-more[open] > summary::after { content: "\2212"; }
+.approved-shell .lx-more[open] > summary > span:first-child,
+.approved-shell .lx-more:not([open]) > summary > span:last-child { display: none; }
 .approved-shell .lx-more > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-@media (min-width: 701px) {
-  .approved-shell .lx-more::details-content { display: block; content-visibility: visible; }
-  .approved-shell .lx-more > summary { display: none; }
-}
+
 
 /* Services index on phones: each service is one row (photograph, name, planning
    figure) so all eight show in about two screens; the description returns from

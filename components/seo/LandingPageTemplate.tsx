@@ -594,7 +594,6 @@ export function LandingPageTemplate({
                       <Reveal delay={Math.min(i, 4) * 60}>
                         <details
                           className="guide-section-details reading-topic"
-                          open={sections.length === 1 || Boolean(section.tiers?.length) || /\b(costs?|pricing|permits?|safety|warnings?|emergency|hazards?)\b/i.test(section.heading)}
                         >
                           <summary className="guide-section-summary"><h2 id={sectionId(section.heading)} className="ed-h2-sm ed-statement-wide scroll-mt-28"><NoOrphan text={section.heading} /></h2></summary>
                           <div className="reading-copy">

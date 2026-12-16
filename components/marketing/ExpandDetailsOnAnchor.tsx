@@ -15,13 +15,7 @@ export function ExpandDetailsOnAnchor({ label }: { label?: string } = {}) {
     const takeaways = group.previousElementSibling;
     const all = takeaways instanceof HTMLDetailsElement && takeaways.matches(".key-takeaways")
       ? [takeaways, ...rows] : rows;
-    const wide = window.matchMedia("(min-width: 768px)");
     const update = () => setExpanded(rows.every(row => row.open));
-    const showWide = () => {
-      // Never close something the reader opened when rotating their phone.
-      if (wide.matches) all.forEach(row => { row.open = true; });
-      update();
-    };
     function reveal(fragment: string) {
       if (!fragment) return;
       let id: string;
@@ -46,7 +40,7 @@ export function ExpandDetailsOnAnchor({ label }: { label?: string } = {}) {
       restore.forEach(row => { row.open = true; });
     };
     const afterPrint = () => restore.forEach(row => { row.open = false; });
-    showWide();
+    update();
     changed();
     setReady(rows.length > 1);
     rows.forEach(row => row.addEventListener("toggle", update));
@@ -54,14 +48,12 @@ export function ExpandDetailsOnAnchor({ label }: { label?: string } = {}) {
     window.addEventListener("hashchange", changed);
     window.addEventListener("beforeprint", print);
     window.addEventListener("afterprint", afterPrint);
-    wide.addEventListener("change", showWide);
     return () => {
       rows.forEach(row => row.removeEventListener("toggle", update));
       document.removeEventListener("click", clicked, true);
       window.removeEventListener("hashchange", changed);
       window.removeEventListener("beforeprint", print);
       window.removeEventListener("afterprint", afterPrint);
-      wide.removeEventListener("change", showWide);
     };
   }, []);
 

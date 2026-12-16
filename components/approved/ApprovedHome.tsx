@@ -25,7 +25,7 @@ function photoAlt(slug:string){return localAlt(PHOTO_ALT[slug]??'Photograph of a
 function Title({lines}:{lines:string[]}){return <>{lines[0]}<br/><em>{lines[1]}</em></>}
 
 function Rows({items,numbered=false}:{items:[string,string][];numbered?:boolean}){
- return <Accordion type="single" collapsible defaultValue="0" className="f-accordion">
+ return <Accordion type="single" collapsible className="f-accordion">
   {items.map(([title,copy],i)=><AccordionItem value={String(i)} key={title}>
    <AccordionTrigger>{numbered&&<span className="f-number" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>}<span>{title}</span></AccordionTrigger>
    <AccordionContent>{copy}</AccordionContent>

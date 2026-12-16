@@ -34,7 +34,7 @@ export function GuideContentBlocks({
       )}
 
       {keyTakeaways && keyTakeaways.length > 0 && (
-        <details className="key-takeaways reading-points" open={!quickAnswer}>
+        <details className="key-takeaways reading-points">
           <summary>Key takeaways ({keyTakeaways.length})</summary>
           <ul className="space-y-2 text-sm md:text-base text-foreground list-disc pl-5">
             {keyTakeaways.map((item) => (
