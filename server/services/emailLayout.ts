@@ -1,3 +1,5 @@
+import { ESTIMATOR_BRAND as brand } from "../../lib/p5/brand";
+import { contactActions, mobileMailStyles } from "../../lib/p5/mailDesign";
 import { BRAND_CHARCOAL } from "@/lib/p5/brand";
 import { SITE_CONFIG } from "@/shared/siteConfig";
 
@@ -84,7 +86,14 @@ export function buildTextLogo(): string {
   `;
 }
 
+/** The lead's details live above the message. Company contact links stay in the footer. */
+export function leadActions(contact: Parameters<typeof contactActions>[0], replySubject = "") {
+  const links = contactActions(contact, replySubject);
+  return links ? `<div style="padding:1px 12px;background:#fbfaf6;border-top:4px solid ${brand.accent};margin:0 0 22px">${links}</div>` : "";
+}
+
 export const emailStyles = `
+  ${mobileMailStyles}
   body {
     margin: 0;
     padding: 0;
@@ -211,6 +220,25 @@ export const emailStyles = `
     font-size: 13px;
     margin: 5px 0;
   }
+  .email-wrapper { width:100%; max-width:600px; border-top:5px solid ${brand.accent}; }
+  .header { border-bottom:1px solid #696966!important; }
+  .header h1 { font:normal 28px/1.22 Georgia,serif!important; }
+  .header p { font-size:16px!important; color:#e7e4dd!important; }
+  .content, .info-table { font:16px/1.55 Arial,Helvetica,sans-serif; overflow-wrap:anywhere; }
+  .info-table td { border-color:#696966; vertical-align:top; }
+  .cta-button { box-sizing:border-box; min-height:46px; line-height:1.4; max-width:100%; }
+  .footer { border-top:1px solid #696966!important; }
+  .footer-contact a { display:inline-block; line-height:24px; padding:9px 0; }
+  @media only screen and (max-width:600px) {
+    .header, .content, .footer { padding:22px 16px!important; }
+    .header h1 { font-size:25px!important; }
+    .content p, .content td { font-size:15px!important; }
+    .info-table .label { width:34%; padding-right:8px; }
+    .highlight-box { padding:14px; }
+    .cta-button { display:block!important; padding:14px 10px!important; }
+    .footer-contact { margin:0!important; font-size:14px!important; }
+    .footer-contact a { padding:10px 0; }
+  }
 `;
 
 export function buildEmailFooter(): string {
@@ -230,6 +258,8 @@ export function wrapEmailHtml(options: {
   title: string;
   subtitle?: string;
   content: string;
+  contact?: Parameters<typeof leadActions>[0];
+  replySubject?: string;
 }): string {
   const { title, subtitle, content } = options;
   return `<!DOCTYPE html>
@@ -242,13 +272,14 @@ export function wrapEmailHtml(options: {
   <style>${emailStyles}</style>
 </head>
 <body style="margin:0;padding:0;background-color:${EMAIL_BRAND.bg};color:${EMAIL_BRAND.text};">
-  <div class="email-wrapper" style="max-width:600px;margin:0 auto;background-color:${EMAIL_BRAND.surface};">
+  <div class="email-wrapper" style="max-width:600px;margin:0 auto;border-top:5px solid ${brand.accent};background-color:${EMAIL_BRAND.surface};">
     <div class="header" style="background-color:${EMAIL_BRAND.bg};padding:36px 30px 28px;text-align:center;border-bottom:1px solid ${EMAIL_BRAND.hairline};">
       ${buildLogoImage()}
       <h1 style="margin:20px 0 0 0;font-family:'Fraunces',Georgia,serif;font-size:26px;font-weight:400;color:${EMAIL_BRAND.text};">${escapeHtml(title)}</h1>
       ${subtitle ? `<p style="margin:8px 0 0 0;font-size:14px;color:${EMAIL_BRAND.textMuted};">${escapeHtml(subtitle)}</p>` : ""}
     </div>
-    <div class="content" style="padding:36px 30px;background-color:${EMAIL_BRAND.surface};color:${EMAIL_BRAND.text};">
+    <div class="content" style="padding:26px 30px;background-color:${EMAIL_BRAND.surface};color:${EMAIL_BRAND.text};">
+      ${options.contact ? leadActions(options.contact, options.replySubject) : ""}
       ${content}
     </div>
     ${buildEmailFooter()}

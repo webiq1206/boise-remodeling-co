@@ -358,7 +358,7 @@ export function buildRe10AdminEmail(
     ${warnings}
   `;
 
-  return wrapEmailHtml({
+  return wrapEmailHtml({ contact,
     title: `RE-10: ${contact.propertyAddress}`,
     subtitle: `${usd(est.low)} to ${usd(est.high)}`,
     content,

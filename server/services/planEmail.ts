@@ -318,7 +318,7 @@ export function buildPlanAdminEmail(
     ${contact.notes ? `<div style="margin:0 0 24px;"><p style="${SECTION_TITLE}">Their note</p><p style="margin:0;color:${EMAIL_BRAND.text};font-size:14px;line-height:1.7;">${escapeHtml(contact.notes)}</p></div>` : ""}
   `;
 
-  return wrapEmailHtml({ title: "New plan estimate", content: body });
+  return wrapEmailHtml({ contact, title: "New plan estimate", content: body });
 }
 
 export function buildPlanCustomerSubject(contact: PlanContact): string {

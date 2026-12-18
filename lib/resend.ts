@@ -178,6 +178,7 @@ export async function sendAdminNotificationEmail(data: {
   ).join('');
 
   const html = wrapEmailHtml({
+    contact: {phone:data.customerPhone, email:data.customerEmail},
     title: 'New Quote Request!',
     subtitle: `${escapeHtml(data.customerName)} - ${escapeHtml(data.city)}`,
     content: `
