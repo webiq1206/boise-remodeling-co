@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { consultationRequests } from "@/shared/schema";
 import { getUncachableEmailClient } from "@/server/services/emailTransport";
 import {
+  wrapEmailHtml,
   formatFromAddress,
   getAdminRecipientEmails,
   getReplyToAddress,
@@ -125,13 +126,15 @@ export async function deliverAssistantLead(
     const isNoop = (client as unknown as { __noop?: boolean }).__noop === true;
     if (!isNoop) {
       const from = formatFromAddress(fromEmail);
-      const html =
-        `<h2 style="margin:0 0 12px;">Assistant chat lead: ${esc(input.name)}</h2>` +
+      const html = wrapEmailHtml({
+        title:"Assistant chat lead", subtitle:input.name, contact:input,
+        content:
         `<p style="margin:0 0 12px;">Preferred contact: ${esc(input.preferredContact)}` +
         (input.email ? ` &middot; ${esc(input.email)}` : "") +
         (input.phone ? ` &middot; ${esc(input.phone)}` : "") +
         `</p>` +
-        `<pre style="font-family:inherit;white-space:pre-wrap;margin:0;">${esc(notes)}</pre>`;
+        `<pre style="font-family:inherit;white-space:pre-wrap;margin:0;">${esc(notes)}</pre>`,
+      });
       const adminEmails = await getAdminRecipientEmails(SITE_CONFIG.email);
       for (const adminEmail of adminEmails) {
         const result = await client.emails.send({

@@ -58,6 +58,7 @@ export function buildDetailsEmailHtml(input: DetailsDeliveryInput): string {
     )
     .join("");
   return wrapEmailHtml({
+    contact: request,
     title: "Details added",
     subtitle: request.name,
     content: `

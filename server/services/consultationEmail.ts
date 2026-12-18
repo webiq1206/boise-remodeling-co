@@ -158,37 +158,20 @@ export function buildAdminEmailHtml(
   const firstName = firstNameOf(lead.name);
   const telHref = telHrefOf(lead.phone);
   const projectLabel = lead.projectType;
-  const mailtoSubject = encodeURIComponent(`Re: your ${projectLabel} project | Boise Remodeling Co`);
-
   return wrapEmailHtml({
     title: "New Consultation Request",
     subtitle: lead.name,
+    contact: lead,
+    replySubject: `Re: your ${projectLabel} project | ${SITE_CONFIG.name}`,
     content: `
-      <p style="margin:0 0 20px;font-size:15px;color:${EMAIL_BRAND.text};line-height:1.6;">
-        New lead from the website. Everything you need to follow up is below, no CRM login required.
-      </p>
 
-      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 26px;">
-        <tr>
-          ${lead.email ? `<td style="padding-right:10px;">
-            <a href="mailto:${escapeHtml(lead.email)}?subject=${mailtoSubject}" style="display:inline-block;background:${EMAIL_BRAND.text};color:${EMAIL_BRAND.bg};padding:12px 24px;text-decoration:none;border-radius:6px;font-size:14px;">Reply to ${escapeHtml(firstName)}</a>
-          </td>` : ""}
-          <td>
-            <a href="${escapeHtml(telHref)}" style="display:inline-block;background:transparent;color:${EMAIL_BRAND.text};border:1px solid ${EMAIL_BRAND.accent};padding:11px 24px;text-decoration:none;border-radius:6px;font-size:14px;">Call ${escapeHtml(lead.phone)}</a>
-          </td>
-        </tr>
-        <tr>
-          <td colspan="2" style="padding-top:10px;">
-            <a href="${escapeHtml(LEADS_DASHBOARD_URL)}" style="display:inline-block;background:transparent;color:${EMAIL_BRAND.textMuted};border:1px solid ${EMAIL_BRAND.hairline};padding:11px 24px;text-decoration:none;border-radius:6px;font-size:14px;">View in lead dashboard</a>
-          </td>
-        </tr>
-      </table>
+      <p style="margin:0 0 18px;"><a href="${escapeHtml(LEADS_DASHBOARD_URL)}" style="display:block;padding:12px 8px;text-align:center;font:600 16px/22px Arial,sans-serif;color:#fbfaf6;border:1px solid #c6c5be;text-decoration:none">View in lead dashboard</a></p>
 
       <div style="margin:0 0 8px;">
         <p style="${SECTION_TITLE}">Lead contact</p>
         <table style="width:100%;border-collapse:collapse;">
           <tr><td style="${LABEL_CELL}">Name</td><td style="${VALUE_CELL}">${escapeHtml(lead.name)}</td></tr>
-          <tr><td style="${LABEL_CELL}">Phone</td><td style="${CELL}"><a href="${escapeHtml(telHref)}" style="color:${EMAIL_BRAND.text};text-decoration:none;">${escapeHtml(lead.phone)}</a></td></tr>
+          <tr><td style="${LABEL_CELL}">Phone</td><td style="${CELL}">${lead.phone ? `<a href="${escapeHtml(telHref)}" style="color:${EMAIL_BRAND.text};text-decoration:none;">${escapeHtml(lead.phone)}</a>` : "Not given"}</td></tr>
           <tr><td style="${LABEL_CELL}">Email</td>${lead.email ? `<td style="${CELL}"><a href="mailto:${escapeHtml(lead.email)}" style="color:${EMAIL_BRAND.text};text-decoration:none;">${escapeHtml(lead.email)}</a></td>` : `<td style="${VALUE_CELL}">Not given</td>`}</tr>
           <tr><td style="${LABEL_CELL}">Address</td><td style="${VALUE_CELL}">${lead.address ? `${escapeHtml(lead.address)}${lead.zip ? ` ${escapeHtml(lead.zip)}` : ""}` : "Not provided"}</td></tr>
           <tr><td style="${LABEL_CELL}">Project</td><td style="${VALUE_CELL}">${escapeHtml(projectLabel)}</td></tr>
@@ -203,7 +186,7 @@ export function buildAdminEmailHtml(
         <p style="margin:0;color:${EMAIL_BRAND.text};line-height:1.6;white-space:pre-wrap;">${escapeHtml(lead.message || "(none provided)")}</p>
       </div>
 
-      <p style="font-size:12px;color:${EMAIL_BRAND.textMuted};margin-top:16px;">Reply to this email to respond directly to ${escapeHtml(firstName)}. Submitted via ${escapeHtml(SITE_CONFIG.siteUrl)}.</p>
+      <p style="font-size:12px;color:${EMAIL_BRAND.textMuted};margin-top:16px;">${lead.email ? `Reply to this email to respond directly to ${escapeHtml(firstName)}.` : "Use the phone number above to follow up."} Submitted via ${escapeHtml(SITE_CONFIG.siteUrl)}.</p>
     `,
   });
 }

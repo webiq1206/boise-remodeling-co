@@ -100,7 +100,7 @@ export function buildAbandonmentEmail(session: EstimatorSession): { subject: str
     <h2 style="margin:22px 0 8px;font-size:15px;">Selections so far</h2>
     ${selectionsTable(session)}
     <p style="margin:22px 0 0;font-size:12px;color:${EMAIL_BRAND.textMuted};">A click to call or text shows intent only; it does not confirm a conversation happened. Exit method is reported as unknown when the browser gave no signal.</p>`;
-  return { subject, html: wrapEmailHtml({ title: "Partial completion", subtitle: escapeHtml(flowLabel(session.flow)), content }) };
+  return { subject, html: wrapEmailHtml({ contact: {phone:session.contactPhone, email:session.contactEmail}, title: "Partial completion", subtitle: escapeHtml(flowLabel(session.flow)), content }) };
 }
 
 export function buildCallbackEmail(session: EstimatorSession): { subject: string; html: string } {
@@ -115,5 +115,5 @@ export function buildCallbackEmail(session: EstimatorSession): { subject: string
     ${sessionFacts(session)}
     <h2 style="margin:22px 0 8px;font-size:15px;">Selections so far</h2>
     ${selectionsTable(session)}`;
-  return { subject, html: wrapEmailHtml({ title: "Callback requested", subtitle: escapeHtml(flowLabel(session.flow)), content }) };
+  return { subject, html: wrapEmailHtml({ contact: {phone:session.contactPhone, email:session.contactEmail}, title: "Callback requested", subtitle: escapeHtml(flowLabel(session.flow)), content }) };
 }
