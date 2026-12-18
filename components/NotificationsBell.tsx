@@ -121,7 +121,7 @@ export function NotificationsBell() {
 
     if (notification.leadId) {
       if (notification.type === "admin_new_quote" || notification.type === "lead_purchased") {
-        router.push(`/admin/leads?leadId=${notification.leadId}`);
+        window.location.assign("https://p5homeco.com/admin/lead-manager");
       } else if (
         notification.type === "new_lead" ||
         notification.type === "lead_price_drop" ||

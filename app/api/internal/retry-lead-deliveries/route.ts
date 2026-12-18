@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { consultationRequests } from "@/shared/schema";
 import { SITE_CONFIG } from "@/shared/siteConfig";
-import { dashboardEmail, forwardToLeadDashboardAsync } from "@/server/services/leadDashboardForward";
+import { forwardConsultationToP5Intake } from "@/server/services/p5IntakeBridge";
 import { getUncachableEmailClient } from "@/server/services/emailTransport";
 import {
   formatFromAddress,
@@ -18,7 +18,6 @@ import {
   formatLeadReplyTo,
 } from "@/server/services/consultationEmail";
 import { recordDeliveryStatus } from "@/server/services/inquiryAcceptance";
-import {attributionCrmMetadata} from '@/lib/p5/marketingAttribution';
 
 /**
  * Protected operational retry for safely stored lead deliveries.
@@ -93,20 +92,15 @@ export async function POST(request: NextRequest) {
     };
 
     if (crm === "failed" || crm === "pending") {
-      const result = await forwardToLeadDashboardAsync({
-        fullName: row.name,
-        email: dashboardEmail(row.email, row.phone, row.name),
-        phone: row.phone || undefined,
-        propertyAddress: row.address || undefined,
-        city: row.city || undefined,
-        zip: row.zip || undefined,
-        projectTypes: row.projectType ? [row.projectType] : [],
-        finalNotes: row.message || undefined,
-        source: "boiseremodeling.co",
-        ...(row.attribution?{estimate:{marketingAttribution:attributionCrmMetadata(row.attribution,'Boise Remodeling Co')}}:{}),
+      const receipt = await forwardConsultationToP5Intake({
+        ...lead, city: row.city, inquiryId: row.inquiryId, attribution: row.attribution, submissionKind: "initial",
+        requestKind: row.projectType === "Callback request" ? "callback" : "quote",
       });
-      crm = result.sent ? "sent" : "failed";
-      lastError = result.error;
+      crm = receipt.forwarded ? "sent" : "failed";
+      if (!receipt.forwarded) lastError = "P5 intake unconfirmed";
+      if (receipt.alert === "sent" && (adminEmail === "failed" || adminEmail === "pending")) {
+        adminEmail = "skipped";
+      }
     }
 
     if (

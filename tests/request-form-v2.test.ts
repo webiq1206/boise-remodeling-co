@@ -11,7 +11,7 @@ import { issueRequestDetailsToken, verifyRequestDetailsToken, REQUEST_DETAILS_TO
 import { mergeRequestDetails, cleanDetails } from "../server/services/requestDetailsMerge.ts";
 import { checkRequestFile, contentMatchesType, safeRequestFileName, MAX_REQUEST_FILE_BYTES, MAX_REQUEST_FILES, REQUEST_FILE_ACCEPT } from "../shared/requestFiles.ts";
 import { buildP5IntakeBody, P5_PROJECT_TYPE_BY_VISITOR_LABEL } from "../server/services/p5IntakeBridge.ts";
-import { dashboardDetailsPayload, buildDetailsEmailHtml } from "../server/services/requestDetailsDelivery.ts";
+import { buildDetailsEmailHtml } from "../server/services/requestDetailsDelivery.ts";
 import { zipFrom, DETAIL_PROJECT_TYPES } from "../shared/requestDetails.ts";
 
 // The token module reads the secret on each call.
@@ -159,11 +159,11 @@ test("the p5 intake payload carries the v2 contract on the initial post and the 
     timeline: "1 to 3 months",
     files: [file],
     submissionKind: "details",
-    teamNotes: ["Lead dashboard: https://leads.boiseremodeling.co", `Website request id: ${stored.id}`],
+    teamNotes: ["Lead dashboard: https://p5homeco.com/admin/lead-manager", `Website request id: ${stored.id}`],
   });
   assert.equal(details.submission_kind, "details");
   assert.equal(details.team_alert, "confirm", "the details post asks for the same confirmation");
-  assert.deepEqual(details.team_notes, ["Lead dashboard: https://leads.boiseremodeling.co", `Website request id: ${stored.id}`]);
+  assert.deepEqual(details.team_notes, ["Lead dashboard: https://p5homeco.com/admin/lead-manager", `Website request id: ${stored.id}`]);
   assert.equal(details.external_id, initial.external_id, "external_id is stable across step 1 and step 2");
   assert.equal(details.externalLeadId, initial.externalLeadId, "an older intake files it on the same deal");
   assert.equal(details.projectType, "kitchen");
@@ -173,15 +173,16 @@ test("the p5 intake payload carries the v2 contract on the initial post and the 
   assert.equal(details.request_kind, undefined);
 });
 
-test("the dashboard and email follow-ups name the same request and carry the links", () => {
+test("the P5 and email follow-ups name the same request and carry the links", () => {
   const block = "DETAILS ADDED (ref 0123456789ab)\nTiming: Soon\nPhotos and files (1):\nkitchen.jpg (2.3 MB): https://boiseremodeling.co/f";
   const files = [{ key: "k", name: "kitchen.jpg", url: "https://boiseremodeling.co/f", contentType: "image/jpeg", size: 2_400_000 }];
-  const payload = dashboardDetailsPayload({ request: stored, block, timing: "Soon", projectType: "", files });
-  assert.equal(payload.email, "no-email+2085550199@boiseremodeling.co");
+  const payload = buildP5IntakeBody({name: stored.name, phone: stored.phone, inquiryId: stored.inquiryId,
+    submissionKind: "details", timeline: "Soon", message: block, files });
+  assert.equal(payload.email, undefined);
   assert.equal(payload.timeline, "Soon");
-  assert.equal(payload.source, "boiseremodeling.co details");
-  assert.match(payload.finalNotes, /^Same request as the earlier lead from Jordan Example\.\n\nDETAILS ADDED/);
-  assert.deepEqual(payload.estimate, { submissionKind: "details", requestRef: stored.inquiryId });
+  assert.equal(payload.submission_kind, "details");
+  assert.ok(payload.external_id);
+  assert.match(String(payload.summary), /DETAILS ADDED/);
   const html = buildDetailsEmailHtml({ request: stored, block, timing: "Soon", projectType: "", files });
   assert.match(html, /Details added/);
   assert.match(html, /<a href="https:\/\/boiseremodeling\.co\/f"[^>]*>kitchen\.jpg<\/a>/);

@@ -20,7 +20,7 @@ const primaryNav = [
 ];
 
 const secondaryNav = [
-  { href: "/admin/leads", label: "Lead Marketplace", icon: ShoppingBag },
+  { href: "https://p5homeco.com/admin/lead-manager", label: "P5 Lead Manager", icon: ShoppingBag },
 ];
 
 export function AdminNav() {

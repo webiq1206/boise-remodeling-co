@@ -8,7 +8,6 @@ import {
   wrapEmailHtml,
 } from "@/server/services/emailLayout";
 import { LEADS_DASHBOARD_URL, formatLeadReplyTo } from "@/server/services/consultationEmail";
-import { dashboardEmail, forwardToLeadDashboardAsync } from "@/server/services/leadDashboardForward";
 import { forwardConsultationToP5Intake, type P5BridgeResult } from "@/server/services/p5IntakeBridge";
 import { sendSiteTeamEmail } from "@/server/services/teamEmailFallback";
 import type { StoredShortRequest } from "@/server/services/requestDetailsMerge";
@@ -40,13 +39,6 @@ export interface DetailsDeliveryInput {
   customerEmailJustAdded?: boolean;
 }
 
-/**
- * The dashboard answers 409 to a second lead for the same email within about a minute, and step 2
- * usually arrives inside that minute. One retry after the window keeps the details from being
- * dropped there. The database row, the email and p5 already have them either way.
- */
-export const DASHBOARD_DUPLICATE_WAIT_MS = 61_000;
-
 export function buildDetailsEmailHtml(input: DetailsDeliveryInput): string {
   const { request, block, files } = input;
   const tel = `tel:${request.phone.replace(/[^\d+]/g, "")}`;
@@ -70,7 +62,7 @@ export function buildDetailsEmailHtml(input: DetailsDeliveryInput): string {
         <p style="margin:0;white-space:pre-wrap;line-height:1.6;color:${EMAIL_BRAND.text};">${escapeHtml(files.length ? body.replace(/\nPhotos and files \(\d+\):[\s\S]*$/, "") : body)}</p>
         ${fileRows ? `<p style="margin:14px 0 6px;color:${EMAIL_BRAND.text};">Photos and files</p><ul style="margin:0;padding-left:18px;">${fileRows}</ul>` : ""}
       </div>
-      <p style="font-size:13px;margin:0;"><a href="${escapeHtml(LEADS_DASHBOARD_URL)}" style="color:${EMAIL_BRAND.textMuted};">View in lead dashboard</a></p>
+      <p style="font-size:13px;margin:0;"><a href="${escapeHtml(LEADS_DASHBOARD_URL)}" style="color:${EMAIL_BRAND.textMuted};">Open P5 lead manager</a></p>
     `,
   });
 }
@@ -101,35 +93,8 @@ async function sendDetailsEmail(
   });
 }
 
-export function dashboardDetailsPayload(input: DetailsDeliveryInput) {
-  const { request } = input;
-  return {
-    fullName: request.name,
-    email: dashboardEmail(request.email, request.phone, request.name),
-    phone: request.phone,
-    propertyAddress: request.address || undefined,
-    city: request.city || undefined,
-    zip: request.zip || undefined,
-    projectTypes: request.projectType ? [request.projectType] : [],
-    timeline: input.timing || undefined,
-    finalNotes: `Same request as the earlier lead from ${request.name}.\n\n${input.block}`,
-    estimate: { submissionKind: "details" as const, requestRef: request.inquiryId },
-    source: "boiseremodeling.co details",
-  };
-}
-
-async function sendDashboard(input: DetailsDeliveryInput, waitMs: number): Promise<void> {
-  const payload = dashboardDetailsPayload(input);
-  const first = await forwardToLeadDashboardAsync(payload);
-  if (!first.duplicate) return;
-  await new Promise((resolve) => setTimeout(resolve, waitMs));
-  const retry = await forwardToLeadDashboardAsync(payload);
-  if (retry.duplicate) console.warn("[request-details] Dashboard kept only the first lead; details are in the row, email and p5.");
-}
-
 export function deliverRequestDetails(
   input: DetailsDeliveryInput,
-  options: { dashboardWaitMs?: number } = {},
 ): Promise<void> {
   const p5 = forwardConsultationToP5Intake({
     name: input.request.name,
@@ -156,7 +121,6 @@ export function deliverRequestDetails(
     : Promise.resolve();
   return Promise.all([
     p5,
-    sendDashboard(input, options.dashboardWaitMs ?? DASHBOARD_DUPLICATE_WAIT_MS),
     sendDetailsEmail(input, p5),
     confirmation,
   ]).then(() => undefined);
