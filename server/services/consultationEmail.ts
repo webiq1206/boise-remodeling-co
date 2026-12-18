@@ -48,17 +48,8 @@ export interface PropertyEnrichment {
   jurisdiction?: string;
 }
 
-/**
- * Lead dashboard the internal team works out of. Overridable per environment so
- * a staging deploy does not point staff at production leads.
- *
- * This links to the dashboard root rather than a specific lead: the inserts in
- * the lead routes do not capture the generated row id, and the dashboard's URL
- * shape for an individual lead is not known here, so a deep link would be a
- * guess that could land on a 404. Swap in a per-lead URL once both are settled.
- */
-export const LEADS_DASHBOARD_URL =
-  process.env.NEXT_PUBLIC_LEADS_DASHBOARD_URL ?? "https://leads.boiseremodeling.co";
+/** Lead actions always open the shared P5 inbox. */
+export const LEADS_DASHBOARD_URL = "https://p5homeco.com/admin/lead-manager";
 
 export function formatUsd(n: number): string {
   return `$${Math.round(n).toLocaleString("en-US")}`;
@@ -165,7 +156,7 @@ export function buildAdminEmailHtml(
     replySubject: `Re: your ${projectLabel} project | ${SITE_CONFIG.name}`,
     content: `
 
-      <p style="margin:0 0 18px;"><a href="${escapeHtml(LEADS_DASHBOARD_URL)}" style="display:block;padding:12px 8px;text-align:center;font:600 16px/22px Arial,sans-serif;color:#fbfaf6;border:1px solid #c6c5be;text-decoration:none">View in lead dashboard</a></p>
+      <p style="margin:0 0 18px;"><a href="${escapeHtml(LEADS_DASHBOARD_URL)}" style="display:block;padding:12px 8px;text-align:center;font:600 16px/22px Arial,sans-serif;color:#fbfaf6;border:1px solid #c6c5be;text-decoration:none">Open P5 lead manager</a></p>
 
       <div style="margin:0 0 8px;">
         <p style="${SECTION_TITLE}">Lead contact</p>

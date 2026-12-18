@@ -47,15 +47,20 @@ async function consultationShortRequests() {
     await new Promise((resolve) => setTimeout(resolve, 20));
     return { status: response.status, body: await response.json(), sent: [...sent] };
   };
-  const crm = (calls: typeof sent) => calls.find((call) => call.url.includes('leads.boiseremodeling.co'))?.body ?? {};
+  const crm = (calls: typeof sent) => {
+    assert.equal(calls.some(c => /https:\/\/leads\./.test(c.url)), false, "no legacy forwarding");
+    const central = calls.filter(c => c.url === "https://p5homeco.com/api/leads/intake");
+    assert.equal(central.length, 1, "exactly one P5 CRM request");
+    return central[0].body;
+  };
   const intake = (calls: typeof sent) => calls.find((call) => call.url.includes('p5homeco.com'))?.body ?? {};
   try {
     // A written request with no email: accepted, the preferred contact rides the notes.
     const request = await post({ name: 'Ada Verifier', phone: '(208) 555-0142', email: '', message: 'Kitchen counters and a leaking sink', contactPreference: 'text' });
     assert.equal(request.status, 200, JSON.stringify(request.body));
     assert.equal(request.body.accepted, true);
-    assert.match(String(crm(request.sent).finalNotes), /^Kitchen counters and a leaking sink\n\nPreferred contact: Text me$/);
-    assert.equal(crm(request.sent).email, 'no-email+2085550142@boiseremodeling.co', 'the dashboard requires an email: placeholder, as for chat leads');
+    assert.match(String(crm(request.sent).summary), /^Kitchen counters and a leaking sink\n\nPreferred contact: Text me$/);
+    assert.equal(crm(request.sent).email, undefined, "no placeholder email");
     assert.equal(intake(request.sent).email, undefined, 'p5 intake gets the phone, not a placeholder');
     assert.equal(intake(request.sent).phone, '(208) 555-0142');
     // Quote form v2: the p5 intake contract, and the follow-up key for files and step 2.
@@ -64,7 +69,7 @@ async function consultationShortRequests() {
     assert.equal(intake(request.sent).submission_kind, 'initial');
     assert.equal(intake(request.sent).external_id, intake(request.sent).externalLeadId);
     assert.equal(intake(request.sent).projectType, 'Not sure', 'a short request is "Not sure" on p5 until step 2 names it');
-    assert.equal(crm(request.sent).preferredContactMethod, 'text');
+    assert.equal(crm(request.sent).contact_preference, 'text');
     assert.equal(typeof request.body.requestId, 'string');
     assert.equal(typeof request.body.detailsToken, 'string');
 
@@ -73,8 +78,8 @@ async function consultationShortRequests() {
     assert.equal(callback.status, 200, JSON.stringify(callback.body));
     assert.equal(callback.body.accepted, true);
     assert.equal(callback.body.duplicate, false, 'a callback after a written request is its own request');
-    assert.equal(crm(callback.sent).finalNotes, 'CALLBACK REQUEST: call Ada Verifier at (208) 555-0142. Best time: Morning.');
-    assert.deepEqual(crm(callback.sent).projectTypes, ['Home repair or remodel']);
+    assert.equal(crm(callback.sent).summary, 'CALLBACK REQUEST: call Ada Verifier at (208) 555-0142. Best time: Morning.');
+    assert.equal(crm(callback.sent).projectType, 'Not sure');
     assert.match(String(intake(callback.sent).summary), /CALLBACK REQUEST: call Ada Verifier/);
     assert.equal(intake(callback.sent).request_kind, 'callback');
     assert.equal(intake(callback.sent).best_time, 'Morning');
@@ -85,16 +90,16 @@ async function consultationShortRequests() {
     // No address sends the same blank as before, and a callback carries none.
     const addressed = await post({ name: 'Gus Verifier', phone: '2085550148', email: '', address: ' 456 Oak Ave, Boise, ID 83702 ', message: 'Hall bathroom remodel', contactPreference: 'text' });
     assert.equal(addressed.status, 200, JSON.stringify(addressed.body));
-    assert.equal(crm(addressed.sent).propertyAddress, '456 Oak Ave, Boise, ID 83702');
+    assert.equal(crm(addressed.sent).address, '456 Oak Ave, Boise, ID 83702');
     assert.equal(intake(addressed.sent).address, '456 Oak Ave, Boise, ID 83702');
     const { loadAcceptedRequest: loadAddressed } = await import('../server/services/inquiryAcceptance');
     const addressedRow = await loadAddressed(addressed.body.requestId);
     assert.deepEqual([addressedRow?.address, addressedRow?.zip], ['456 Oak Ave, Boise, ID 83702', '83702']);
-    assert.equal(crm(request.sent).propertyAddress, undefined, 'no address: nothing is sent');
+    assert.equal(crm(request.sent).address, undefined, 'no address: nothing is sent');
     const blankRow = await loadAddressed(request.body.requestId);
     assert.equal(blankRow?.address, '', 'no address: the same blank as before');
     const callbackAddressed = await post({ name: 'Gus Verifier', phone: '2085550148', callback: '1', contactPreference: 'call', address: '456 Oak Ave, Boise, ID 83702' });
-    assert.equal(crm(callbackAddressed.sent).propertyAddress, undefined, 'a callback is name and phone only');
+    assert.equal(crm(callbackAddressed.sent).address, undefined, 'a callback is name and phone only');
 
     // With an email the written request still carries it to every destination.
     const emailed = await post({ name: 'Bo Verifier', phone: '2085550143', email: 'bo@example.com', message: 'Bathroom tile and a new vanity', contactPreference: 'email' });
@@ -113,7 +118,7 @@ async function consultationShortRequests() {
     // then step 2, all on the SAME stored lead.
     const withFiles = await post({ name: 'Eve Verifier', phone: '2085550146', email: '', message: 'Basement finish with a bathroom', contactPreference: 'call', pendingFiles: JSON.stringify(['basement.jpg', 'plans.pdf']) });
     assert.equal(withFiles.status, 200, JSON.stringify(withFiles.body));
-    assert.match(String(crm(withFiles.sent).finalNotes), /Photos and files on the way \(2\): basement\.jpg, plans\.pdf\./);
+    assert.match(String(crm(withFiles.sent).summary), /Photos and files on the way \(2\): basement\.jpg, plans\.pdf\./);
     const { requestId, detailsToken } = withFiles.body as { requestId: string; detailsToken: string };
     const upload = async (fields: Record<string, string | Blob>, name?: string) => {
       const form = new FormData();
@@ -151,8 +156,8 @@ async function consultationShortRequests() {
     assert.equal(filesIntake.external_id, intake(withFiles.sent).external_id, 'the same external_id as step 1');
     assert.deepEqual((filesIntake.files as { name: string }[]).map((file) => file.name), ['basement.jpg', 'plans.pdf']);
     assert.match(String((filesIntake.files as { url: string }[])[0].url), /^https:\/\/boiseremodeling\.co\/api\/documents\/local\/requests%2F/);
-    assert.match(String(crm(attached.sent).finalNotes), /DETAILS ADDED[\s\S]*basement\.jpg \(1 KB\): https:/);
-    assert.equal(crm(attached.sent).source, 'boiseremodeling.co details');
+    assert.match(String(crm(attached.sent).summary), /DETAILS ADDED[\s\S]*basement\.jpg \(1 KB\): https:/);
+    assert.equal(crm(attached.sent).submission_kind, 'details');
 
     const step2 = await details({ requestId, token: detailsToken, details: { projectType: 'Basement finishing', address: '123 Main St, Boise, ID 83702', timing: '1 to 3 months' } });
     assert.equal(step2.status, 200, JSON.stringify(step2.body));
@@ -160,7 +165,7 @@ async function consultationShortRequests() {
     assert.equal(intake(step2.sent).timeline, '1 to 3 months');
     assert.equal(intake(step2.sent).address, '123 Main St, Boise, ID 83702');
     assert.equal(crm(step2.sent).timeline, '1 to 3 months');
-    assert.deepEqual(crm(step2.sent).projectTypes, ['Basement finishing'], 'the placeholder project type is replaced');
+    assert.equal(crm(step2.sent).projectType, 'Basement finishing', 'the placeholder project type is replaced');
     const repeat = await details({ requestId, token: detailsToken, details: { projectType: 'Basement finishing', address: '123 Main St, Boise, ID 83702', timing: '1 to 3 months' } });
     assert.deepEqual([repeat.status, repeat.body.unchanged, repeat.sent.length], [200, true, 0], 'the same details twice: no second update anywhere');
     const { loadAcceptedRequest } = await import('../server/services/inquiryAcceptance');
@@ -198,15 +203,15 @@ async function consultationShortRequests() {
     assert.equal(dialog.body.accepted, true);
     assert.equal(typeof dialog.body.requestId, 'string', 'step 2 is offered on the dialog request too');
     assert.equal(typeof dialog.body.detailsToken, 'string');
-    assert.equal(crm(dialog.sent).finalNotes, 'New cabinets and an island\n\nPreferred contact: Text me');
-    assert.equal(crm(dialog.sent).preferredContactMethod, 'text');
-    assert.deepEqual(crm(dialog.sent).projectTypes, ['kitchen'], 'the carried range names the project');
-    assert.equal(crm(dialog.sent).email, 'no-email+2085550147@boiseremodeling.co', 'email stays optional on the dialog request');
+    assert.equal(crm(dialog.sent).summary, 'New cabinets and an island\n\nPreferred contact: Text me');
+    assert.equal(crm(dialog.sent).contact_preference, 'text');
+    assert.equal(crm(dialog.sent).projectType, 'Not sure', 'no planning range is trusted as a type');
+    assert.equal(crm(dialog.sent).email, undefined, "no placeholder email");
     assert.equal(crm(dialog.sent).estimate, undefined, 'no planning range record reaches the lead dashboard');
     for (const field of ['estimateLow', 'estimateHigh', 'estimateRange', 'budgetRange', 'projectScope', 'projectGoals']) {
       assert.equal(field in crm(dialog.sent), false, `the dashboard forward carries no ${field}`);
     }
-    assert.doesNotMatch(String(crm(dialog.sent).estimateSummary), /planning range|\$\d/i, 'the notes name no range');
+    assert.doesNotMatch(String(crm(dialog.sent).summary), /planning range|\$\d/i, 'the notes name no range');
     assert.equal('estimate' in intake(dialog.sent), false, 'p5 is sent no estimate');
     assert.equal('team_internal_notes' in intake(dialog.sent), false, 'p5 is sent no internal pricing');
     assert.equal(intake(dialog.sent).request_kind, 'quote');
@@ -348,7 +353,7 @@ async function oneTeamEmailPerRequest() {
     assert.equal(typeof slow.body.requestId, 'string');
     assert.equal(intakeFor('Hal Verifier', 'initial').length, 1, 'the bridge is already on its way');
     assert.equal(intakeFor('Hal Verifier', 'initial')[0].team_alert, 'confirm');
-    assert.deepEqual(intakeFor('Hal Verifier', 'initial')[0].team_notes, ['Lead dashboard: https://leads.boiseremodeling.co', `Website request id: ${slow.body.requestId}`]);
+    assert.deepEqual(intakeFor('Hal Verifier', 'initial')[0].team_notes, ['Lead dashboard: https://p5homeco.com/admin/lead-manager', `Website request id: ${slow.body.requestId}`]);
     assert.equal('team_internal_notes' in intakeFor('Hal Verifier', 'initial')[0], false, 'no internal pricing notes');
     assert.equal('estimate' in intakeFor('Hal Verifier', 'initial')[0], false, 'no estimate for QuickBooks');
     assert.deepEqual(mail.filter((message) => message.to.includes('hal@example.com')).length, 1, 'the customer email is sent before p5 answers');
@@ -401,7 +406,7 @@ async function oneTeamEmailPerRequest() {
     const ivy = intakeFor('Ivy Verifier', 'initial')[0];
     const notes = ivy.team_notes as string[];
     assert.ok(Array.isArray(notes) && notes.length <= 40 && notes.every((line) => typeof line === 'string' && line.length <= 300 && /^[^:\n]{2,60}: \S/.test(line)), 'team notes are well formed');
-    assert.equal(notes[0], 'Lead dashboard: https://leads.boiseremodeling.co');
+    assert.equal(notes[0], 'Lead dashboard: https://p5homeco.com/admin/lead-manager');
     assert.match(notes[1], /^Website request id: isolated-\d+$/);
     assert.ok(notes.some((line) => line === 'County record: Parcel: R1234567890; Zoning: R-1C; Lot: 0.19 acres (8,276 sq ft)'));
     assert.ok(notes.some((line) => line === 'Permits: City of Boise'));
@@ -436,7 +441,7 @@ async function oneTeamEmailPerRequest() {
     assert.deepEqual(mail.filter((message) => message.subject.startsWith('Details added')), [], 'step 2: p5 confirmed, so no "Details added" email from the site');
     const detailsBody = intakeFor('Hal Verifier', 'details')[0];
     assert.equal(detailsBody.team_alert, 'confirm');
-    assert.deepEqual(detailsBody.team_notes, ['Lead dashboard: https://leads.boiseremodeling.co', `Website request id: ${requestId}`]);
+    assert.deepEqual(detailsBody.team_notes, ['Lead dashboard: https://p5homeco.com/admin/lead-manager', `Website request id: ${requestId}`]);
     assert.equal('team_internal_notes' in detailsBody, false, 'step 2 sends no internal pricing notes');
     assert.equal('estimate' in detailsBody, false, 'step 2 sends no estimate');
     // "none" is what p5 answers when the details arrive before it has filed the request.

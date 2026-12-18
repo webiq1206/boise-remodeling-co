@@ -8,7 +8,7 @@ import {
   getReplyToAddress,
   htmlToPlainText,
 } from "@/server/services/emailLayout";
-import { forwardToLeadDashboard } from "@/server/services/leadDashboardForward";
+import { logProject, teamRecipients } from "@/server/services/p5AdditionalLead";
 import { sendLeadConfirmation } from "@/server/services/leadConfirmation";
 import { SITE_CONFIG } from "@/shared/siteConfig";
 
@@ -94,30 +94,9 @@ export async function deliverAssistantLead(
     }
   }
 
-  forwardToLeadDashboard({
-    fullName: input.name,
-    email:
-      input.email ||
-      `no-email+${encodeURIComponent(input.phone || input.name)}@boiseremodeling.co`,
-    phone: input.phone || undefined,
-    propertyAddress: input.propertyAddress || undefined,
-    zip: input.zip || undefined,
-    projectTypes: [input.projectSummary.slice(0, 80)],
-    projectScope: input.estimate
-      ? `${input.estimate.label} - ${usd(input.estimate.priceLow)}${
-          input.estimate.priceHigh !== input.estimate.priceLow
-            ? ` to ${usd(input.estimate.priceHigh)}`
-            : " firm"
-        }`
-      : undefined,
-    projectGoals: input.timeline ? `Timeline: ${input.timeline}` : undefined,
-    estimateSummary: notes,
-    estimateLow: input.estimate?.priceLow,
-    estimateHigh: input.estimate?.priceHigh,
-    estimateRange: input.estimate
-      ? `${usd(input.estimate.priceLow)} to ${usd(input.estimate.priceHigh)}`
-      : undefined,
-    source: "boiseremodeling.co/assistant",
+  const receipt = await logProject({
+    name: input.name, phone: input.phone, email: input.email, address: input.propertyAddress,
+    zip: input.zip || undefined, form: "Website assistant", project: input.projectSummary.slice(0, 80), message: notes,
   });
 
   let emailed = false;
@@ -136,7 +115,7 @@ export async function deliverAssistantLead(
         `<pre style="font-family:inherit;white-space:pre-wrap;margin:0;">${esc(notes)}</pre>`,
       });
       const adminEmails = await getAdminRecipientEmails(SITE_CONFIG.email);
-      for (const adminEmail of adminEmails) {
+      for (const adminEmail of teamRecipients(adminEmails, receipt)) {
         const result = await client.emails.send({
           from,
           replyTo: input.email ? `${input.name} <${input.email}>` : getReplyToAddress(),
@@ -168,6 +147,6 @@ export async function deliverAssistantLead(
 
   // The lead "took" if ANY leg landed; with all three down there is nothing
   // to follow up from and the assistant must fall back to phone and email.
-  const forwarded = Boolean(process.env.LEAD_DASHBOARD_KEY);
+  const forwarded = receipt.saved;
   return { ok: stored || emailed || forwarded };
 }

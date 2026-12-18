@@ -21,7 +21,6 @@ import {
 } from "@/server/services/consultationEmail";
 import type { PropertyProfile } from "@/shared/propertyProfile";
 import { HOUSE_NUMBER_REGEX, extractZip } from "@/shared/addressValidation";
-import { dashboardEmail, forwardToLeadDashboardAsync } from "@/server/services/leadDashboardForward";
 import { forwardConsultationToP5Intake, type P5BridgeResult } from "@/server/services/p5IntakeBridge";
 import { sendSiteTeamEmail } from "@/server/services/teamEmailFallback";
 import { issueRequestDetailsToken } from "@/server/services/requestDetailsToken";
@@ -33,11 +32,7 @@ import {
   InquiryRejectedError,
   recordDeliveryStatus,
 } from "@/server/services/inquiryAcceptance";
-import {attributionSchema,submissionAttribution,attributionCrmMetadata} from '@/lib/p5/marketingAttribution';
-import {
-  buildLeadPropertyRecord,
-  buildLeadNotes,
-} from "@/server/services/leadRecord";
+import {attributionSchema,submissionAttribution} from '@/lib/p5/marketingAttribution';
 
 const propertyProfileSchema = z
   .object({
@@ -345,7 +340,7 @@ export async function POST(request: NextRequest) {
     }
 
     // HubSpot contact, mapped deal, and the team's "New lead" email live on p5 intake.
-    // Started as soon as the lead is durable so it overlaps the dashboard forward and
+    // Started as soon as the lead is durable so it overlaps
     // the customer's email, and kept alive with after() so the visitor response does
     // not wait on it. Failures stay inside the bridge and cannot change this status.
     // Duplicate replays returned above, and InquiryRejectedError / 503 paths
@@ -384,6 +379,7 @@ export async function POST(request: NextRequest) {
         projectType: data.requestKind === "short" ? UNSPECIFIED_PROJECT_TYPE : data.projectType,
         message: data.message,
         inquiryId: data.inquiryId,
+        attribution,
         requestKind: data.callback ? "callback" : "quote",
         contactPreference: data.contactPreference ?? null,
         bestTime: data.callback ? data.bestTime || "Any time" : null,
@@ -395,47 +391,10 @@ export async function POST(request: NextRequest) {
       console.error("[p5-intake] Could not schedule HubSpot bridge:", bridgeErr);
     }
 
-    // Same complete record as the estimate-gate path, so a lead looks identical
-    // in the CRM regardless of which form produced it. The address was being
-    // dropped here even though this form requires it.
-    const crmLead = {
-      name: data.name,
-      phone: data.phone,
-      email: data.email ?? "",
-      address: data.address || "",
-      zip: data.zip || "",
-      projectType: data.projectType,
-      message: data.message,
-    };
-    const crmResult = await forwardToLeadDashboardAsync({
-      fullName: data.name,
-      email: dashboardEmail(data.email, data.phone, data.name),
-      phone: data.phone,
-      // Field names must match the dashboard's externalLeadSchema exactly; it
-      // strips anything it does not recognise rather than erroring.
-      propertyAddress: data.address || undefined,
-      city: (data.propertyProfile as { city?: string; state?: string; zip?: string } | null)?.city || undefined,
-      state: (data.propertyProfile as { city?: string; state?: string; zip?: string } | null)?.state || undefined,
-      zip: data.zip || (data.propertyProfile as { city?: string; state?: string; zip?: string } | null)?.zip || undefined,
-      projectTypes: data.projectType ? [data.projectType] : [],
-      ...(data.contactPreference ? { preferredContactMethod: data.contactPreference } : {}),
-      // The homeowner's own words stay in finalNotes; the estimate record goes
-      // to estimateSummary, which the dashboard sizes for it (20k vs 2k).
-      finalNotes: data.message || undefined,
-      estimate: attribution
-        ? { marketingAttribution: attributionCrmMetadata(attribution, 'Boise Remodeling Co') }
-        : undefined,
-      // Zoning, lot size, assessed value, owner and occupancy as structured
-      // fields, alongside the same rows the admin email renders.
-      property: buildLeadPropertyRecord(crmProfile),
-      estimateSummary: buildLeadNotes(crmLead, crmProfile),
-      source: "boiseremodeling.co",
-    });
-
     const shouldSendEmail = !data.skipEmail;
     // No email given (optional on the short request): nothing to send the visitor a copy at.
     let customerEmailStatus: "sent" | "failed" | "skipped" = shouldSendEmail && data.email ? "sent" : "skipped";
-    let deliveryError = crmResult.error;
+    let deliveryError: string | undefined;
     const lead = {
       name: data.name,
       phone: data.phone,
@@ -480,7 +439,7 @@ export async function POST(request: NextRequest) {
     // recorded as pending and the delivery lock is kept: if the after() work below
     // never finishes, /api/internal/retry-lead-deliveries sends the team email once
     // the lock lapses, and not before.
-    const crmStatus = crmResult.sent ? "sent" : "failed";
+    const crmStatus = "pending" as const;
     await recordDeliveryStatus(
       acceptance.rowId,
       {
@@ -489,7 +448,7 @@ export async function POST(request: NextRequest) {
         customerEmail: customerEmailStatus,
         ...(deliveryError ? { lastError: deliveryError.slice(0, 1000) } : {}),
       },
-      { keepLock: shouldSendEmail },
+      { keepLock: true },
     ).catch((err) => console.error("[consultation] Delivery status update failed:", err));
 
     // ---- Admin / internal-team email ----------------------------------------
@@ -521,10 +480,11 @@ export async function POST(request: NextRequest) {
             });
         },
       })
-        .then((outcome) => {
-          const lastError = deliveryError || outcome.error;
+        .then(async (outcome) => {
+          const receipt = await Promise.resolve(bridge);
+          const lastError = deliveryError || outcome.error || (!receipt?.forwarded ? "P5 intake unconfirmed" : undefined);
           return recordDeliveryStatus(acceptance.rowId, {
-            crm: crmStatus,
+            crm: receipt?.forwarded ? "sent" : "failed",
             adminEmail: outcome.status,
             customerEmail: customerEmailStatus,
             ...(lastError ? { lastError: lastError.slice(0, 1000) } : {}),
@@ -538,9 +498,16 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // The visitor is told about their own delivery: the lead dashboard forward and
-    // their confirmation email. The team email is decided after this response.
-    const allDelivered = crmResult.sent && customerEmailStatus !== "failed";
+    else {
+      const receipt = Promise.resolve(bridge).then(result => recordDeliveryStatus(acceptance.rowId, {
+        crm: result?.forwarded ? "sent" : "failed",
+        adminEmail: "skipped", customerEmail: customerEmailStatus,
+      })).catch(err => console.error("[consultation] P5 status update failed:", err));
+      after(() => receipt);
+    }
+
+    // The request is durably accepted. Never wait on staff notifications in the browser.
+    const allDelivered = customerEmailStatus !== "failed";
 
     return NextResponse.json({
       accepted: true,

@@ -191,7 +191,7 @@ test("every post asks p5 to confirm its team email and carries well-formed team 
   const body = buildP5IntakeBody({
     ...input,
     teamNotes: [
-      "Lead dashboard: https://leads.boiseremodeling.co",
+      "Lead dashboard: https://p5homeco.com/admin/lead-manager",
       "  Planning range shown to the visitor:   $48,000 to $62,000  ",
       "Two\nlines:\tone note",
       "",
@@ -200,7 +200,7 @@ test("every post asks p5 to confirm its team email and carries well-formed team 
     ],
   });
   assert.deepEqual((body.team_notes as string[]).slice(0, 3), [
-    "Lead dashboard: https://leads.boiseremodeling.co",
+    "Lead dashboard: https://p5homeco.com/admin/lead-manager",
     "Planning range shown to the visitor: $48,000 to $62,000",
     "Two lines: one note",
   ]);
@@ -239,9 +239,9 @@ test("the p5 answer is read defensively: only the three contract values count", 
   assert.deepEqual(await forwardConsultationToP5Intake(input, answer('{"ok":true,"alert":"failed"}')), { forwarded: true, alert: "failed" });
   assert.deepEqual(await forwardConsultationToP5Intake(input, answer('{"ok":true,"alert":"none"}')), { forwarded: true, alert: "none" });
   assert.deepEqual(await forwardConsultationToP5Intake(input, answer('{"ok":true}')), { forwarded: true, alert: "unknown" }, "an older p5");
-  assert.deepEqual(await forwardConsultationToP5Intake(input, answer('{"alert":"SENT"}')), { forwarded: true, alert: "unknown" });
-  assert.deepEqual(await forwardConsultationToP5Intake(input, answer("<html>sent</html>")), { forwarded: true, alert: "unknown" }, "not JSON");
-  assert.deepEqual(await forwardConsultationToP5Intake(input, answer("")), { forwarded: true, alert: "unknown" }, "an empty answer");
+  assert.deepEqual(await forwardConsultationToP5Intake(input, answer('{"alert":"SENT"}')), { forwarded: false, alert: "unknown" });
+  assert.deepEqual(await forwardConsultationToP5Intake(input, answer("<html>sent</html>")), { forwarded: false, alert: "unknown" }, "not JSON");
+  assert.deepEqual(await forwardConsultationToP5Intake(input, answer("")), { forwarded: false, alert: "unknown" }, "an empty answer");
   assert.deepEqual(await forwardConsultationToP5Intake(input, answer('{"alert":"sent"}', 422)), { forwarded: false, alert: "unknown" });
 });
 
@@ -297,7 +297,7 @@ test("the visitor response and the customer email never wait on the bridge; only
   assert.equal(source.slice(duplicateGate, duplicateReturnEnd).includes("after("), false);
   assert.equal(source.slice(duplicateGate, duplicateReturnEnd).includes("forwardConsultationToP5Intake"), false);
   assert.ok(keptAlive > bridge, "bridge is kept alive with after(), not awaited");
-  assert.ok(dashboard > bridge, "BRC dashboard forward still runs and is not the bridge");
+  assert.equal(dashboard, -1, "the former dashboard cannot receive a second copy");
 
   // The visitor's path: nothing awaits the bridge, anywhere in the route.
   assert.doesNotMatch(source, /await\s+forwardConsultationToP5Intake/);
@@ -309,7 +309,7 @@ test("the visitor response and the customer email never wait on the bridge; only
   // The customer email is sent on the visitor's path, before the team email is even
   // set up, and the bridge appears nowhere in it.
   assert.ok(customerEmail > bridge && customerEmail < teamEmail, "customer email runs before the team email is set up");
-  assert.equal(/\bbridge\b/.test(source.slice(dashboard, teamEmail)), false, "nothing between the dashboard forward and the team email reads the bridge");
+  assert.equal(/\bbridge\b/.test(source.slice(customerEmail, teamEmail)), false, "customer email does not read the P5 result");
 
   // The team email: handed the bridge, built only inside the fallback, kept alive
   // with after(), and the response is returned without waiting for it.

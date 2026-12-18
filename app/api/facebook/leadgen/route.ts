@@ -47,7 +47,7 @@ import {
   buildAdminSubject,
   formatLeadReplyTo,
 } from "@/server/services/consultationEmail";
-import { forwardToLeadDashboard } from "@/server/services/leadDashboardForward";
+import { logProject, teamRecipients } from "@/server/services/p5AdditionalLead";
 
 const GRAPH_VERSION = "v21.0";
 const LOG = "[fb-leadgen]";
@@ -268,18 +268,11 @@ async function processLead(leadgenId: string, formId: string | undefined, config
 
   /* 2 - CRM forward: the same path the estimate form uses, where the dashboard
      runs its qualification scoring and pipeline placement. */
-  forwardToLeadDashboard({
-    fullName,
-    email: email || "",
-    phone: phone || undefined,
-    propertyAddress: address || undefined,
-    city: city || undefined,
-    state: state || undefined,
-    zip: zip || undefined,
-    projectTypes: [],
-    finalNotes: customAnswers.length > 0 ? customAnswers.join("\n") : undefined,
-    projectScope: `Facebook Lead Ad (form ${formLabel})`,
-    source: "Facebook Lead Ad",
+  // Use the Meta id unchanged, so a delivery via P5's own webhook is the same deal.
+  const receipt = await logProject({
+    name: fullName, email, phone, address, city, state, zip, facebookId: lead.id,
+    form: "Facebook Lead Ad", project: "Not sure",
+    message: [`Facebook Lead Ad (form ${formLabel})`, ...customAnswers].join("\n"),
   });
 
   /* 3 - Instant team notification, through the same admin email path. The
@@ -298,7 +291,7 @@ async function processLead(leadgenId: string, formId: string | undefined, config
     };
     const adminHtml = buildAdminEmailHtml(adminLead, null);
     const adminEmails = await getAdminRecipientEmails(SITE_CONFIG.email);
-    for (const adminEmail of adminEmails) {
+    for (const adminEmail of teamRecipients(adminEmails, receipt)) {
       const result = await client.emails.send({
         from,
         ...(email ? { replyTo: formatLeadReplyTo(fullName, email) } : {}),
@@ -318,7 +311,7 @@ async function processLead(leadgenId: string, formId: string | undefined, config
 
   /* The consultation template presents an estimate this lead never saw, so the
      confirmation is the short request letter: Schedule now, then the disclaimer. */
-  if (email) {
+  if (email && !receipt.duplicate) {
     const { sendLeadConfirmation } = await import("@/server/services/leadConfirmation");
     await sendLeadConfirmation({ email, name: fullName, intent: "walkthrough" });
   }

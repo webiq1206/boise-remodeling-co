@@ -8,7 +8,7 @@ import {
   getReplyToAddress,
 } from "@/server/services/emailLayout";
 import { formatLeadReplyTo } from "@/server/services/consultationEmail";
-import { forwardToLeadDashboard } from "@/server/services/leadDashboardForward";
+import { logProject, teamRecipients } from "@/server/services/p5AdditionalLead";
 import { SITE_CONFIG } from "@/shared/siteConfig";
 import { readLocalFile, isLocalUrl, extractLocalKey } from "@/lib/storage/blob";
 import type { AdminView, LeadView } from "@/shared/costs";
@@ -287,26 +287,12 @@ export async function deliverPlanLead(input: PlanDeliveryInput): Promise<PlanDel
   }
 
   /* 2. The CRM the team actually works leads in. Fire-and-forget by design. */
-  forwardToLeadDashboard({
-    fullName: contact.name,
-    // The dashboard requires an email. A placeholder that is obviously a
-    // placeholder beats dropping a lead over a missing field.
-    email: contact.email || `no-email+${encodeURIComponent(contact.phone || contact.name)}@boiseremodeling.co`,
-    phone: contact.phone || undefined,
-    propertyAddress: contact.propertyAddress,
-    projectTypes: [contact.projectType],
-    projectScope: input.measurements
-      ? `Plan set, measured: ${Math.round(input.measurements.sqft).toLocaleString("en-US")} sq ft over ${input.measurements.measuredRooms} rooms`
-      : `Plan set, not measurable: priced from a stated ${input.statedTotalSqFt.toLocaleString("en-US")} sq ft`,
-    projectGoals: contact.timeline || "Remodel priced from drawings",
-    finalNotes: contact.notes || undefined,
-    estimateSummary: notes,
-    estimateLow: admin.range.low,
-    estimateHigh: admin.range.high,
-    estimateRange: rangeLabel,
-    estimate: buildPlanCrmRecord(input) as never,
-    source: "boiseremodeling.co/remodel-plans-boise",
+  const receipt = await logProject({
+    name: contact.name, email: contact.email, phone: contact.phone, address: contact.propertyAddress,
+    form: "Plan review", project: contact.projectType, message: notes,
   });
+  if (receipt.notified) result.adminEmailed = true;
+  if (receipt.saved) result.stored = true;
 
   /* 3. Both emails. */
   try {
@@ -327,7 +313,7 @@ export async function deliverPlanLead(input: PlanDeliveryInput): Promise<PlanDel
       warnings: input.warnings,
       sheetsUsed: input.sheetsUsed,
     });
-    for (const to of await getAdminRecipientEmails(SITE_CONFIG.email)) {
+    for (const to of teamRecipients(await getAdminRecipientEmails(SITE_CONFIG.email), receipt)) {
       const sent = await client.emails.send({
         from,
         replyTo: contact.email ? formatLeadReplyTo(contact.name, contact.email) : getReplyToAddress(),

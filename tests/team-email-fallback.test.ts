@@ -234,7 +234,7 @@ test("team notes carry the dashboard link, the request id, the county record and
       latest: { landingPage: "/kitchen-remodeling", referrer: "", utm_source: "google", utm_medium: "cpc", utm_campaign: "kitchens" },
     } as never,
   });
-  assert.equal(notes[0], "Lead dashboard: https://leads.boiseremodeling.co");
+  assert.equal(notes[0], "Lead dashboard: https://p5homeco.com/admin/lead-manager");
   assert.ok(notes.includes("Website request id: req-123"));
   assert.ok(notes.some((line) => line.startsWith("County record: ") && line.includes("Parcel: R1234567890")));
   assert.ok(notes.includes("Permits: City of Boise"));
@@ -248,7 +248,7 @@ test("team notes carry the dashboard link, the request id, the county record and
   }
   assert.ok(notes.length <= TEAM_NOTES_MAX_LINES);
   assert.deepEqual(cleanTeamNotes(notes), notes, "nothing is cut or withheld by the bridge");
-  assert.deepEqual(buildConsultationTeamNotes({}), ["Lead dashboard: https://leads.boiseremodeling.co"]);
+  assert.deepEqual(buildConsultationTeamNotes({}), ["Lead dashboard: https://p5homeco.com/admin/lead-manager"]);
 });
 
 test("the bridge is the wall behind the builder: a line that names a cost or margin never leaves the site", () => {
@@ -265,7 +265,7 @@ test("the bridge is the wall behind the builder: a line that names a cost or mar
     "Pricing alerts: below-margin-floor",
   ];
   assert.deepEqual(cleanTeamNotes(leaked), []);
-  const kept = ["Lead dashboard: https://leads.boiseremodeling.co", "Planning range shown to the visitor: $48,000 to $62,000", "Price by trade, CABINETRY: $8,877 (16 LF)", "Pricing alerts: 2"];
+  const kept = ["Lead dashboard: https://p5homeco.com/admin/lead-manager", "Planning range shown to the visitor: $48,000 to $62,000", "Price by trade, CABINETRY: $8,877 (16 LF)", "Pricing alerts: 2"];
   assert.deepEqual(cleanTeamNotes([leaked[0], kept[0], leaked[1], kept[1], kept[2], leaked[8], kept[3]]), kept);
   const body = buildP5IntakeBody({ name: "Ada Example", phone: "2085550100", teamNotes: [...leaked, kept[0]] });
   assert.deepEqual(body.team_notes, [kept[0]]);
@@ -283,21 +283,21 @@ test("the builders that carried a planning range are gone, and the notes builder
   }
   // Handed a range anyway (an old caller, a mistake): the notes say nothing about it.
   const notes = buildConsultationTeamNotes({ estimate: { priceLow: 48000, priceHigh: 62000 }, pricingAlerts: ["below-margin-floor"] } as never);
-  assert.deepEqual(notes, ["Lead dashboard: https://leads.boiseremodeling.co"]);
+  assert.deepEqual(notes, ["Lead dashboard: https://p5homeco.com/admin/lead-manager"]);
 });
 
 test("the bridge cannot send estimate or team_internal_notes, whatever it is handed", () => {
   const body = buildP5IntakeBody({
     name: "Ada Example",
     phone: "2085550100",
-    teamNotes: ["Lead dashboard: https://leads.boiseremodeling.co"],
+    teamNotes: ["Lead dashboard: https://p5homeco.com/admin/lead-manager"],
     teamInternalNotes: ["Direct cost: $12,343", "Margin: 30%"],
     estimate: { kind: "planning-range", low: 48000, high: 62000, verified: true, lines: [{ title: "Cabinetry", amount: 8877 }] },
   } as never);
   assert.equal("estimate" in body, false);
   assert.equal("team_internal_notes" in body, false);
   assert.equal(body.team_alert, "confirm");
-  assert.deepEqual(body.team_notes, ["Lead dashboard: https://leads.boiseremodeling.co"]);
+  assert.deepEqual(body.team_notes, ["Lead dashboard: https://p5homeco.com/admin/lead-manager"]);
   assert.doesNotMatch(JSON.stringify(body), /48000|62000|12,343|8877|planning-range/);
 });
 

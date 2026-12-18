@@ -125,6 +125,7 @@ export const P5_PROJECT_TYPE_BY_VISITOR_LABEL: Readonly<Record<string, string>> 
 };
 
 export type ConsultationBridgeInput = {
+  attribution?: import("../../lib/p5/marketingAttribution").MarketingAttribution | null;
   name: string;
   email?: string | null;
   phone?: string | null;
@@ -249,6 +250,11 @@ export function buildP5IntakeBody(input: ConsultationBridgeInput): P5IntakeBody 
     sourceDetail: "boiseremodeling.co consultation",
   };
 
+  // Only the consent-checked attribution from this request, never stored CRM metadata.
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid"] as const) {
+    const value = input.attribution?.latest[key];
+    if (value) body[key] = value;
+  }
   if (projectType) body.projectType = projectType;
   if (email) body.email = email;
   else if (!phone && rawEmail) body.email = rawEmail;
@@ -310,8 +316,8 @@ export async function forwardConsultationToP5Intake(
 ): Promise<P5BridgeResult> {
   try {
     const body = buildP5IntakeBody(input);
-    const res = await fetchImpl(P5_INTAKE_URL, {
-      method: "POST",
+    const post = () => fetchImpl(P5_INTAKE_URL, {
+      method: "POST", redirect: "error",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
@@ -319,19 +325,28 @@ export async function forwardConsultationToP5Intake(
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
+    // Only replay a transient failure when P5 can match the same request.
+    // The external id also keeps a details post attached to the original deal.
+    let retried = false;
+    let res: Response;
+    try {
+      res = await post();
+    } catch (err) {
+      if (!body.external_id || (err instanceof Error && ["AbortError","TimeoutError"].includes(err.name))) throw err;
+      res = await post();
+      retried = true;
+    }
+    if (!retried && body.external_id && [502,503,504].includes(res.status)) res = await post();
     if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      console.error(
-        `[p5-intake] Bridge rejected: ${res.status} ${detail.slice(0, 300)}`,
-      );
+      console.error("[p5-intake] Intake rejected the submission", res.status);
       return { forwarded: false, alert: "unknown" };
     }
-    let alert: P5TeamAlert = "unknown";
-    try {
-      alert = readP5TeamAlert(JSON.parse(await res.text()));
-    } catch {
-      /* an answer that is not JSON confirms nothing */
+    const reply = await res.json().catch(() => null);
+    if (reply?.ok !== true && !(reply?.ok == null && reply?.alert === "sent")) {
+      console.error("[p5-intake] Missing P5 receipt");
+      return { forwarded: false, alert: "unknown" };
     }
+    const alert = readP5TeamAlert(reply);
     console.info(`[p5-intake] Consultation forwarded (${res.status}), team email: ${alert}.`);
     return { forwarded: true, alert };
   } catch (err) {

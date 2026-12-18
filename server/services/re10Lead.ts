@@ -8,7 +8,7 @@ import {
   getReplyToAddress,
 } from "@/server/services/emailLayout";
 import { formatLeadReplyTo } from "@/server/services/consultationEmail";
-import { forwardToLeadDashboard } from "@/server/services/leadDashboardForward";
+import { logProject, teamRecipients } from "@/server/services/p5AdditionalLead";
 import { SITE_CONFIG } from "@/shared/siteConfig";
 import { readLocalFile, isLocalUrl, extractLocalKey } from "@/lib/storage/blob";
 import { TRADE_LABELS, type Re10Estimate } from "@/shared/costs/re10Repairs";
@@ -323,29 +323,12 @@ export async function deliverRe10Lead(input: Re10DeliveryInput): Promise<Re10Del
   }
 
   /* 2. The CRM the team actually works leads in. Fire-and-forget by design. */
-  forwardToLeadDashboard({
-    fullName: contact.name,
-    // The dashboard requires an email. Someone who chose phone or text has not
-    // given one, and dropping the lead over that would be worse than a
-    // placeholder that is obviously a placeholder.
-    email: contact.email || `no-email+${encodeURIComponent(contact.phone || contact.name)}@boiseremodeling.co`,
-    phone: contact.phone || undefined,
-    propertyAddress: contact.propertyAddress,
-    projectTypes: ["RE-10 repairs"],
-    projectScope: `RE-10 repair list - ${usd(estimate.quotedPrice)} firm (${estimate.priced.length} priced, ${estimate.review.length} need onsite)`,
-    projectGoals: contact.repairDeadline
-      ? `Repairs complete by ${contact.repairDeadline}`
-      : "Inspection repairs before closing",
-    finalNotes: contact.notes || undefined,
-    estimateSummary: notes,
-    estimateLow: estimate.quotedPrice,
-    estimateHigh: estimate.quotedPrice,
-    estimateRange: usd(estimate.quotedPrice),
-    // Passthrough: the dashboard stores this whole object as JSON rather than
-    // stripping fields it does not recognise.
-    estimate: buildRe10CrmRecord(input) as never,
-    source: "boiseremodeling.co/re-10-repairs-boise",
+  const receipt = await logProject({
+    name: contact.name, email: contact.email, phone: contact.phone, address: contact.propertyAddress,
+    form: "Inspection repairs", project: "RE-10 repairs", message: notes,
   });
+  if (receipt.notified) result.adminEmailed = true;
+  if (receipt.saved) result.stored = true;
 
   /* 3. Both emails. */
   try {
@@ -370,7 +353,7 @@ export async function deliverRe10Lead(input: Re10DeliveryInput): Promise<Re10Del
       attached: attachments.map((a) => a.filename),
       missingDocuments: missing,
     });
-    for (const to of await getAdminRecipientEmails(SITE_CONFIG.email)) {
+    for (const to of teamRecipients(await getAdminRecipientEmails(SITE_CONFIG.email), receipt)) {
       const sent = await client.emails.send({
         from,
         replyTo: contact.email ? formatLeadReplyTo(contact.name, contact.email) : getReplyToAddress(),
