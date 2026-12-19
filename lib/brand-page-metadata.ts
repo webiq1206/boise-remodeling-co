@@ -1,7 +1,12 @@
 import type {Metadata} from 'next';
 import {publishFoundingCopy} from '../shared/publicClaims.ts';
+import {p5High,p5Low,p5SpanHyphen} from '../shared/content/p5Figures.ts';
 import {ESTIMATOR_BRAND as brand} from './p5/brand.ts';
 import {publicPreviewPath} from '@/shared/foundingClaim';
+
+const KITCHEN_SPAN_LOW=p5Low('kitchen-replace-medium','builder');
+const KITCHEN_SPAN_HIGH=p5High('kitchen-replace-medium','luxury');
+const KITCHEN_SPAN_HYPHEN=p5SpanHyphen('kitchen-replace-medium');
 
 /** Branded sharing previews are the owner's preference. Product/article schema
  * retains its real subject image. Neither favicon nor preview display is guaranteed.
@@ -21,11 +26,15 @@ const COPY:Record<string,Record<string,Copy>>={
  remodeling:{
   "/areas":{title:"Treasure Valley Remodeling Areas",description:"Find remodeling services near you in Boise, Eagle, Meridian, Nampa and nearby Idaho communities. Explore kitchens, bathrooms and additions by city."},
   "/guides/boise-remodeling-cost-guide":{title:"Boise Remodeling Costs (2026)",description:"Compare Boise kitchen, bathroom, whole-home and addition remodeling budgets. Plan your scope, allowances and contingency, and see what changes the price."},
-  "/blog/kitchen-remodel-cost-boise":{title:"Boise Kitchen Remodel Costs (2026)",description:"Compare Boise kitchen remodel costs by scope and finish level. Review cabinet, countertop and labor budgets, project timelines and ways to manage costs."},
+  "/blog/kitchen-remodel-cost-boise":{title:`Boise Kitchen Remodel Cost (2026): ${KITCHEN_SPAN_HYPHEN}`,description:`See 2026 Boise kitchen remodel costs from ${KITCHEN_SPAN_LOW} to ${KITCHEN_SPAN_HIGH}, timelines, and what drives scope. Try our instant estimate or book a free in-home visit.`},
   "/blog/bathroom-remodel-cost-boise":{title:"Boise Bathroom Remodel Costs (2026)",description:"Compare Boise bathroom remodel costs for showers, tile, vanities and layout changes. Review planning ranges, cost drivers and questions to ask before starting."},
   "/blog/home-addition-cost-boise":{title:"Boise Home Addition Costs (2026)",description:"Plan a Boise home addition with cost ranges for bedrooms, suites and second stories. Review structural work, permits, site conditions and budget allowances."},
   "/blog/adu-cost-boise":{title:"ADU conversion costs in Boise (2026)",description:"Compare Boise ADU conversion costs for garage, basement and attached units. Review plumbing, finish levels and permits. Detached ADUs: Boise Construction Co."},
-  '/':{title:'Home Remodeling Contractors, Boise, ID',description:'Home remodeling contractors for Boise and the Treasure Valley. Design-build kitchens, baths, and whole-home remodels. Free in-home visit and written scope.'},
+  '/':{title:'Boise Remodeling Contractor | Kitchen, Bath & Whole-Home',description:'Kitchen, bathroom, addition, and whole-home remodeling across Boise, Eagle, and Meridian. See an instant estimate and get a written scope before work.'},
+  '/areas/eagle':{title:'Eagle Home Remodeling | Kitchen, Bath & Additions',description:'Eagle, ID remodeling contractor for Banbury, Floating Feather, and nearby neighborhoods. Get an instant estimate and a written scope before work starts.'},
+  '/areas/kuna':{title:'Kuna Home Remodeling | Kitchen, Bath & Additions',description:'Kuna, ID remodeling contractor for Crimson Point, Black Cat, and Indian Creek homes. Start with an instant estimate and a written scope before work starts.'},
+  '/areas/meridian':{title:'Meridian Home Remodeling | Kitchen, Bath & Additions',description:'Meridian, ID remodeling for Lochsa Falls, Tuscany, Paramount, and Meridian Ranch homes. Start with an instant estimate and a written scope before work.'},
+  '/areas/boise':{title:'Boise Home Remodeling | Kitchen, Bath & Additions',description:'Boise, ID remodeling contractor for North End, Bench, Downtown, and East End homes. Start with an instant estimate and a written scope before work starts.'},
   '/services':{title:'Kitchen, Bath & Home Remodeling',description:'Explore kitchen, bathroom and whole-home remodeling, additions and ADUs in Boise and the Treasure Valley. See the scope of our design-build services.'},
   '/about':{title:'Design-build remodeler since 2020',description:'Design-build remodeler founded in 2020 and part of P5. Kitchen, bathroom. Free in-home visit, written scope, workmanship guarantee, Ada and Canyon permitting.'},
   '/contact':{title:'Contact Our Boise Remodeling Team',description:'Discuss your kitchen, bathroom or whole-home renovation with Boise Remodeling Co. Call our team or request a consultation for your Treasure Valley project.'}},
@@ -54,10 +63,16 @@ function pagePath(meta:Metadata,hint?:string):string{
  if(value){try{return new URL(value,`https://${brand.domain}`).pathname.replace(/\/$/,'')||'/';}catch{}}
  return hint&&!hint.includes('[')&&hint!=='__layout__'?(hint.replace(/\/$/,'')||'/'):'';
 }
+/** Signed-off Week-1 titles already fit the 60-character rendered budget, so
+ * they are published as written. Other authored titles still take the brand suffix. */
+const ABSOLUTE_OVERRIDE_PATHS=new Set([
+ '/','/blog/kitchen-remodel-cost-boise','/areas/eagle','/areas/kuna','/areas/meridian','/areas/boise',
+]);
 export function withBrandPageMetadata(meta:Metadata,routeHint?:string):Metadata{
- const override=routeHint==='__layout__'?undefined:COPY[brand.id]?.[pagePath(meta,routeHint)];
+ const path=pagePath(meta,routeHint);
+ const override=routeHint==='__layout__'?undefined:COPY[brand.id]?.[path];
  const original=publishFoundingCopy(titleText(meta));
- const title=override?`${publishFoundingCopy(override.title)} | ${brand.name}`:original.includes(brand.name)?original:`${original} | ${brand.name}`;
+ const title=override?(ABSOLUTE_OVERRIDE_PATHS.has(path)?publishFoundingCopy(override.title):`${publishFoundingCopy(override.title)} | ${brand.name}`):original.includes(brand.name)?original:`${original} | ${brand.name}`;
  const description=publishFoundingCopy(override?.description||meta.description||'')||undefined;
  // Keep preview cards on the public page URL even for campaign and calculator variants.
  const stablePath=routeHint==="__layout__"?"":pagePath(meta,routeHint);

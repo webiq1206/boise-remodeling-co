@@ -155,12 +155,16 @@ export const GUIDE_PAGES: GuidePageData[] = [
       'how-to-budget-remodel-boise',
     ],
     linkedServices: ['kitchen-remodel', 'bathroom-remodel', 'whole-home-remodel', 'room-addition'],
-    linkedCities: ['boise', 'meridian', 'eagle', 'nampa'],
+    linkedCities: ['boise', 'meridian', 'eagle', 'kuna', 'nampa'],
     relatedLinks: [
       { url: '/guides/treasure-valley-remodeling-guide' },
       { url: '/guides/boise-remodeling-guide' },
       { url: '/blog/category/remodeling-costs' },
       { url: '/areas' },
+      { url: '/areas/boise', anchor: 'Boise remodeling' },
+      { url: '/areas/meridian', anchor: 'Meridian remodeling' },
+      { url: '/areas/eagle', anchor: 'Eagle remodeling' },
+      { url: '/areas/kuna', anchor: 'Kuna remodeling' },
       { url: '/instant-estimate', anchor: 'Get an instant estimate' },
       // The cost guide is the site's highest-authority content asset; route
       // that authority to the money pages with cost-flavored anchors

@@ -144,6 +144,7 @@ const sections: ContentSection[] = [
     paragraphs: [
       'North End bungalows and Boise Bench ranches often need electrical updates and creative layout solutions. 1990s–2010s subdivisions in Meridian, Kuna, and Star may have builder-grade cabinets and hollow-core doors worth upgrading in place.',
       'Eagle and Foothills homes frequently feature larger footprints, three-car garages, and HOA architectural standards that influence exterior material choices and timeline.',
+      'City pages cover local housing and permitting: <a href="/areas/boise">Boise remodeling</a>, <a href="/areas/meridian">Meridian remodeling</a>, <a href="/areas/eagle">Eagle remodeling</a>, and <a href="/areas/kuna">Kuna remodeling</a>.',
     ],
   },
   {
@@ -193,7 +194,7 @@ const sections: ContentSection[] = [
     h2: 'Next steps: from planning range to written scope',
     paragraphs: [
       'Use the cost cluster articles linked from this hub for room-by-room detail. When you are ready, schedule a consultation - we will walk your home, discuss goals, and outline a realistic path from design through construction.',
-      'Explore services by city: <a href="/areas">service areas</a>, <a href="/services/kitchen-remodel/meridian">Meridian kitchen remodels</a>, <a href="/services/bathroom-remodel/eagle">Eagle bathroom remodels</a>, and <a href="/services/whole-home-remodel/boise">whole-home remodeling in Boise</a>.',
+      'Explore services by city: <a href="/areas">service areas</a>, <a href="/areas/boise">Boise</a>, <a href="/areas/meridian">Meridian</a>, <a href="/areas/eagle">Eagle</a>, <a href="/areas/kuna">Kuna</a>, <a href="/services/kitchen-remodel/meridian">Meridian kitchen remodels</a>, <a href="/services/bathroom-remodel/eagle">Eagle bathroom remodels</a>, and <a href="/services/whole-home-remodel/boise">whole-home remodeling in Boise</a>.',
     ],
   },
 ];

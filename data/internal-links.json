@@ -8194,6 +8194,34 @@
       "url": "/guides/boise-remodeling-cost-guide",
       "links": [
         {
+          "url": "/areas/boise",
+          "anchor": "Boise remodeling",
+          "title": "Remodeling Services in Boise, Idaho",
+          "type": "city",
+          "score": 999
+        },
+        {
+          "url": "/areas/eagle",
+          "anchor": "Eagle remodeling",
+          "title": "Remodeling Services in Eagle, Idaho",
+          "type": "city",
+          "score": 999
+        },
+        {
+          "url": "/areas/kuna",
+          "anchor": "Kuna remodeling",
+          "title": "Remodeling Services in Kuna, Idaho",
+          "type": "city",
+          "score": 999
+        },
+        {
+          "url": "/areas/meridian",
+          "anchor": "Meridian remodeling",
+          "title": "Remodeling Services in Meridian, Idaho",
+          "type": "city",
+          "score": 999
+        },
+        {
           "url": "/guides/boise-remodeling-guide",
           "anchor": "Boise Remodeling Guide: What to Know Before You Remodel",
           "title": "Boise Remodeling Guide: What to Know Before You Remodel",
@@ -8220,34 +8248,6 @@
           "title": "What Impacts Remodeling Costs in Boise? The 9 Biggest Drivers",
           "type": "blog",
           "score": 0.504
-        },
-        {
-          "url": "/blog/whole-home-remodel-cost-boise",
-          "anchor": "Whole-Home Remodel Cost in Boise: 2026 Budget Guide",
-          "title": "Whole-Home Remodel Cost in Boise: 2026 Budget Guide",
-          "type": "blog",
-          "score": 0.442
-        },
-        {
-          "url": "/blog/luxury-remodel-cost-boise",
-          "anchor": "Luxury Remodel Cost in Boise & Eagle: 2026 Guide",
-          "title": "Luxury Remodel Cost in Boise & Eagle: 2026 Guide",
-          "type": "blog",
-          "score": 0.429
-        },
-        {
-          "url": "/guides/eagle-foothills-remodeling-guide",
-          "anchor": "Eagle Foothills Remodeling Guide: What to Know Before You Remodel",
-          "title": "Eagle Foothills Remodeling Guide: What to Know Before You Remodel",
-          "type": "guide",
-          "score": 0.143
-        },
-        {
-          "url": "/services/aging-in-place/eagle",
-          "anchor": "Aging-in-Place Remodeling in Eagle",
-          "title": "Aging-in-Place Remodeling in Eagle, Idaho",
-          "type": "city-service",
-          "score": -0.086
         }
       ]
     },
@@ -8499,9 +8499,9 @@
           "score": 0.12
         },
         {
-          "url": "/services/aging-in-place/meridian",
-          "anchor": "Aging-in-Place Remodeling in Meridian",
-          "title": "Aging-in-Place Remodeling in Meridian, Idaho",
+          "url": "/services/aging-in-place/eagle",
+          "anchor": "Aging-in-Place Remodeling in Eagle",
+          "title": "Aging-in-Place Remodeling in Eagle, Idaho",
           "type": "city-service",
           "score": -0.118
         }
@@ -8553,7 +8553,7 @@
           "anchor": "Luxury Remodel Cost in Boise & Eagle: 2026 Guide",
           "title": "Luxury Remodel Cost in Boise & Eagle: 2026 Guide",
           "type": "blog",
-          "score": -0.066
+          "score": -0.026
         },
         {
           "url": "/blog/how-long-does-a-bathroom-remodel-take",
@@ -8596,7 +8596,7 @@
           "anchor": "Eagle Foothills Remodeling Guide: What to Know Before You Remodel",
           "title": "Eagle Foothills Remodeling Guide: What to Know Before You Remodel",
           "type": "guide",
-          "score": 1.17
+          "score": 1.21
         },
         {
           "url": "/guides/hidden-springs-remodeling-guide",
@@ -8613,6 +8613,13 @@
           "score": 0.014
         },
         {
+          "url": "/blog/luxury-remodel-cost-boise",
+          "anchor": "Luxury Remodel Cost in Boise & Eagle: 2026 Guide",
+          "title": "Luxury Remodel Cost in Boise & Eagle: 2026 Guide",
+          "type": "blog",
+          "score": -0.089
+        },
+        {
           "url": "/blog/small-kitchen-remodel-ideas-boise",
           "anchor": "Small Kitchen Remodel Ideas for Boise Homes",
           "title": "Small Kitchen Remodel Ideas for Boise Homes",
@@ -8625,13 +8632,6 @@
           "title": "Small Bathroom Remodel Ideas That Make the Most of the Space",
           "type": "blog",
           "score": -0.109
-        },
-        {
-          "url": "/blog/remodeling-before-selling",
-          "anchor": "Remodeling before selling in Boise",
-          "title": "Remodeling before selling in Boise",
-          "type": "blog",
-          "score": -0.122
         }
       ]
     },
@@ -8641,13 +8641,6 @@
       "anchor": "East Boise Remodeling Guide: What to Know Before You Remodel",
       "url": "/guides/east-boise-remodeling-guide",
       "links": [
-        {
-          "url": "/areas/boise",
-          "anchor": "Remodeling in Boise",
-          "title": "Remodeling Services in Boise, Idaho",
-          "type": "city",
-          "score": 999
-        },
         {
           "url": "/guides/treasure-valley-remodeling-guide",
           "anchor": "Treasure Valley Remodeling Guide",
@@ -8668,6 +8661,13 @@
           "title": "Kuna Remodeling Guide: What to Know Before You Remodel",
           "type": "guide",
           "score": 1
+        },
+        {
+          "url": "/guides/star-remodeling-guide",
+          "anchor": "Star Remodeling Guide: What to Know Before You Remodel",
+          "title": "Star Remodeling Guide: What to Know Before You Remodel",
+          "type": "guide",
+          "score": 0.979
         },
         {
           "url": "/blog/exterior-remodeling-roi",
@@ -8713,13 +8713,6 @@
           "score": 999
         },
         {
-          "url": "/guides/star-remodeling-guide",
-          "anchor": "Star Remodeling Guide: What to Know Before You Remodel",
-          "title": "Star Remodeling Guide: What to Know Before You Remodel",
-          "type": "guide",
-          "score": 0.979
-        },
-        {
           "url": "/guides/boise-bench-remodeling-guide",
           "anchor": "Boise Bench Remodeling Guide: What to Know Before You Remodel",
           "title": "Boise Bench Remodeling Guide: What to Know Before You Remodel",
@@ -8732,6 +8725,13 @@
           "title": "East Boise Remodeling Guide: What to Know Before You Remodel",
           "type": "guide",
           "score": 0.962
+        },
+        {
+          "url": "/guides/meridian-remodeling-guide",
+          "anchor": "Meridian Remodeling Guide: What to Know Before You Remodel",
+          "title": "Meridian Remodeling Guide: What to Know Before You Remodel",
+          "type": "guide",
+          "score": 0.96
         },
         {
           "url": "/blog/outdoor-kitchens-boise",
@@ -8784,18 +8784,18 @@
           "score": 1.141
         },
         {
+          "url": "/guides/eagle-foothills-remodeling-guide",
+          "anchor": "Eagle Foothills Remodeling Guide: What to Know Before You Remodel",
+          "title": "Eagle Foothills Remodeling Guide: What to Know Before You Remodel",
+          "type": "guide",
+          "score": 0.929
+        },
+        {
           "url": "/guides/harris-ranch-remodeling-guide",
           "anchor": "Harris Ranch Remodeling Guide: What to Know Before You Remodel",
           "title": "Harris Ranch Remodeling Guide: What to Know Before You Remodel",
           "type": "guide",
           "score": 0.899
-        },
-        {
-          "url": "/guides/eagle-foothills-remodeling-guide",
-          "anchor": "Eagle Foothills Remodeling Guide: What to Know Before You Remodel",
-          "title": "Eagle Foothills Remodeling Guide: What to Know Before You Remodel",
-          "type": "guide",
-          "score": 0.889
         },
         {
           "url": "/blog/energy-efficiency-roi",
@@ -8852,7 +8852,7 @@
           "anchor": "Meridian Remodeling Guide: What to Know Before You Remodel",
           "title": "Meridian Remodeling Guide: What to Know Before You Remodel",
           "type": "guide",
-          "score": 1.043
+          "score": 1.003
         },
         {
           "url": "/guides/middleton-remodeling-guide",
@@ -8940,18 +8940,18 @@
           "score": -0.073
         },
         {
-          "url": "/blog/open-concept-kitchen-remodeling",
-          "anchor": "Open-Concept Kitchen Remodeling in Boise: Is It Right for You?",
-          "title": "Open-Concept Kitchen Remodeling in Boise: Is It Right for You?",
+          "url": "/blog/remodeling-before-selling",
+          "anchor": "Remodeling before selling in Boise",
+          "title": "Remodeling before selling in Boise",
           "type": "blog",
-          "score": -0.084
+          "score": -0.08
         },
         {
-          "url": "/blog/kitchen-remodel-roi",
-          "anchor": "Does a Kitchen Remodel Add Value? Kitchen ROI Explained",
-          "title": "Does a Kitchen Remodel Add Value? Kitchen ROI Explained",
+          "url": "/blog/whole-home-remodel-cost-boise",
+          "anchor": "Whole-Home Remodel Cost in Boise: 2026 Budget Guide",
+          "title": "Whole-Home Remodel Cost in Boise: 2026 Budget Guide",
           "type": "blog",
-          "score": -0.092
+          "score": -0.082
         }
       ]
     },
@@ -8987,7 +8987,7 @@
           "anchor": "Meridian Remodeling Guide: What to Know Before You Remodel",
           "title": "Meridian Remodeling Guide: What to Know Before You Remodel",
           "type": "guide",
-          "score": 1.194
+          "score": 1.154
         },
         {
           "url": "/services/whole-home-remodel/middleton",
@@ -9004,18 +9004,18 @@
           "score": -0.07
         },
         {
-          "url": "/blog/boise-permit-guide",
-          "anchor": "Boise Remodeling Permits: What You Need to Know",
-          "title": "Boise Remodeling Permits: What You Need to Know",
+          "url": "/blog/open-concept-kitchen-remodeling",
+          "anchor": "Open-Concept Kitchen Remodeling in Boise: Is It Right for You?",
+          "title": "Open-Concept Kitchen Remodeling in Boise: Is It Right for You?",
           "type": "blog",
-          "score": -0.102
+          "score": -0.084
         },
         {
-          "url": "/blog/whole-home-remodel-timeline",
-          "anchor": "Whole-Home Remodel Timeline: How Long Does It Take?",
-          "title": "Whole-Home Remodel Timeline: How Long Does It Take?",
+          "url": "/blog/kitchen-remodel-roi",
+          "anchor": "Does a Kitchen Remodel Add Value? Kitchen ROI Explained",
+          "title": "Does a Kitchen Remodel Add Value? Kitchen ROI Explained",
           "type": "blog",
-          "score": -0.102
+          "score": -0.092
         }
       ]
     },
@@ -9051,7 +9051,7 @@
           "anchor": "Meridian Remodeling Guide: What to Know Before You Remodel",
           "title": "Meridian Remodeling Guide: What to Know Before You Remodel",
           "type": "guide",
-          "score": 1.085
+          "score": 1.045
         },
         {
           "url": "/services/whole-home-remodel/nampa",
@@ -9068,18 +9068,18 @@
           "score": -0.102
         },
         {
-          "url": "/blog/remodel-cost-per-square-foot-boise",
-          "anchor": "Remodel Cost Per Square Foot in Boise: What It Really Tells You",
-          "title": "Remodel Cost Per Square Foot in Boise: What It Really Tells You",
+          "url": "/blog/boise-permit-guide",
+          "anchor": "Boise Remodeling Permits: What You Need to Know",
+          "title": "Boise Remodeling Permits: What You Need to Know",
           "type": "blog",
-          "score": -0.105
+          "score": -0.102
         },
         {
-          "url": "/blog/design-build-vs-general-contractor",
-          "anchor": "Design-Build vs. General Contractor: Which Is Right for Your Remodel?",
-          "title": "Design-Build vs. General Contractor: Which Is Right for Your Remodel?",
+          "url": "/blog/whole-home-remodel-timeline",
+          "anchor": "Whole-Home Remodel Timeline: How Long Does It Take?",
+          "title": "Whole-Home Remodel Timeline: How Long Does It Take?",
           "type": "blog",
-          "score": -0.106
+          "score": -0.102
         }
       ]
     },
@@ -9303,16 +9303,16 @@
           "score": 0.797
         },
         {
-          "url": "/guides/nampa-remodeling-guide",
-          "anchor": "Nampa Remodeling Guide: What to Know Before You Remodel",
-          "title": "Nampa Remodeling Guide: What to Know Before You Remodel",
+          "url": "/guides/eagle-foothills-remodeling-guide",
+          "anchor": "Eagle Foothills Remodeling Guide: What to Know Before You Remodel",
+          "title": "Eagle Foothills Remodeling Guide: What to Know Before You Remodel",
           "type": "guide",
-          "score": 0.766
+          "score": 0.793
         },
         {
-          "url": "/services/aging-in-place/middleton",
-          "anchor": "Aging-in-Place Remodeling in Middleton",
-          "title": "Aging-in-Place Remodeling in Middleton, Idaho",
+          "url": "/services/aging-in-place/meridian",
+          "anchor": "Aging-in-Place Remodeling in Meridian",
+          "title": "Aging-in-Place Remodeling in Meridian, Idaho",
           "type": "city-service",
           "score": -0.115
         },
@@ -9388,16 +9388,16 @@
           "score": 0.053
         },
         {
-          "url": "/services/aging-in-place/nampa",
-          "anchor": "Aging-in-Place Remodeling in Nampa",
-          "title": "Aging-in-Place Remodeling in Nampa, Idaho",
-          "type": "city-service",
-          "score": -0.01
+          "url": "/guides/nampa-remodeling-guide",
+          "anchor": "Nampa Remodeling Guide: What to Know Before You Remodel",
+          "title": "Nampa Remodeling Guide: What to Know Before You Remodel",
+          "type": "guide",
+          "score": 0.016
         },
         {
-          "url": "/services/aging-in-place/star",
-          "anchor": "Aging-in-Place Remodeling in Star",
-          "title": "Aging-in-Place Remodeling in Star, Idaho",
+          "url": "/services/aging-in-place/middleton",
+          "anchor": "Aging-in-Place Remodeling in Middleton",
+          "title": "Aging-in-Place Remodeling in Middleton, Idaho",
           "type": "city-service",
           "score": -0.01
         }
@@ -9474,6 +9474,20 @@
       "url": "/services/aging-in-place",
       "links": [
         {
+          "url": "/services/aging-in-place/nampa",
+          "anchor": "Aging-in-Place Remodeling in Nampa",
+          "title": "Aging-in-Place Remodeling in Nampa, Idaho",
+          "type": "city-service",
+          "score": 1.669
+        },
+        {
+          "url": "/services/aging-in-place/star",
+          "anchor": "Aging-in-Place Remodeling in Star",
+          "title": "Aging-in-Place Remodeling in Star, Idaho",
+          "type": "city-service",
+          "score": 1.669
+        },
+        {
           "url": "/services/aging-in-place/kuna",
           "anchor": "Aging-in-Place Remodeling in Kuna",
           "title": "Aging-in-Place Remodeling in Kuna, Idaho",
@@ -9498,20 +9512,6 @@
           "url": "/services/aging-in-place/meridian",
           "anchor": "Aging-in-Place Remodeling in Meridian",
           "title": "Aging-in-Place Remodeling in Meridian, Idaho",
-          "type": "city-service",
-          "score": 1.629
-        },
-        {
-          "url": "/services/aging-in-place/middleton",
-          "anchor": "Aging-in-Place Remodeling in Middleton",
-          "title": "Aging-in-Place Remodeling in Middleton, Idaho",
-          "type": "city-service",
-          "score": 1.629
-        },
-        {
-          "url": "/services/aging-in-place/nampa",
-          "anchor": "Aging-in-Place Remodeling in Nampa",
-          "title": "Aging-in-Place Remodeling in Nampa, Idaho",
           "type": "city-service",
           "score": 1.629
         },
@@ -9644,18 +9644,18 @@
           "score": 1.62
         },
         {
-          "url": "/blog/luxury-bathroom-features",
-          "anchor": "Luxury Bathroom Features Worth the Investment",
-          "title": "Luxury Bathroom Features Worth the Investment",
+          "url": "/blog/remodel-cost-per-square-foot-boise",
+          "anchor": "Remodel Cost Per Square Foot in Boise: What It Really Tells You",
+          "title": "Remodel Cost Per Square Foot in Boise: What It Really Tells You",
           "type": "blog",
-          "score": -0.163
+          "score": -0.146
         },
         {
-          "url": "/blog/small-bathroom-remodel-ideas",
-          "anchor": "Small Bathroom Remodel Ideas That Make the Most of the Space",
-          "title": "Small Bathroom Remodel Ideas That Make the Most of the Space",
+          "url": "/blog/design-build-vs-general-contractor",
+          "anchor": "Design-Build vs. General Contractor: Which Is Right for Your Remodel?",
+          "title": "Design-Build vs. General Contractor: Which Is Right for Your Remodel?",
           "type": "blog",
-          "score": -0.165
+          "score": -0.163
         }
       ]
     },
@@ -9940,9 +9940,9 @@
     "/blog/open-concept-kitchen-remodeling": 7,
     "/blog/walk-in-shower-guide": 8,
     "/blog/curbless-shower-guide": 6,
-    "/blog/small-bathroom-remodel-ideas": 8,
+    "/blog/small-bathroom-remodel-ideas": 7,
     "/blog/aging-in-place-bathroom-design": 8,
-    "/blog/luxury-bathroom-features": 7,
+    "/blog/luxury-bathroom-features": 6,
     "/blog/bathroom-layout-planning-guide": 6,
     "/blog/how-long-does-a-bathroom-remodel-take": 7,
     "/blog/adu-cost-boise": 10,
@@ -9987,7 +9987,7 @@
     "/guides/boise-remodeling-process-guide": 7,
     "/guides/best-remodeling-roi-boise": 7,
     "/guides/outdoor-living-remodeling-guide": 9,
-    "/guides/meridian-remodeling-guide": 7,
+    "/guides/meridian-remodeling-guide": 8,
     "/guides/eagle-remodeling-guide": 6,
     "/guides/kuna-remodeling-guide": 7,
     "/guides/star-remodeling-guide": 7,
@@ -10009,10 +10009,10 @@
     "/services/outdoor-living": 18,
     "/services/aging-in-place": 18,
     "/areas/boise": 18,
-    "/areas/meridian": 12,
-    "/areas/eagle": 13,
+    "/areas/meridian": 13,
+    "/areas/eagle": 14,
     "/areas/nampa": 11,
-    "/areas/kuna": 14,
+    "/areas/kuna": 15,
     "/areas/star": 12,
     "/areas/middleton": 11,
     "/areas/caldwell": 11,
@@ -10075,10 +10075,10 @@
     "/services/aging-in-place/boise": 7,
     "/services/aging-in-place/meridian": 6,
     "/services/aging-in-place/eagle": 6,
-    "/services/aging-in-place/nampa": 6,
+    "/services/aging-in-place/nampa": 5,
     "/services/aging-in-place/kuna": 7,
     "/services/aging-in-place/star": 5,
-    "/services/aging-in-place/middleton": 6,
+    "/services/aging-in-place/middleton": 5,
     "/services/aging-in-place/caldwell": 6
   },
   "blogByCategory": {

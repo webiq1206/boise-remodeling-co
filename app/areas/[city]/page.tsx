@@ -19,6 +19,7 @@ import { areaPath,CITY_SLUGS,getCityBySlug } from '@/lib/seo-routes';
 import { getAreaImageSet } from '@/shared/cityServiceImages';
 import { getCountyLabel,SERVICES } from '@/shared/contentData';
 import { getGalleryProjectsForCity } from '@/shared/galleryData';
+import { AREA_AEO } from '@/shared/content/areaAeo';
 import { AREA_CITY_COPY } from '@/shared/content/areaCopy';
 import { AREA_PAGE_FAQS,getAreaIntro } from '@/shared/seoContent';
 import { notFound } from 'next/navigation';
@@ -201,6 +202,7 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
         proof={proof}
         proofHeading={`Recent ${city.name} remodeling projects`}
         showEstimatePrompt
+        answer={AREA_AEO[city.slug] ? { question: AREA_AEO[city.slug].question, text: AREA_AEO[city.slug].answer } : undefined}
         faqs={faqs}
         subject={{ noun: 'remodel', place: city.name }}
         related={{ variant: 'area', citySlug: city.slug }}

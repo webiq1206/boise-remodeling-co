@@ -23,6 +23,7 @@ import { BLOG_POSTS } from '../shared/blogContent.ts';
 import { CITIES, SERVICES } from '../shared/contentData.ts';
 import { CONTENT_HUBS, categoryHubPath, guidePath, isCategoryHubIndexable } from '../shared/contentHubs.ts';
 import { GUIDE_PAGES } from '../shared/guideContent.ts';
+import { p5High, p5Low, p5SpanHyphen } from '../shared/content/p5Figures.ts';
 import { publicFooterLine, SITE_CONFIG } from '../shared/siteConfig.ts';
 import { RETIRED_STREET } from './retiredStreet.ts';
 
@@ -268,17 +269,45 @@ test('rendered titles stay within 60 and descriptions within 160', () => {
     descriptions.set(row.description, row.path);
   }
 
-  assert.match(rows.find((row) => row.path === '/')?.title ?? '', /Home Remodeling Contractors, Boise, ID/);
-  const homeMeta = 'Home remodeling contractors for Boise and the Treasure Valley. Design-build kitchens, baths, and whole-home remodels. Free in-home visit and written scope.';
-  assert.equal(homeMeta.length, 155);
+  assert.equal(rows.find((row) => row.path === '/')?.title, 'Boise Remodeling Contractor | Kitchen, Bath & Whole-Home');
+  const homeMeta = 'Kitchen, bathroom, addition, and whole-home remodeling across Boise, Eagle, and Meridian. See an instant estimate and get a written scope before work.';
+  assert.equal(homeMeta.length, 150);
   assert.equal(rows.find((row) => row.path === '/')?.description, homeMeta);
   assert.equal(homeMetadata.openGraph?.description, homeMeta);
   assert.equal(homeMetadata.twitter?.description, homeMeta);
-  // SEO audit REM-T3 (20 November 2026): one title and description pattern on every area page.
-  for (const city of ['Boise', 'Eagle', 'Middleton']) {
-    const row = rows.find((entry) => entry.path === `/areas/${city.toLowerCase()}`);
-    assert.equal(row?.title, `Remodeling contractor in ${city}, ID | Boise Remodeling Co`);
-    assert.equal(row?.description, `Remodeling contractor in ${city}, Idaho for kitchens, baths, additions and whole-home remodels, with a written scope and a free in-home visit to start.`);
+  const kitchenLow = p5Low('kitchen-replace-medium', 'builder');
+  const kitchenHigh = p5High('kitchen-replace-medium', 'luxury');
+  assert.equal(rows.find((row) => row.path === '/blog/kitchen-remodel-cost-boise')?.title, `Boise Kitchen Remodel Cost (2026): ${p5SpanHyphen('kitchen-replace-medium')}`);
+  assert.equal(rows.find((row) => row.path === '/blog/kitchen-remodel-cost-boise')?.description, `See 2026 Boise kitchen remodel costs from ${kitchenLow} to ${kitchenHigh}, timelines, and what drives scope. Try our instant estimate or book a free in-home visit.`);
+  const signedOffAreas: Record<string, { title: string; description: string }> = {
+    boise: {
+      title: 'Boise Home Remodeling | Kitchen, Bath & Additions',
+      description: 'Boise, ID remodeling contractor for North End, Bench, Downtown, and East End homes. Start with an instant estimate and a written scope before work starts.',
+    },
+    eagle: {
+      title: 'Eagle Home Remodeling | Kitchen, Bath & Additions',
+      description: 'Eagle, ID remodeling contractor for Banbury, Floating Feather, and nearby neighborhoods. Get an instant estimate and a written scope before work starts.',
+    },
+    meridian: {
+      title: 'Meridian Home Remodeling | Kitchen, Bath & Additions',
+      description: 'Meridian, ID remodeling for Lochsa Falls, Tuscany, Paramount, and Meridian Ranch homes. Start with an instant estimate and a written scope before work.',
+    },
+    kuna: {
+      title: 'Kuna Home Remodeling | Kitchen, Bath & Additions',
+      description: 'Kuna, ID remodeling contractor for Crimson Point, Black Cat, and Indian Creek homes. Start with an instant estimate and a written scope before work starts.',
+    },
+  };
+  for (const [slug, copy] of Object.entries(signedOffAreas)) {
+    const row = rows.find((entry) => entry.path === `/areas/${slug}`);
+    assert.equal(row?.title, copy.title);
+    assert.equal(row?.description, copy.description);
+    assert.equal(/part of P5/i.test(row?.description ?? ''), false);
+  }
+  // SEO audit REM-T3 (20 November 2026): remaining area pages keep one title and description pattern.
+  {
+    const row = rows.find((entry) => entry.path === '/areas/middleton');
+    assert.equal(row?.title, 'Remodeling contractor in Middleton, ID | Boise Remodeling Co');
+    assert.equal(row?.description, 'Remodeling contractor in Middleton, Idaho for kitchens, baths, additions and whole-home remodels, with a written scope and a free in-home visit to start.');
     assert.equal(/part of P5/i.test(row?.description ?? ''), false);
   }
   // SEO audit REM-T1: the hub is the Treasure Valley page; /services/kitchen-remodel/boise owns Boise.
