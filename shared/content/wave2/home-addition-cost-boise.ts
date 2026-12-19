@@ -50,9 +50,6 @@ export const homeAdditionCostBoise: BlogPostData = {
     { url: '/blog/second-story-additions', anchor: 'Second Story Additions' },
     { url: '/services/room-addition', anchor: 'Room Additions' },
     { url: '/areas/eagle' },
-    { url: '/areas/boise', anchor: 'Boise remodeling' },
-    { url: '/areas/meridian', anchor: 'Meridian remodeling' },
-    { url: '/areas/kuna', anchor: 'Kuna remodeling' },
   ],
   faqs: [
     {
