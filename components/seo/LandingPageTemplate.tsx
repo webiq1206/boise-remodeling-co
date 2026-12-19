@@ -242,6 +242,24 @@ function sectionId(heading: string): string {
   return 'section-' + heading.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
+/** Render [label](href) pairs as in-body links. Plain answers stay plain text. */
+function LinkedAnswer({ text }: { text: string }) {
+  const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g);
+  return (
+    <>
+      {parts.map((part, i) => {
+        const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+        if (!match) return <span key={i}>{part}</span>;
+        return (
+          <Link key={i} href={match[2]} className="underline underline-offset-2" style={{ display: 'inline', color: 'inherit' }}>
+            {match[1]}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
 export function LandingPageTemplate({
   h1,
   speakableSummary,
@@ -380,7 +398,7 @@ export function LandingPageTemplate({
                 <p className="ed-eyebrow">The short answer</p>
                 <h2 className="ed-h2-sm ed-statement">{answer.question}</h2>
               </div>
-              <p className="ed-lede" data-speakable="answer">{answer.text}</p>
+              <p className="ed-lede" data-speakable="answer"><LinkedAnswer text={answer.text} /></p>
             </div>
           </div>
         </Section>

@@ -86,6 +86,11 @@ export function p5Span(key: P5FigureKey, from: P5Tier = 'builder', to: P5Tier = 
   return `${money(entry(key, from).published.low)} to ${money(entry(key, to).published.high)}`;
 }
 
+/** Essential low to Luxury high with a hyphen, for titles: "$41,000-$140,000". */
+export function p5SpanHyphen(key: P5FigureKey, from: P5Tier = 'builder', to: P5Tier = 'luxury'): string {
+  return `${money(entry(key, from).published.low)}-${money(entry(key, to).published.high)}`;
+}
+
 /** The range per square foot at one finish level: "$233 to $250 per sq ft". */
 export function p5PerSqft(key: P5FigureKey, tier: P5Tier = 'mid'): string {
   const per = entry(key, tier).perSqft;

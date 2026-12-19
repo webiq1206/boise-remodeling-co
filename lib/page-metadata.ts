@@ -167,12 +167,40 @@ const CITY_SERVICE_TITLE_OVERRIDES: Record<string, string> = {
  * uses only facts the site already states: the services, a written scope and
  * a free in-home visit. "ID" keeps the longest city title inside 60 rendered
  * characters.
+ *
+ * Week-1 CTR titles and metas for Boise, Eagle, Meridian and Kuna are the
+ * signed-off copy. Other cities keep the REM-T3 pattern.
  */
+const AREA_CTR_COPY: Record<string, { title: string; description: string }> = {
+  Boise: {
+    title: 'Boise Home Remodeling | Kitchen, Bath & Additions',
+    description:
+      'Boise, ID remodeling contractor for North End, Bench, Downtown, and East End homes. Start with an instant estimate and a written scope before work starts.',
+  },
+  Eagle: {
+    title: 'Eagle Home Remodeling | Kitchen, Bath & Additions',
+    description:
+      'Eagle, ID remodeling contractor for Banbury, Floating Feather, and nearby neighborhoods. Get an instant estimate and a written scope before work starts.',
+  },
+  Meridian: {
+    title: 'Meridian Home Remodeling | Kitchen, Bath & Additions',
+    description:
+      'Meridian, ID remodeling for Lochsa Falls, Tuscany, Paramount, and Meridian Ranch homes. Start with an instant estimate and a written scope before work.',
+  },
+  Kuna: {
+    title: 'Kuna Home Remodeling | Kitchen, Bath & Additions',
+    description:
+      'Kuna, ID remodeling contractor for Crimson Point, Black Cat, and Indian Creek homes. Start with an instant estimate and a written scope before work starts.',
+  },
+};
+
 function areaTitle(cityName: string): string {
-  return `Remodeling contractor in ${cityName}, ID`;
+  return AREA_CTR_COPY[cityName]?.title ?? `Remodeling contractor in ${cityName}, ID`;
 }
 
 function areaDescription(cityName: string): string {
+  const signedOff = AREA_CTR_COPY[cityName]?.description;
+  if (signedOff) return signedOff;
   // "founded 2020" stays in source for the founding-year flag (SHOW_FOUNDING_YEAR);
   // publishFoundingCopy() removes it while the flag is off, so the published text
   // reads "Remodeling contractor in <city>, Idaho for kitchens...".
