@@ -26,7 +26,7 @@ import Image from '@/components/VersionedImage';
 import Link from "next/link";
 
 const SPEAKABLE_SUMMARY =
-  "Boise Remodeling Co is a design-build remodeler in Meridian, Idaho, and one of P5 Home Co’s five pillars. It is run by Nick Perkins. Idaho Registered Contractor #8381215. One-year workmanship warranty on remodels, from documented Final Completion.";
+  "Boise Remodeling Co is one of P5 Home Co’s five pillars. We design and remodel homes in Boise and Meridian. It is run by Nick Perkins. Idaho Registered Contractor #8381215. One-year workmanship warranty on remodels, from documented Final Completion.";
 
 const COMPANY_ITEMS = [
   "Written scope before construction",
@@ -56,7 +56,7 @@ export const metadata = withBrandPageMetadata(
   buildPageMetadata({
     kind: "about",
     path: "/about",
-    titleOverride: "About Boise Remodeling Co | Nick Perkins, Meridian, Idaho",
+    titleOverride: "About Boise Remodeling Co | Nick Perkins",
     descriptionOverride:
       "About Boise Remodeling Co: founder Nick Perkins, design-build kitchens, baths and whole-home remodels, Idaho Registered Contractor #8381215.",
   }),
@@ -97,7 +97,7 @@ export default function AboutPage() {
               About Boise Remodeling <em className="brc-accent">Co</em>
             </h1>
             <p className="interior-hero-support">
-              Boise Remodeling Co is a design-build remodeler in Meridian, Idaho, and one of P5 Home Co’s five pillars.
+              Boise Remodeling Co is one of P5 Home Co’s five pillars. We design and remodel homes in Boise and Meridian.
             </p>
             <InteriorHeroActions />
           </InteriorHero>
