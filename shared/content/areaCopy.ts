@@ -66,7 +66,7 @@ export const AREA_CITY_COPY: Record<string, AreaCityCopy> = {
   },
   meridian: {
     intro:
-      "Most Meridian houses are 2000s-era or newer: about 70% were built in 2000 or after, by the Census Bureau's 2020–2024 survey estimates. Boise Remodeling Co, based in Meridian, delivers design-build remodeling to homeowners here and across Ada County, covering kitchens and bathrooms, full-home remodels, and room additions with one accountable team from consultation to final walkthrough.",
+      "Most Meridian houses are 2000s-era or newer: about 70% were built in 2000 or after, by the Census Bureau's 2020–2024 survey estimates. Boise Remodeling Co serves Meridian, Boise and the rest of Ada County. One team handles your kitchen, bathroom, whole-home remodel or addition from the first consultation through the final walkthrough.",
     faqs: [
       {
         question: 'What remodeling services do you offer?',
@@ -86,7 +86,7 @@ export const AREA_CITY_COPY: Record<string, AreaCityCopy> = {
       {
         question: 'Do you serve Meridian, Idaho?',
         answer:
-          "Yes. We serve Meridian as part of the Treasure Valley, and it's where we're based, with Lochsa Falls, Tuscany, and Paramount on the map. Kitchen, bath, whole-home, and addition work in Meridian is local for us, and the Meridian remodeling guide has more.",
+          "Yes. We remodel kitchens, bathrooms and entire homes and build additions throughout Meridian, including Lochsa Falls, Tuscany and Paramount. Our Meridian remodeling guide covers local planning and permits.",
       },
       {
         question: 'What does Meridian charge to file a remodel permit?',
