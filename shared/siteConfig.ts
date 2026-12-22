@@ -18,7 +18,7 @@ const DEFAULT_EMAIL = "hello@boiseremodeling.co";
 const DEFAULT_SITE_URL = "https://boiseremodeling.co";
 
 // Use the parent company for mail. No visitor or map directions.
-const MAILING_ACTIVE = false;
+const MAILING_ACTIVE = true;
 export const MAILING_LINE = MAILING_ACTIVE ? "800 W Main Street, Suite 1460" : "";
 
 export const SITE_CONFIG = {
