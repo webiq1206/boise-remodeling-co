@@ -53,9 +53,9 @@ function renderedTitle(meta: { title?: unknown }): string {
 
 const PUBLIC_POSTAL_ADDRESS = {
   '@type': 'PostalAddress',
-  addressLocality: 'Meridian',
+  addressLocality: 'Boise',
   addressRegion: 'ID',
-  postalCode: '83646',
+  postalCode: '83702',
   addressCountry: 'US',
 };
 

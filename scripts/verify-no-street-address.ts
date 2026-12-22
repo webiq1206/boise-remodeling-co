@@ -1,6 +1,6 @@
 /**
  * Build guard: the retired personal street must not appear in tracked files.
- * The public address is Meridian, ID 83646 only. The needles are assembled
+ * The public address is Boise, ID 83702 only. The needles are assembled
  * here so this script does not contain the address.
  *
  * Run: npm run verify:no-street-address (runs in prebuild)
@@ -15,7 +15,7 @@ try {
   const out = execFileSync("git", ["-c", "safe.directory=*", "grep", "-n", "-i", "-I", "-E", pattern], {
     encoding: "utf8",
   });
-  console.error("verify:no-street-address FAILED. Public address is Meridian, ID 83646 only.");
+  console.error("verify:no-street-address FAILED. Public address is Boise, ID 83702 only.");
   console.error(out.trim());
   process.exit(1);
 } catch (error) {
