@@ -2,7 +2,7 @@
   {
     "route": "/about",
     "file": "app/about/page.tsx",
-    "seoSignature": "c9fd1986cbce7b1926c55c36593151ee50c25006c3f5d055948d3ae338f1b519"
+    "seoSignature": "9e2c9e6361421875ad85047802c4a08086c99bf0f440f5bb8ffdfa1215781789"
   },
   {
     "route": "/areas/[city]",
