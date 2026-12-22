@@ -1,5 +1,5 @@
 import { BUSINESS_INFO } from "@/lib/seo";
-import { SITE_CONFIG } from "@/shared/siteConfig";
+import { MAILING_LINE, SITE_CONFIG } from "@/shared/siteConfig";
 
 /** Escape special characters per vCard 3.0 (RFC 2426). */
 function escapeVCard(value: string): string {
@@ -63,17 +63,16 @@ export function buildBusinessVCard(): string {
     .map((url) => foldLine(`URL;TYPE=${/instagram/i.test(url) ? "instagram" : "facebook"}:${escapeVCard(url)}`));
 
   const note = [
+    ...(MAILING_LINE ? ["Mailing only. Address correspondence to P5 Home Co"] : []),
     "Treasure Valley design-build remodeling.",
     SITE_CONFIG.address.serviceArea,
     `Hours: ${hoursSummary}`,
   ].join("\n");
 
-  // City, state and ZIP only. Post office box, extended address and street
-  // stay empty, which is the ;;; before Meridian.
   const locality = [
     "",
     "",
-    "",
+    escapeVCard(MAILING_LINE),
     escapeVCard(SITE_CONFIG.address.city),
     escapeVCard(SITE_CONFIG.address.state),
     escapeVCard(SITE_CONFIG.address.postalCode),
@@ -88,7 +87,7 @@ export function buildBusinessVCard(): string {
     foldLine(`ORG:${escapeVCard(SITE_CONFIG.name)}`),
     foldLine(`TEL;TYPE=WORK,VOICE:${tel}`),
     foldLine(`EMAIL;TYPE=WORK:${escapeVCard(SITE_CONFIG.email)}`),
-    foldLine(`ADR;TYPE=WORK:${locality}`),
+    foldLine(`ADR;TYPE=WORK${MAILING_LINE ? ",POSTAL" : ""}:${locality}`),
     foldLine(`URL:${escapeVCard(SITE_CONFIG.siteUrl)}`),
     foldLine(`NOTE:${escapeVCard(note)}`),
     ...socialLines,

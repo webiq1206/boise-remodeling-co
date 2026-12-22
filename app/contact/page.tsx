@@ -35,7 +35,7 @@ import { CONTACT_FAQS } from '@/shared/content/contactFaqs';
 import { SERVICE_AREA_CITIES, SERVICE_AREA_SENTENCE, TREASURE_VALLEY_CITIES } from '@/shared/contentData';
 import { CTA_PRIMARY,CTA_REQUEST,CTA_SECONDARY } from '@/shared/ctaCopy';
 import { TextReplyAnswer, TextReplyLine } from '@/components/TextReplyLine';
-import { SITE_CONFIG } from '@/shared/siteConfig';
+import { MAILING_LINE, SITE_CONFIG } from '@/shared/siteConfig';
 import { CONSULT_BULLETS,HERO_STATS } from '@/shared/siteContent';
 import { SITE_IMAGES } from '@/shared/siteImages';
 import { ArrowRight,Check,ChevronRight,Mail,MapPin,MessageSquare,Phone } from 'lucide-react';
@@ -296,8 +296,12 @@ export default function ContactPage() {
                   <p className="leading-relaxed">
                     {TREASURE_VALLEY_CITIES}
                   </p>
-                  {/* SEO audit XS-06: the locality the JSON-LD states, in visible text. */}
-                  <p className="leading-relaxed mt-2">{`${SITE_CONFIG.address.cityState} ${SITE_CONFIG.address.postalCode}`}</p>
+                  <p className="leading-relaxed mt-2">{MAILING_LINE && (<>
+                      <strong>Mailing address</strong><br />
+                      P5 Home Co<br />
+                      {MAILING_LINE}<br />
+                    </>)}
+                    {`${SITE_CONFIG.address.cityState} ${SITE_CONFIG.address.postalCode}`}</p>
                 </ContactChannel>
               </Reveal>
             </div>

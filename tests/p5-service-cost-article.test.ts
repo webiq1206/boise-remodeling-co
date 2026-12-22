@@ -10,7 +10,7 @@ import {
   getCityServiceFaqs,
   indefiniteArticle,
 } from '../shared/seoContent';
-import { SITE_CONFIG } from '../shared/siteConfig';
+import { MAILING_LINE, SITE_CONFIG } from '../shared/siteConfig';
 import { BUSINESS_INFO } from '../lib/seo';
 import { buildBusinessVCard } from '../lib/vcard';
 import { RETIRED_STREET } from './retiredStreet';
@@ -110,7 +110,9 @@ test('contact card preserves useful contact facts without a business street addr
   assert.match(card, /FN:Nick Perkins\r\n/);
   assert.match(card, /ORG:Boise Remodeling Co\r\n/);
   assert.match(card, /TEL;TYPE=WORK,VOICE:\+12084771169\r\n/);
-  assert.match(card, /ADR;TYPE=WORK:;;;Meridian;ID;83646;USA\r\n/);
+  assert.match(card.replace(/\r\n /g, ""), MAILING_LINE
+    ? /ADR;TYPE=WORK,POSTAL:;;800 W Main Street\\, Suite 1460;Boise;ID;83702;USA/
+    : /ADR;TYPE=WORK:;;;Boise;ID;83702;USA/);
   assert.equal(/^LABEL[;:]/m.test(card), false);
   assert.equal(card.includes('P5 Home Co LLC'), false);
   assert.equal(card.includes('P5 Home Co.'), false);

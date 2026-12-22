@@ -17,6 +17,10 @@ function companyTelHref(raw: string): string {
 const DEFAULT_EMAIL = "hello@boiseremodeling.co";
 const DEFAULT_SITE_URL = "https://boiseremodeling.co";
 
+// Use the parent company for mail. No visitor or map directions.
+const MAILING_ACTIVE = false;
+export const MAILING_LINE = MAILING_ACTIVE ? "800 W Main Street, Suite 1460" : "";
+
 export const SITE_CONFIG = {
   name: "Boise Remodeling Co",
   /**
@@ -34,13 +38,12 @@ export const SITE_CONFIG = {
   phoneSmsHref: companyTelHref(process.env.NEXT_PUBLIC_PHONE_TEL ?? DEFAULT_PHONE_TEL).replace(/^tel:/, "sms:"),
   email: process.env.NEXT_PUBLIC_EMAIL ?? DEFAULT_EMAIL,
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL,
-  // Public locality. City, state and ZIP are published. The street stays in
-  // verification records and is not part of this address.
+  // Service-area locality only. Correspondence is kept separate from map data.
   address: {
-    city: "Meridian",
+    city: "Boise",
     state: "ID",
-    postalCode: "83646",
-    cityState: "Meridian, ID",
+    postalCode: "83702",
+    cityState: "Boise, ID",
     serviceArea: SERVICE_AREA_SENTENCE,
   },
 } as const;
