@@ -79,10 +79,16 @@ export function withBrandPageMetadata(meta:Metadata,routeHint?:string):Metadata{
  const shareUrl=stablePath.startsWith("/")&&!stablePath.startsWith("//")&&!/[?#\\[\]]/.test(stablePath)
    ?new URL(stablePath, "https://"+brand.domain).href:undefined;
  const image={url:BRAND_PAGE_IMAGE,width:1200,height:630,alt:brand.name};
- const icons=routeHint==='__layout__'?{
-  ...(typeof meta.icons==='object'&&!Array.isArray(meta.icons)&&!(meta.icons instanceof URL)?meta.icons:{}),
-  icon:[{url:BRAND_SEARCH_ICON,sizes:'96x96',type:'image/png'}],
-  apple:[{url:`https://${brand.domain}/brand/search-icon-180.png`,sizes:'180x180',type:'image/png'}],
+ const originUrl='https://'+brand.domain+'/';
+ const icons:Metadata['icons']=routeHint==='__layout__'?{
+  icon:[
+   {url:BRAND_SEARCH_ICON+'?v=p5-white-1',sizes:'96x96',type:'image/png'},
+   {url:originUrl+'favicon-16.png?v=p5-white-1',sizes:'16x16',type:'image/png'},
+   {url:originUrl+'favicon-32.png?v=p5-white-1',sizes:'32x32',type:'image/png'},
+   {url:originUrl+'favicon.svg?v=p5-white-1',sizes:'any',type:'image/svg+xml'},
+  ],
+  apple:[{url:originUrl+'brand/search-icon-180.png?v=p5-white-1',sizes:'180x180',type:'image/png'}],
+  shortcut:originUrl+'favicon.ico?v=p5-white-1',
  }:meta.icons;
  return {
   ...meta,
