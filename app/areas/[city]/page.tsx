@@ -1,3 +1,4 @@
+import { projectReading } from "@/lib/project-reading";
 import ProjectNextStep from "@/components/ProjectNextStep";
 import { InteriorPage } from '@/components/approved/InteriorLayout';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -63,6 +64,7 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
   const seo = CITY_SEO_DATA[city.name];
   const county = getCountyLabel(city.county);
   const path = areaPath(city.slug);
+  const reading = projectReading[path];
   const answerFirst = new Set(['eagle', 'boise', 'nampa', 'kuna', 'meridian']).has(city.slug)
     ? `${publishFoundingCopy(`Boise Remodeling Co is a design-build remodeling contractor in ${city.name}, founded in 2020 and part of P5. A free in-home visit includes a written scope and a workmanship guarantee. The first figures are budget ranges, not quotes.`)} `
     : '';
@@ -81,7 +83,9 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
       heading: `Remodeling services in ${city.name}`,
       paragraphs: [
         `Boise Remodeling Co is a full-service design-build remodeler serving ${city.name} and the surrounding ${county} area. Whether you are updating a single room or reimagining your whole home, every project runs through one accountable team - from the first in-home consultation and design, through permits, construction, and the final walkthrough.`,
-        `Explore the specific services we provide for ${city.name} homeowners below. Each links to a dedicated ${city.name} service page with local details, typical scope, and planning guidance.`,
+        reading
+          ? { text: reading.before.trimEnd(), link: { label: reading.label, href: reading.href }, after: reading.after }
+          : `Compare the scope and planning details for each service in ${city.name} below.`,
         city.slug === 'boise'
           ? 'Kitchen remodeling, bathroom remodeling and whole-home remodeling are listed with the Boise services below. All three stay design-build, with a written scope before construction.'
           : `For how each service works across the whole valley, see kitchen remodeling, bathroom remodeling and whole-home remodeling at the end of the list.`,
