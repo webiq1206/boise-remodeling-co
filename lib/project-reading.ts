@@ -14,9 +14,9 @@ export const projectReading: Readonly<Partial<Record<string, Reading>>> = {
     after: ", look for the tie-in to the existing roof, exterior patching and floor transitions. Two bids for the same square footage can cover different work.",
   },
   "/guides/boise-remodeling-cost-guide": {
-    before: "A ",
-    label: "room addition", href: "/services/room-addition",
-    after: " needs more than interior finishes. Separate foundation, roof and exterior work from the cost to furnish the new space.",
+    before: "For a small ",
+    label: "bump-out or room conversion", href: "/services/room-addition",
+    after: ", ask the builder to price changes to the existing walls, floor and heating separately from the finishes.",
   },
   "/guides/choose-remodeling-contractor-boise": {
     before: "For a ",
@@ -74,9 +74,9 @@ export const projectReading: Readonly<Partial<Record<string, Reading>>> = {
     after: " before including a separate kitchen and entrance.",
   },
   "/blog/how-to-compare-remodeling-estimates": {
-    before: "Comparing ",
-    label: "home addition contractors", href: "/services/room-addition",
-    after: "? Ask each one to mark where the new foundation, roof and siding meet the existing house and who finishes those transitions.",
+    before: "Comparing bids for a ",
+    label: "bump-out or room conversion", href: "/services/room-addition",
+    after: "? Ask who will patch the flooring and match the existing trim where the two spaces meet.",
   },
   "/blog/why-remodeling-bids-vary": {
     before: "For ",
@@ -116,7 +116,7 @@ export const projectReading: Readonly<Partial<Record<string, Reading>>> = {
   "/areas/meridian": {
     before: "Use the ",
     label: "kitchen planning guide", href: "/guides/boise-kitchen-remodeling-guide",
-    after: " to mark the sink, refrigerator and prep space you’ll need during construction. Agree on a temporary setup before demolition.",
+    after: " to sketch the route from the refrigerator to the sink and prep counter. Check that an open dishwasher won’t block that path.",
   },
   "/areas/star": {
     before: "When weighing a ",
