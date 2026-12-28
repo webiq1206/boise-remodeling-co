@@ -72,7 +72,7 @@ async function checkPlanningLinks() {
       await tab.setViewportSize({width:390,height:844});
       const res = await tab.goto(source.href, {waitUntil:'load'});
       assert.equal(res?.status(), 200, path);
-      const link = tab.locator('a[href=' + JSON.stringify(href) + ']').filter({hasText:label}).first();
+      const link = tab.locator('p a[href=' + JSON.stringify(href) + ']').and(tab.getByText(label, {exact:true})).first();
       await link.waitFor({state:'attached',timeout:7500});
       assert.equal((await link.textContent()).trim(), label, path);
       await link.evaluate(el => { for(let p=el.parentElement;p;p=p.parentElement) if(p.tagName==='DETAILS') p.open=true; });
