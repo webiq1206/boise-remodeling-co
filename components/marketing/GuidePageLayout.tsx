@@ -29,6 +29,7 @@ import { GuideResourceDownloads } from './GuideResourceDownloads';
 import { InlineEstimateCTA } from './InlineEstimateCTA';
 import { RelatedPostCards } from './RelatedPostCards';
 import { Section } from './Section';
+import { ProjectReading } from './ProjectReading';
 import { SectionedArticle } from './SectionedArticle';
 import { toSentenceCase } from '@/shared/sentenceCase';
 
@@ -90,6 +91,7 @@ export function GuidePageLayout({ guide, formatDate }: GuidePageLayoutProps) {
                 quickAnswer={guide.quickAnswer}
                 keyTakeaways={guide.keyTakeaways}
               >
+                <ProjectReading path={guideUrl} />
                 <SectionedArticle
                   html={contentWithIds}
                   testId="guide-content"
